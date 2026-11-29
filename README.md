@@ -1,17 +1,234 @@
 # deplo.ai
 
-A professional mobile control center for developers.
+> **Mobile Control Center for Developers** — Monitor deployments, track website uptime, inspect build logs, retry failed deployments, and view analytics directly from your phone.
 
-## Project Structure
+---
 
-```
+## 1. Project Overview
+
+Modern software teams rely on cloud deployment providers (such as Vercel, GitHub Actions, AWS, and Cloudflare) to ship code continuously. However, when a deployment fails or a service experiences downtime while you are away from your desk, finding out and responding quickly is difficult.
+
+**deplo.ai** bridges this gap by providing an intuitive mobile control center that empowers developers to:
+- 📊 **Monitor website deployments** in real-time across providers.
+- ⏱️ **Check website uptime** and receive instant degradation alerts.
+- 📜 **View deployment history** and browse live build/runtime logs.
+- 🔄 **Retry failed deployments** with a single tap.
+- 🔔 **Receive actionable push notifications** for failed builds or outages.
+- 📈 **View deployment analytics** and performance metrics.
+
+---
+
+## 2. Technology Stack
+
+### Mobile Client (`apps/mobile`)
+- **React Native** `0.88.1` / **React** `19.3.0`
+- **Expo SDK** `58.0.26`
+- **Expo Router** `5.1.3` (File-based navigation)
+- **TypeScript** (Strict mode)
+- **ESLint 9** & **Prettier**
+
+### Backend API (`apps/api`)
+- **Node.js** `>= 18.0.0`
+- **Express.js** `4.21.2`
+- **TypeScript** `5.8.3` (CommonJS target ES2022)
+- **tsx** (TypeScript execute and live watch)
+- **CORS** & **dotenv**
+
+### Database & ORM
+- **PostgreSQL** `18`
+- **Prisma ORM** `6.19.3`
+
+---
+
+## 3. Repository Structure
+
+```text
 deplo-ai/
+├── README.md                 # Project root documentation
+├── package.json              # Monorepo convenience scripts (zero extra tooling)
+├── .gitignore                # Comprehensive root Git ignore rules
+├── .prettierrc               # Shared code formatting configuration
+│
 ├── apps/
-│   └── mobile/     # Expo React Native app
-├── docs/           # Documentation
-└── README.md
+│   ├── api/                  # Express + TypeScript backend
+│   │   ├── prisma/
+│   │   │   ├── schema.prisma # Prisma database schema
+│   │   │   └── migrations/   # Versioned SQL migrations
+│   │   ├── src/
+│   │   │   ├── app.ts        # Express app factory & middleware wiring
+│   │   │   ├── server.ts     # HTTP server bootstrap
+│   │   │   ├── config/       # Validated env & Prisma client singleton
+│   │   │   ├── controllers/  # Request handlers (e.g. health.controller.ts)
+│   │   │   ├── middleware/   # 404 handler & centralized error middleware
+│   │   │   ├── routes/       # Express routers (e.g. health.routes.ts)
+│   │   │   ├── services/     # Business logic layer (future phases)
+│   │   │   └── utils/        # Shared backend utilities
+│   │   ├── .env.example      # Backend environment template
+│   │   ├── package.json      # API dependencies & scripts
+│   │   └── tsconfig.json     # Node.js TypeScript compiler configuration
+│   │
+│   └── mobile/               # React Native / Expo mobile app
+│       ├── app/              # Expo Router file-based screens
+│       │   ├── _layout.tsx   # Root navigation layout
+│       │   └── index.tsx     # Home screen ("/")
+│       ├── assets/           # App icons, splash screens, and images
+│       ├── constants/        # Brand colors and design tokens
+│       ├── types/            # Shared TypeScript interface definitions
+│       ├── utils/            # Client utility functions
+│       ├── .env.example      # Mobile environment template
+│       ├── app.json          # Expo application configuration
+│       ├── package.json      # Mobile dependencies & scripts
+│       ├── tsconfig.json     # Expo TypeScript compiler configuration
+│       └── eslint.config.js  # ESLint flat configuration
+│
+└── docs/
+    ├── architecture.md       # System architecture and security boundaries
+    └── environment-setup.md  # Detailed environment and networking setup guide
 ```
 
-## Getting Started
+---
 
-See `apps/mobile/README.md` for mobile app setup.
+## 4. Prerequisites
+
+- **Node.js**: `v18.0.0` or higher (verified on Node v25)
+- **npm**: `v9.0.0` or higher
+- **PostgreSQL**: `v14` or higher (verified on PostgreSQL 18)
+- **Mobile Development**:
+  - [Expo Go](https://expo.dev/go) app on physical iOS/Android device, **OR**
+  - **Xcode** (iOS Simulator, macOS only), **OR**
+  - **Android Studio** (Android Emulator)
+
+---
+
+## 5. Installation & Setup
+
+Clone the repository and install dependencies for each application:
+
+```bash
+# 1. Install Backend dependencies
+cd apps/api
+npm install
+
+# 2. Install Mobile dependencies
+cd ../mobile
+npm install
+
+# 3. Return to root
+cd ../..
+```
+
+---
+
+## 6. Environment Configuration
+
+### Backend (`apps/api/.env`)
+Create a local `.env` file from the template:
+
+```bash
+cp apps/api/.env.example apps/api/.env
+```
+
+Configure your local PostgreSQL connection and port:
+```env
+API_PORT=5001
+NODE_ENV=development
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/deplo_ai?schema=public"
+```
+
+*(Note for macOS: Port 5000 is used by macOS AirPlay Receiver; use 5001 or disable AirPlay Receiver).*
+
+### Mobile (`apps/mobile/.env`)
+Create a local `.env` file from the template:
+
+```bash
+cp apps/mobile/.env.example apps/mobile/.env
+```
+
+Configure `EXPO_PUBLIC_API_URL` based on your testing environment:
+- **iOS Simulator**: `http://localhost:5001/api`
+- **Android Emulator**: `http://10.0.2.2:5001/api`
+- **Physical Device (Expo Go)**: `http://<YOUR_LAN_IP>:5001/api`
+
+See [docs/environment-setup.md](file:///Users/siddhitripathi/Desktop/ISD-1/deplo.ai/deplo-ai/docs/environment-setup.md) for full networking instructions.
+
+---
+
+## 7. Database Initialization
+
+1. Ensure PostgreSQL is running.
+2. Create the `deplo_ai` database if it does not exist:
+   ```bash
+   createdb -h localhost -p 5432 -U postgres deplo_ai
+   ```
+3. Generate the Prisma Client and apply migrations:
+   ```bash
+   npm run prisma:generate
+   npm run prisma:migrate
+   ```
+
+---
+
+## 8. Starting the Applications
+
+You can start each application from its directory, or use the convenient root commands:
+
+### Backend API
+```bash
+# From project root:
+npm run dev:api
+
+# Or from apps/api:
+cd apps/api && npm run dev
+```
+The server will start at `http://localhost:5001`. Test the health endpoint:
+```bash
+curl http://localhost:5001/api/health
+# Response: {"success":true,"message":"deplo.ai API is running","database":"connected"}
+```
+
+### Mobile Application
+```bash
+# From project root:
+npm run dev:mobile
+
+# Or from apps/mobile:
+cd apps/mobile && npm start
+```
+From the interactive Expo terminal:
+- Press **`i`** to open the iOS Simulator.
+- Press **`a`** to open the Android Emulator.
+- Press **`w`** to open in a web browser.
+- Scan the QR code with the **Expo Go** app on your phone.
+
+---
+
+## 9. Available Scripts
+
+| Script | Purpose | Scope |
+|---|---|---|
+| `npm run dev:api` | Starts backend API with hot reloader (`tsx watch`) | Root |
+| `npm run dev:mobile` | Starts Expo development server for mobile | Root |
+| `npm run build:api` | Compiles backend TypeScript to `dist/` | Root |
+| `npm run typecheck` | Runs TypeScript type checking on both apps | Root |
+| `npm run typecheck:api` | Type checks backend (`tsc --noEmit`) | Root |
+| `npm run typecheck:mobile` | Type checks mobile app (`tsc --noEmit`) | Root |
+| `npm run lint:mobile` | Runs ESLint 9 checks on mobile code | Root |
+| `npm run format` | Formats all code with Prettier | Root |
+| `npm run prisma:migrate` | Runs database migrations | Root |
+| `npm run prisma:studio` | Opens Prisma Studio visual database GUI | Root |
+
+---
+
+## 10. Development Status
+
+| Feature / Phase | Implementation Status |
+|---|---|
+| **Phase 1, Part 1: Mobile App Setup** | ✅ Completed (Expo SDK 58, Expo Router, TypeScript) |
+| **Phase 1, Part 2: Backend Setup** | ✅ Completed (Node.js, Express, TypeScript, Error Handling) |
+| **Phase 1, Part 3: Database & Prisma** | ✅ Completed (PostgreSQL, Prisma 6, User Model, Migrations) |
+| **Phase 1, Part 4: Architecture & Env** | ✅ Completed (Root config, Env validation, Docs, Security) |
+| **Authentication (JWT / Session)** | ⏳ Pending (Phase 2) |
+| **GitHub / Vercel OAuth** | ⏳ Pending (Phase 2/3) |
+| **Deployment Monitoring APIs** | ⏳ Pending (Phase 3) |
+| **Push Notifications & Alerts** | ⏳ Pending (Phase 4) |
+| **Analytics & Metrics** | ⏳ Pending (Phase 5) |

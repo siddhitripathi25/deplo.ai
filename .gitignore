@@ -1,0 +1,80 @@
+# ==============================================================================
+# deplo.ai Root .gitignore
+# ==============================================================================
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment Configuration
+# Never commit real environment files with secrets!
+.env
+.env*.local
+.env.local
+.env.development.local
+.env.test.local
+.env.production
+.env.production.local
+
+# Explicitly ensure all template/example env files are ALWAYS tracked
+!.env.example
+!apps/*/.env.example
+
+# Build Outputs & Bundles
+dist/
+build/
+web-build/
+*.tsbuildinfo
+
+# Expo & React Native Temporary Artifacts
+.expo/
+.expo-shared/
+.metro-health-check*
+expo-env.d.ts
+
+# Native Project Folders (managed via Prebuild/Expo CNF)
+/apps/mobile/ios/
+/apps/mobile/android/
+
+# Native Signing Keys & Certificates (Security)
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
+# Debug & Execution Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Test Coverage
+coverage/
+*.lcov
+
+# Operating System Metadata
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.tmp
+*.json.*
+
+# IDE & Editor Local Settings
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.sublime-workspace
+*.swp
+*.swo
