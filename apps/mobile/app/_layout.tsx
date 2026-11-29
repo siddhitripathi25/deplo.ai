@@ -1,8 +1,8 @@
 /**
  * apps/mobile/app/_layout.tsx
  *
- * Root Layout for deplo.ai Mobile.
- * Configures the dark theme navigation stack and light device status bar.
+ * Root Stack Navigator for deplo.ai Mobile.
+ * Coordinates the main (tabs) interface, deployment detail stack, and /welcome diagnostics.
  */
 
 import { Stack } from 'expo-router';
@@ -20,13 +20,22 @@ export default function RootLayout() {
           contentStyle: {
             backgroundColor: Palette.gray900,
           },
-          animation: 'fade',
+          animation: 'fade_from_bottom',
         }}
       >
+        <Stack.Screen name="index" />
+        <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen
-          name="index"
+          name="welcome"
           options={{
-            title: 'Welcome',
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
+          }}
+        />
+        <Stack.Screen
+          name="deployment/[id]"
+          options={{
+            animation: 'slide_from_right',
           }}
         />
       </Stack>

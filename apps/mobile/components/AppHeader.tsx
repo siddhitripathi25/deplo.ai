@@ -8,13 +8,7 @@
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
 
 interface AppHeaderProps {
@@ -53,10 +47,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <Pressable
             onPress={handleBack}
             hitSlop={8}
-            style={({ pressed }) => [
-              styles.backButton,
-              pressed && styles.backButtonPressed,
-            ]}
+            style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
           >
             <Feather name="chevron-left" size={22} color={Palette.white} />
           </Pressable>
@@ -88,10 +79,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             <Pressable
               onPress={() => router.push('/(tabs)/alerts')}
               hitSlop={8}
-              style={({ pressed }) => [
-                styles.iconButton,
-                pressed && styles.iconButtonPressed,
-              ]}
+              style={({ pressed }) => [styles.iconButton, pressed && styles.iconButtonPressed]}
             >
               <Feather name="bell" size={18} color={Palette.gray300} />
               <View style={styles.unreadDot} />
@@ -100,10 +88,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             <Pressable
               onPress={() => router.push('/(tabs)/profile')}
               hitSlop={8}
-              style={({ pressed }) => [
-                styles.avatarButton,
-                pressed && styles.iconButtonPressed,
-              ]}
+              style={({ pressed }) => [styles.avatarButton, pressed && styles.iconButtonPressed]}
             >
               <Text style={styles.avatarInitials}>AR</Text>
             </Pressable>

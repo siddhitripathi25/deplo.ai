@@ -6,13 +6,7 @@
 
 import { DeploymentStatus } from './deployment';
 
-export type ProjectFramework =
-  | 'Next.js'
-  | 'Remix'
-  | 'Astro'
-  | 'React Native'
-  | 'Node.js'
-  | 'Vite';
+export type ProjectFramework = 'Next.js' | 'Remix' | 'Astro' | 'React Native' | 'Node.js' | 'Vite';
 
 export interface Project {
   id: string;

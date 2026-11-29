@@ -6,13 +6,7 @@
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Palette, Spacing, Typography } from '../constants/theme';
 
 interface SectionHeaderProps {

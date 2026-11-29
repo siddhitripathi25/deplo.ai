@@ -6,12 +6,7 @@
  */
 
 import React from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
 import { BorderRadius, Palette, Shadows, Spacing } from '../constants/theme';
 
 interface CardContainerProps {
@@ -64,11 +59,7 @@ export const CardContainer: React.FC<CardContainerProps> = ({
     );
   }
 
-  return (
-    <View style={[styles.card, getVariantStyle(), Shadows.subtle, style]}>
-      {children}
-    </View>
-  );
+  return <View style={[styles.card, getVariantStyle(), Shadows.subtle, style]}>{children}</View>;
 };
 
 const styles = StyleSheet.create({

@@ -192,3 +192,11 @@ const styles = StyleSheet.create({
     marginLeft: Spacing.sm,
   },
 });
+
+export const PrimaryButton: React.FC<Omit<ButtonProps, 'variant'>> = (props) => (
+  <Button {...props} variant="primary" />
+);
+
+export const SecondaryButton: React.FC<Omit<ButtonProps, 'variant'>> = (props) => (
+  <Button {...props} variant="secondary" />
+);
