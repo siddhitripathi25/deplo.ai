@@ -4,9 +4,11 @@
  * Centralized TypeScript type definitions for deplo.ai Mobile.
  */
 
-export * from './deployment';
-export * from './project';
+export * from './alerts';
 export * from './dashboard';
+export * from './deployment';
+export * from './monitoring';
+export * from './project';
 
 // API Response Wrappers
 export interface ApiResponse<T> {

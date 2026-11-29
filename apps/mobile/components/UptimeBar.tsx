@@ -1,0 +1,104 @@
+/**
+ * apps/mobile/components/UptimeBar.tsx
+ *
+ * Compact uptime timeline visualization showing a sequence of check bars.
+ * Operational (green), Degraded (amber), Down (red), Unknown (gray).
+ */
+
+import React from 'react';
+import { StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { MonitorStatus, UptimeCheckPoint } from '../types/monitoring';
+
+interface UptimeBarProps {
+  history: UptimeCheckPoint[];
+  showLabels?: boolean;
+  uptimePercentage?: number;
+  style?: ViewStyle;
+}
+
+function getStatusColor(status: MonitorStatus): string {
+  switch (status) {
+    case 'operational':
+      return Palette.emerald500;
+    case 'degraded':
+      return Palette.amber500;
+    case 'down':
+      return Palette.red500;
+    case 'unknown':
+    default:
+      return Palette.gray600;
+  }
+}
+
+export const UptimeBar: React.FC<UptimeBarProps> = ({
+  history,
+  showLabels = true,
+  uptimePercentage,
+  style,
+}) => {
+  return (
+    <View style={[styles.container, style]}>
+      {/* Bars Row */}
+      <View style={styles.barsContainer}>
+        {history.map((point, index) => (
+          <View
+            key={index}
+            style={[
+              styles.bar,
+              {
+                backgroundColor: getStatusColor(point.status),
+              },
+            ]}
+          />
+        ))}
+      </View>
+
+      {/* Optional Footnote Labels */}
+      {showLabels && (
+        <View style={styles.labelsRow}>
+          <Text style={styles.labelText}>30 checks ago</Text>
+          {uptimePercentage !== undefined && (
+            <Text style={styles.uptimeText}>{uptimePercentage.toFixed(2)}% uptime</Text>
+          )}
+          <Text style={styles.labelText}>Now</Text>
+        </View>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    width: '100%',
+  },
+  barsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    height: 24,
+    width: '100%',
+  },
+  bar: {
+    flex: 1,
+    height: '100%',
+    borderRadius: BorderRadius.xs,
+    minWidth: 2,
+  },
+  labelsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 6,
+  },
+  labelText: {
+    fontSize: 10,
+    color: Palette.gray500,
+    fontWeight: '500',
+  },
+  uptimeText: {
+    fontSize: Typography.fontSizes.xs,
+    color: Palette.emerald400,
+    fontWeight: '600',
+  },
+});
