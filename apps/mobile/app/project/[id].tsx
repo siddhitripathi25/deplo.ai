@@ -1,0 +1,376 @@
+/**
+ * apps/mobile/app/project/[id].tsx
+ *
+ * Dedicated Project Detail Screen.
+ * Displays project overview, telemetry, build configuration,
+ * quick actions, and recent project-specific deployments.
+ */
+
+import { Feather } from '@expo/vector-icons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React from 'react';
+import {
+  Linking,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import {
+  AppHeader,
+  Button,
+  CardContainer,
+  DeploymentCard,
+  EmptyState,
+  ErrorState,
+  ScreenContainer,
+  SectionHeader,
+  StatusBadge,
+} from '../../components';
+import { BorderRadius, Palette, Spacing, Typography } from '../../constants/theme';
+import { mockDeployments } from '../../data/mockDeployments';
+import { mockProjects } from '../../data/mockProjects';
+
+export default function ProjectDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+
+  const project = mockProjects.find((p) => p.id === id);
+
+  if (!project) {
+    return (
+      <ScreenContainer>
+        <AppHeader title="Project Not Found" showBack onBack={() => router.back()} />
+        <ErrorState
+          title="Project Unavailable"
+          message={`Could not locate project "${id ?? 'unknown'}" in your connected workspace.`}
+          actionLabel="Back to Projects"
+          onAction={() => router.back()}
+        />
+      </ScreenContainer>
+    );
+  }
+
+  // Get recent deployments for this project
+  const projectDeployments = mockDeployments
+    .filter((d) => d.projectId === project.id)
+    .slice(0, 5);
+
+  const handleOpenDomain = async () => {
+    const url = `https://${project.productionDomain}`;
+    const canOpen = await Linking.canOpenURL(url);
+    if (canOpen) {
+      await Linking.openURL(url);
+    }
+  };
+
+  const handleViewAllDeployments = () => {
+    router.push({
+      pathname: '/deployments',
+      params: { projectId: project.id },
+    });
+  };
+
+  const handleViewMonitoring = () => {
+    router.push('/(tabs)/monitoring');
+  };
+
+  return (
+    <ScreenContainer>
+      <AppHeader
+        title={project.name}
+        subtitle={project.repository}
+        showBack
+        onBack={() => router.back()}
+      />
+
+      {/* Project Overview Card */}
+      <CardContainer variant="accent" style={styles.overviewCard}>
+        <View style={styles.overviewTopRow}>
+          <View style={styles.nameGroup}>
+            <Text style={styles.projectName}>{project.name}</Text>
+            <View style={styles.frameworkChip}>
+              <Text style={styles.frameworkText}>{project.framework}</Text>
+            </View>
+          </View>
+          <StatusBadge status={project.status} />
+        </View>
+
+        {project.description ? (
+          <Text style={styles.description}>{project.description}</Text>
+        ) : null}
+
+        {/* Live Domain Row */}
+        <Pressable
+          style={({ pressed }) => [styles.domainRow, pressed && styles.domainRowPressed]}
+          onPress={handleOpenDomain}
+        >
+          <View style={styles.domainContent}>
+            <Feather name="globe" size={14} color={Palette.blue400} />
+            <Text style={styles.domainText}>{project.productionDomain}</Text>
+          </View>
+          <Feather name="external-link" size={14} color={Palette.gray400} />
+        </Pressable>
+
+        {/* Quick Stats Grid */}
+        <View style={styles.statsGrid}>
+          <View style={styles.statItem}>
+            <Text style={styles.statLabel}>UPTIME</Text>
+            <Text style={[styles.statValue, styles.uptimeText]}>{project.uptime}</Text>
+          </View>
+
+          <View style={styles.statItem}>
+            <Text style={styles.statLabel}>LAST DEPLOYED</Text>
+            <Text style={styles.statValue}>{project.lastDeploymentTime}</Text>
+          </View>
+
+          <View style={styles.statItem}>
+            <Text style={styles.statLabel}>ACTIVE DEPLOYS</Text>
+            <Text style={styles.statValue}>{project.activeDeploymentsCount}</Text>
+          </View>
+
+          <View style={styles.statItem}>
+            <Text style={styles.statLabel}>ENV VARIABLES</Text>
+            <Text style={styles.statValue}>{project.envVarsCount} configured</Text>
+          </View>
+        </View>
+      </CardContainer>
+
+      {/* Quick Action Buttons */}
+      <View style={styles.actionButtonsRow}>
+        <Button
+          label="Open Live Site"
+          icon="external-link"
+          variant="secondary"
+          size="sm"
+          onPress={handleOpenDomain}
+          style={styles.actionButton}
+        />
+        <Button
+          label="View Telemetry"
+          icon="activity"
+          variant="secondary"
+          size="sm"
+          onPress={handleViewMonitoring}
+          style={styles.actionButton}
+        />
+      </View>
+
+      {/* Build & Runtime Configuration */}
+      <SectionHeader title="Build Configuration" subtitle="CI/CD and runtime specifications" />
+      <CardContainer style={styles.configCard}>
+        <View style={styles.configGrid}>
+          <View style={styles.configItem}>
+            <Text style={styles.configLabel}>BUILD COMMAND</Text>
+            <Text style={styles.configMono}>
+              {project.configuration?.buildCommand || 'None'}
+            </Text>
+          </View>
+
+          <View style={styles.configItem}>
+            <Text style={styles.configLabel}>OUTPUT DIRECTORY</Text>
+            <Text style={styles.configMono}>
+              {project.configuration?.outputDirectory || 'Default'}
+            </Text>
+          </View>
+
+          <View style={styles.configItem}>
+            <Text style={styles.configLabel}>INSTALL COMMAND</Text>
+            <Text style={styles.configMono}>
+              {project.configuration?.installCommand || 'Default'}
+            </Text>
+          </View>
+
+          <View style={styles.configItem}>
+            <Text style={styles.configLabel}>NODE.JS VERSION</Text>
+            <Text style={styles.configValue}>
+              {project.configuration?.nodeVersion || '20.x'}
+            </Text>
+          </View>
+
+          <View style={styles.configItem}>
+            <Text style={styles.configLabel}>ROOT DIRECTORY</Text>
+            <Text style={styles.configMono}>
+              {project.configuration?.rootDirectory || '/'}
+            </Text>
+          </View>
+
+          <View style={styles.configItem}>
+            <Text style={styles.configLabel}>REPOSITORY</Text>
+            <Text style={styles.configValue} numberOfLines={1}>
+              {project.repository}
+            </Text>
+          </View>
+        </View>
+      </CardContainer>
+
+      {/* Recent Deployments Section */}
+      <SectionHeader
+        title="Recent Deployments"
+        actionLabel={projectDeployments.length > 0 ? 'View all' : undefined}
+        onAction={projectDeployments.length > 0 ? handleViewAllDeployments : undefined}
+      />
+
+      <View style={styles.deploymentsList}>
+        {projectDeployments.length > 0 ? (
+          projectDeployments.map((deployment) => (
+            <DeploymentCard
+              key={deployment.id}
+              deployment={deployment}
+              onPress={() =>
+                router.push({
+                  pathname: '/deployment/[id]',
+                  params: { id: deployment.id },
+                })
+              }
+            />
+          ))
+        ) : (
+          <EmptyState
+            icon="clock"
+            title="No deployments found"
+            description="No recent deployments have been recorded for this project."
+          />
+        )}
+      </View>
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  overviewCard: {
+    marginTop: Spacing.xs,
+  },
+  overviewTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: Spacing.sm,
+  },
+  nameGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    flex: 1,
+    marginRight: Spacing.sm,
+  },
+  projectName: {
+    fontSize: Typography.fontSizes.lg,
+    fontWeight: '700',
+    color: Palette.white,
+    letterSpacing: -0.3,
+  },
+  frameworkChip: {
+    backgroundColor: 'rgba(55, 65, 81, 0.45)',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: BorderRadius.xs,
+    borderWidth: 1,
+    borderColor: Palette.gray700,
+  },
+  frameworkText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Palette.gray300,
+  },
+  description: {
+    fontSize: Typography.fontSizes.sm,
+    color: Palette.gray300,
+    lineHeight: 20,
+    marginBottom: Spacing.md,
+  },
+  domainRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: Palette.gray900,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm + 2,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    borderColor: Palette.gray800,
+    marginBottom: Spacing.md,
+  },
+  domainRowPressed: {
+    backgroundColor: Palette.gray800,
+  },
+  domainContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+  },
+  domainText: {
+    fontSize: Typography.fontSizes.sm,
+    color: Palette.blue400,
+    fontWeight: '600',
+  },
+  statsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.md,
+    paddingTop: Spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: Palette.gray800,
+  },
+  statItem: {
+    width: '45%',
+  },
+  statLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: Palette.gray500,
+    letterSpacing: 0.6,
+    marginBottom: 2,
+  },
+  statValue: {
+    fontSize: Typography.fontSizes.sm,
+    color: Palette.gray200,
+    fontWeight: '600',
+  },
+  uptimeText: {
+    color: Palette.emerald400,
+  },
+  actionButtonsRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    marginTop: Spacing.md,
+    marginBottom: Spacing.xs,
+  },
+  actionButton: {
+    flex: 1,
+  },
+  configCard: {
+    padding: Spacing.md,
+  },
+  configGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.md,
+  },
+  configItem: {
+    width: '45%',
+  },
+  configLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: Palette.gray500,
+    letterSpacing: 0.6,
+    marginBottom: 4,
+  },
+  configValue: {
+    fontSize: Typography.fontSizes.xs + 1,
+    color: Palette.gray200,
+    fontWeight: '500',
+  },
+  configMono: {
+    fontSize: Typography.fontSizes.xs,
+    color: Palette.blue300,
+    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontWeight: '600',
+  },
+  deploymentsList: {
+    paddingBottom: Spacing.xxl,
+  },
+});

@@ -1,12 +1,20 @@
 /**
  * apps/mobile/types/deployment.ts
  *
- * Types representing deployment entities and build telemetry.
+ * Types representing deployment entities, build telemetry, and logs.
  */
 
 export type DeploymentStatus = 'ready' | 'building' | 'failed' | 'queued' | 'cancelled';
 
 export type DeploymentEnvironment = 'production' | 'preview' | 'staging';
+
+export type DeploymentTrigger = 'git push' | 'manual' | 'rollback' | 'hook';
+
+export interface DeploymentLogEntry {
+  timestamp: string;
+  level: 'INFO' | 'WARN' | 'ERROR';
+  message: string;
+}
 
 export interface Deployment {
   id: string;
@@ -24,5 +32,7 @@ export interface Deployment {
   author: string;
   authorAvatar?: string;
   regions: string[];
-  buildLogs?: string[];
+  triggerType: DeploymentTrigger;
+  buildLogs: string[];
+  structuredLogs?: DeploymentLogEntry[];
 }

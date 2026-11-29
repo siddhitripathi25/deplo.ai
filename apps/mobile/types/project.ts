@@ -1,12 +1,27 @@
 /**
  * apps/mobile/types/project.ts
  *
- * Types representing project configurations and domains.
+ * Types representing project configurations, frameworks, and domains.
  */
 
 import { DeploymentStatus } from './deployment';
 
-export type ProjectFramework = 'Next.js' | 'Remix' | 'Astro' | 'React Native' | 'Node.js' | 'Vite';
+export type ProjectFramework =
+  | 'Next.js'
+  | 'React'
+  | 'Remix'
+  | 'Astro'
+  | 'React Native'
+  | 'Node.js'
+  | 'Vite';
+
+export interface ProjectConfig {
+  buildCommand: string;
+  outputDirectory: string;
+  installCommand: string;
+  nodeVersion: string;
+  rootDirectory: string;
+}
 
 export interface Project {
   id: string;
@@ -18,4 +33,7 @@ export interface Project {
   repository: string;
   uptime: string;
   activeDeploymentsCount: number;
+  description?: string;
+  configuration: ProjectConfig;
+  envVarsCount: number;
 }
