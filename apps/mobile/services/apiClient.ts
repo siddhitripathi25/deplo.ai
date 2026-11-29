@@ -52,7 +52,16 @@ export const getBaseApiUrl = (): string => {
     // Strip trailing slash if present
     return envUrl.endsWith('/') ? envUrl.slice(0, -1) : envUrl;
   }
-  // Default development fallback (macOS host / iOS simulator)
+
+  // Production builds must never fall back to a localhost URL that does not
+  // exist on a device. Fail fast with an actionable configuration error.
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'EXPO_PUBLIC_API_URL is not configured. Set it to the production backend URL before building.'
+    );
+  }
+
+  // Local development fallback (macOS host / iOS simulator only).
   return 'http://localhost:5001/api';
 };
 

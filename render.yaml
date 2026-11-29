@@ -1,0 +1,27 @@
+# Render Blueprint for the deplo.ai backend.
+# The existing apps/api/railway.json is intentionally left in place; Render
+# ignores it. This file lives at the repo root so rootDir can point at the API.
+services:
+  - type: web
+    name: deplo-ai-api
+    runtime: node
+    plan: free
+    rootDir: apps/api
+    buildCommand: npm ci && npm run build
+    startCommand: npx prisma migrate deploy && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Use Neon's DIRECT (non-pooled) connection string here. Prisma Migrate
+      # needs a direct connection; the schema is unchanged for this reason.
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # Native mobile apps do not send an Origin header. Set this to the real
+      # Expo web origin if you use the web build; never use "*".
+      - key: CORS_ORIGIN
+        sync: false

@@ -1,24 +1,19 @@
 {
   "cli": {
     "version": ">= 16.0.0",
-    "appVersionSource": "appjson"
+    "appVersionSource": "local"
   },
   "build": {
     "preview": {
       "android": {
-        "buildType": "apk",
-        "gradleCommand": ":app:assembleRelease"
-      },
-      "env": {
-        "EXPO_PUBLIC_API_URL": "https://deplo-ai-api.up.railway.app/api"
+        "buildType": "apk"
       }
     },
     "production": {
+      "distribution": "internal",
+      "environment": "production",
       "android": {
-        "buildType": "aab"
-      },
-      "env": {
-        "EXPO_PUBLIC_API_URL": "https://deplo-ai-api.up.railway.app/api"
+        "buildType": "apk"
       }
     }
   },
