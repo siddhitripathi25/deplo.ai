@@ -1,0 +1,28 @@
+/**
+ * apps/mobile/types/deployment.ts
+ *
+ * Types representing deployment entities and build telemetry.
+ */
+
+export type DeploymentStatus = 'ready' | 'building' | 'failed' | 'queued' | 'cancelled';
+
+export type DeploymentEnvironment = 'production' | 'preview' | 'staging';
+
+export interface Deployment {
+  id: string;
+  projectId: string;
+  projectName: string;
+  status: DeploymentStatus;
+  branch: string;
+  commitSha: string;
+  commitMessage: string;
+  environment: DeploymentEnvironment;
+  url: string;
+  duration?: string;
+  createdAt: string; // ISO string
+  finishedAt?: string;
+  author: string;
+  authorAvatar?: string;
+  regions: string[];
+  buildLogs?: string[];
+}
