@@ -129,7 +129,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
     fontWeight: '700',
   },
   countTextSelected: {
-    color: colors.white,
+    color: colors.onAccent,
   },
   countTextUnselected: {
     color: colors.gray400,

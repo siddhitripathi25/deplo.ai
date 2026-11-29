@@ -4,6 +4,7 @@
  * Polished interactive card container supporting optional touch feedback,
  * glowing borders, and clean dark surface styling.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import React from 'react';
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
@@ -24,6 +25,7 @@ export const CardContainer: React.FC<CardContainerProps> = ({
   variant = 'default',
 }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const getVariantStyle = (): ViewStyle => {
     switch (variant) {
       case 'elevated':

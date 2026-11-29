@@ -4,6 +4,7 @@
  * Animated pulsing status indicator dot.
  * Used for live deployment health, server connection, and uptime telemetry.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
@@ -19,6 +20,7 @@ interface StatusIndicatorProps {
 
 export const StatusIndicator: React.FC<StatusIndicatorProps> = ({ status, size = 10 }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {

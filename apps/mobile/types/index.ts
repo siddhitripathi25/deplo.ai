@@ -8,6 +8,7 @@ export * from './alerts';
 export * from './dashboard';
 export * from './deployment';
 export * from './monitoring';
+export * from './profile';
 export * from './project';
 
 // API Response Wrappers

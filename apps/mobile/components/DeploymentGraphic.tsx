@@ -7,6 +7,7 @@
  * - Visual status badges
  * - Uptime & latency metrics
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -15,6 +16,8 @@ import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Badge } from './Badge';
 
 export const DeploymentGraphic: React.FC = () => {
+  const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   return (
     <View style={styles.container}>
       {/* Outer ambient glow card */}
@@ -151,7 +154,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
     fontWeight: '600',
   },
   stepMeta: {
-    color: colors.gray500 || '#6B7280',
+    color: colors.gray500,
     fontSize: Typography.fontSizes.xs,
     marginTop: 2,
   },
@@ -164,11 +167,11 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   },
   metricsRow: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(11, 15, 25, 0.65)',
+    backgroundColor: colors.surfaceAlt,
     borderRadius: BorderRadius.md,
     padding: Spacing.sm + 2,
     borderWidth: 1,
-    borderColor: colors.gray800,
+    borderColor: colors.borderSubtle,
     alignItems: 'center',
     justifyContent: 'space-around',
   },
@@ -178,7 +181,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   metricLabel: {
     fontSize: 9,
     fontWeight: '700',
-    color: colors.gray400 || '#9CA3AF',
+    color: colors.gray400,
     letterSpacing: 0.8,
   },
   metricValue: {

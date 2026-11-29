@@ -20,6 +20,7 @@ export * from './ErrorState';
 export * from './FilterTabs';
 export * from './IncidentCard';
 export * from './LoadingState';
+export * from './profile';
 export * from './ProjectCard';
 export * from './ResponseTimeChart';
 export * from './ScreenContainer';

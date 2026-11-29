@@ -5,6 +5,7 @@
  * Displays real-time endpoint status, 24-hour response latency chart,
  * 30-check uptime timeline, SSL certificate validity, and incident history.
  */
+import { useAppTheme } from '../../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -29,6 +30,7 @@ import { mockWebsites } from '../../data/mockMonitoring';
 
 export default function WebsiteMonitoringDetailScreen() {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
@@ -48,7 +50,7 @@ export default function WebsiteMonitoringDetailScreen() {
     );
   }
 
-  const statusCfg = getMonitorStatusConfig(monitor.status);
+  const statusCfg = getMonitorStatusConfig(monitor.status, colors);
 
   const handleOpenUrl = async () => {
     const canOpen = await Linking.canOpenURL(monitor.url);
@@ -255,7 +257,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   monitorTitle: {
     fontSize: Typography.fontSizes.lg,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -0.3,
   },
   statusPill: {

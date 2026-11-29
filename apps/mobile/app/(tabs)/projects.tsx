@@ -181,7 +181,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   metricValue: {
     fontSize: Typography.fontSizes.xl,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -0.5,
   },
   healthyText: {

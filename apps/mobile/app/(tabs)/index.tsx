@@ -14,6 +14,7 @@
  * 5. Recent Deployments (Clickable cards navigating to /deployment/[id])
  * 6. Projects Overview (Compact summary with "View all" -> Projects tab)
  */
+import { useAppTheme } from '../../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -30,7 +31,13 @@ import {
 } from '../../components';
 import { BorderRadius, Spacing, Typography, ThemePalette } from '../../constants/theme';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
-import { mockDashboardMetrics, mockDeployments, mockProjects, mockSystemHealth } from '../../data';
+import {
+  mockDashboardMetrics,
+  mockDeployments,
+  mockMonitoringSummary,
+  mockProjects,
+  mockSystemHealth,
+} from '../../data';
 import { timeAgo } from '../../utils';
 
 function getGreeting(): string {
@@ -42,6 +49,7 @@ function getGreeting(): string {
 
 export default function HomeDashboardScreen() {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -54,6 +62,11 @@ export default function HomeDashboardScreen() {
 
   const recentDeployments = mockDeployments.slice(0, 4);
   const featuredProjects = mockProjects.slice(0, 3);
+  const completedDeployments =
+    mockDashboardMetrics.successfulDeployments + mockDashboardMetrics.failedDeployments;
+  const successRate = completedDeployments
+    ? Math.round((mockDashboardMetrics.successfulDeployments / completedDeployments) * 100)
+    : 0;
 
   return (
     <ScreenContainer refreshing={refreshing} onRefresh={onRefresh}>
@@ -90,7 +103,9 @@ export default function HomeDashboardScreen() {
               <View style={[styles.metricIconBox, { backgroundColor: 'rgba(16, 185, 129, 0.12)' }]}>
                 <Feather name="check-circle" size={16} color={colors.emerald400} />
               </View>
-              <Text style={[styles.metricTrend, { color: colors.emerald400 }]}>97.6%</Text>
+              <Text style={[styles.metricTrend, { color: colors.emerald400 }]}>
+                {successRate}%
+              </Text>
             </View>
             <Text style={styles.metricValue}>{mockDashboardMetrics.successfulDeployments}</Text>
             <Text style={styles.metricLabel}>Successful</Text>
@@ -104,7 +119,7 @@ export default function HomeDashboardScreen() {
               <View style={[styles.metricIconBox, { backgroundColor: 'rgba(239, 68, 68, 0.12)' }]}>
                 <Feather name="alert-circle" size={16} color={colors.red400} />
               </View>
-              <Text style={[styles.metricTrend, { color: colors.red400 }]}>Last 30d</Text>
+              <Text style={[styles.metricTrend, { color: colors.red400 }]}>Recent</Text>
             </View>
             <Text style={styles.metricValue}>{mockDashboardMetrics.failedDeployments}</Text>
             <Text style={styles.metricLabel}>Failed Builds</Text>
@@ -136,7 +151,7 @@ export default function HomeDashboardScreen() {
             />
             <Text style={styles.healthStatusTitle}>{mockSystemHealth.statusText}</Text>
           </View>
-          <Badge label="UPTIME 99.9%" variant="success" />
+          <Badge label={`UPTIME ${mockMonitoringSummary.overallUptime.toFixed(2)}%`} variant="success" />
         </View>
 
         <View style={styles.healthDivider} />
@@ -279,7 +294,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   greetingText: {
     fontSize: Typography.fontSizes.xl,
     fontWeight: '800',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -0.6,
   },
   greetingSubtitle: {
@@ -322,7 +337,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   metricValue: {
     fontSize: Typography.fontSizes.xl,
     fontWeight: '800',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -0.5,
   },
   metricLabel: {
@@ -348,7 +363,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   healthStatusTitle: {
     fontSize: Typography.fontSizes.sm + 1,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
   },
   healthDivider: {
     height: 1,
@@ -375,7 +390,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
     color: colors.gray400,
   },
   healthStatBold: {
-    color: colors.white,
+    color: colors.text,
     fontWeight: '700',
   },
   quickActionsRow: {
@@ -429,7 +444,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   deploymentProjectName: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
   },
   commitMessage: {
     fontSize: Typography.fontSizes.sm,
@@ -477,7 +492,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   projectName: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
   },
   projectFramework: {
     fontSize: Typography.fontSizes.xs,

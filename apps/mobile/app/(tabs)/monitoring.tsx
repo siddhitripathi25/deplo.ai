@@ -5,6 +5,7 @@
  * Provides developers with an instant pulse on website uptime,
  * response latency distributions, and synthetic endpoint checks.
  */
+import { useAppTheme } from '../../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -29,6 +30,7 @@ type MonitorFilter = 'all' | 'operational' | 'degraded' | 'down';
 
 export default function MonitoringScreen() {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -292,7 +294,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   uptimeBig: {
     fontSize: Typography.fontSizes.xxl,
     fontWeight: '800',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -0.5,
   },
   overallStatusChip: {
@@ -377,7 +379,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
     color: colors.gray400,
   },
   boldWhite: {
-    color: colors.white,
+    color: colors.text,
     fontWeight: '700',
   },
   searchSection: {

@@ -243,7 +243,7 @@ const lightBrand: Record<PaletteKey, string> = {
   gray200: Palette.gray800,
   gray100: Palette.gray900,
   gray50: Palette.gray50,
-  white: '#111827',
+  white: Palette.white,
   blue500: Palette.blue600,
   blue600: '#1D4ED8',
   blue400: '#1D4ED8',

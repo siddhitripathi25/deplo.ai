@@ -4,6 +4,7 @@
  * Clickable alert item component for deployment and monitoring events.
  * Displays severity icon, unread indicator, category badge, and metadata.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
@@ -21,7 +22,7 @@ interface AlertCardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-function getSeverityConfig(severity: AlertSeverity) {
+function getSeverityConfig(severity: AlertSeverity, colors: ThemePalette) {
   switch (severity) {
     case 'critical':
       return {
@@ -57,7 +58,8 @@ function getSeverityConfig(severity: AlertSeverity) {
 
 export const AlertCard: React.FC<AlertCardProps> = ({ alert, onPress, onMarkAsRead, style }) => {
   const styles = useThemedStyles(createStyles);
-  const sevCfg = getSeverityConfig(alert.severity);
+  const { colors } = useAppTheme();
+  const sevCfg = getSeverityConfig(alert.severity, colors);
 
   return (
     <CardContainer onPress={onPress} style={[styles.card, !alert.read && styles.unreadCard, style]}>
@@ -126,8 +128,8 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
     marginBottom: Spacing.sm + 2,
   },
   unreadCard: {
-    borderColor: 'rgba(59, 130, 246, 0.35)',
-    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+    borderColor: colors.blue500,
+    backgroundColor: colors.surfaceAlt,
   },
   topRow: {
     flexDirection: 'row',
@@ -155,7 +157,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   title: {
     fontSize: Typography.fontSizes.sm,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     flex: 1,
     marginRight: Spacing.sm,
   },

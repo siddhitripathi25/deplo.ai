@@ -4,6 +4,7 @@
  * Polished monitor card displaying real-time website status,
  * response latency, uptime percentage, and mini-timeline.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
@@ -20,7 +21,7 @@ interface WebsiteMonitorCardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export function getMonitorStatusConfig(status: MonitorStatus) {
+export function getMonitorStatusConfig(status: MonitorStatus, colors: ThemePalette) {
   switch (status) {
     case 'operational':
       return {
@@ -64,7 +65,8 @@ export const WebsiteMonitorCard: React.FC<WebsiteMonitorCardProps> = ({
   style,
 }) => {
   const styles = useThemedStyles(createStyles);
-  const statusCfg = getMonitorStatusConfig(monitor.status);
+  const { colors } = useAppTheme();
+  const statusCfg = getMonitorStatusConfig(monitor.status, colors);
 
   return (
     <CardContainer onPress={onPress} style={[styles.card, style]}>
@@ -167,7 +169,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   monitorName: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -0.3,
   },
   statusPill: {
@@ -217,7 +219,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   metricValue: {
     fontSize: Typography.fontSizes.sm,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
   metricValueMuted: {

@@ -3,6 +3,7 @@
  *
  * Section title with optional subtitle and "View all" action link.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
@@ -26,6 +27,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   style,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   return (
     <View style={[styles.container, style]}>
       <View style={styles.textGroup}>
@@ -61,7 +63,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   title: {
     fontSize: Typography.fontSizes.md,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -0.3,
   },
   subtitle: {

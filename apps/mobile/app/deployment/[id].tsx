@@ -5,6 +5,7 @@
  * Displays real-time status, execution timeline, metadata grid,
  * target domain info, terminal-style build logs, and retry action.
  */
+import { useAppTheme } from '../../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -29,6 +30,7 @@ import { mockDeployments } from '../../data/mockDeployments';
 
 export default function DeploymentDetailScreen() {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [retrying, setRetrying] = useState(false);
@@ -124,7 +126,7 @@ export default function DeploymentDetailScreen() {
 
           <Button
             title={retrying ? 'Triggering...' : 'Retry Deployment'}
-            icon={<Feather name="rotate-cw" size={14} color={colors.white} />}
+            icon={<Feather name="rotate-cw" size={14} color={colors.onAccent} />}
             variant="primary"
             size="md"
             onPress={handleRetry}
@@ -211,7 +213,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   commitMessage: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     lineHeight: 22,
     marginBottom: Spacing.xs,
   },

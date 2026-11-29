@@ -4,6 +4,9 @@
  * Developer Alerts & Incident Notifications Screen.
  * Provides categorized push-style alerts for deployment successes/failures,
  * website outages, latency spikes, and uptime recoveries.
+ *
+ * Read/unread state is shared with the tab badge and header indicator through
+ * AlertsContext. It is session-local and does not modify the imported mock data.
  */
 
 import { Feather } from '@expo/vector-icons';
@@ -19,33 +22,30 @@ import {
   ScreenContainer,
 } from '../../components';
 import { BorderRadius, Spacing, ThemePalette } from '../../constants/theme';
+import { useAlerts, useAppTheme } from '../../context';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
-import { mockAlerts } from '../../data/mockAlerts';
 import { AlertItem } from '../../types/alerts';
 
 type AlertFilter = 'all' | 'unread' | 'deployments' | 'monitoring';
 
 export default function AlertsScreen() {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
+  const { alerts, unreadCount, markAsRead, markAllAsRead } = useAlerts();
   const router = useRouter();
-  const [alerts, setAlerts] = useState<AlertItem[]>(mockAlerts);
   const [selectedFilter, setSelectedFilter] = useState<AlertFilter>('all');
   const [refreshing, setRefreshing] = useState(false);
 
-  // Unread count
-  const unreadCount = useMemo(() => alerts.filter((a) => !a.read).length, [alerts]);
-
   const deploymentAlertsCount = useMemo(
-    () => alerts.filter((a) => a.category === 'deployments').length,
+    () => alerts.filter((alert) => alert.category === 'deployments').length,
     [alerts]
   );
 
   const monitoringAlertsCount = useMemo(
-    () => alerts.filter((a) => a.category === 'monitoring').length,
+    () => alerts.filter((alert) => alert.category === 'monitoring').length,
     [alerts]
   );
 
-  // Filter tabs
   const filterOptions: FilterTabOption<AlertFilter>[] = useMemo(
     () => [
       { id: 'all', label: 'All', count: alerts.length },
@@ -56,37 +56,20 @@ export default function AlertsScreen() {
     [alerts.length, unreadCount, deploymentAlertsCount, monitoringAlertsCount]
   );
 
-  // Filtered alerts
   const filteredAlerts = useMemo(() => {
     return alerts.filter((alert) => {
-      if (selectedFilter === 'unread') {
-        return !alert.read;
-      }
-      if (selectedFilter === 'deployments') {
-        return alert.category === 'deployments';
-      }
-      if (selectedFilter === 'monitoring') {
-        return alert.category === 'monitoring';
-      }
+      if (selectedFilter === 'unread') return !alert.read;
+      if (selectedFilter === 'deployments') return alert.category === 'deployments';
+      if (selectedFilter === 'monitoring') return alert.category === 'monitoring';
       return true;
     });
   }, [alerts, selectedFilter]);
 
-  const handleMarkAsRead = (id: string) => {
-    setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, read: true } : a)));
-  };
-
-  const handleMarkAllAsRead = () => {
-    setAlerts((prev) => prev.map((a) => ({ ...a, read: true })));
-  };
-
   const handleAlertPress = (alert: AlertItem) => {
-    // Mark as read on tap
     if (!alert.read) {
-      handleMarkAsRead(alert.id);
+      markAsRead(alert.id);
     }
 
-    // Navigate to relevant screen
     if (alert.deploymentId) {
       router.push({
         pathname: '/deployment/[id]',
@@ -112,11 +95,10 @@ export default function AlertsScreen() {
     }, 500);
   };
 
-  // Header Right Action: Mark All as Read
   const rightHeaderAction =
     unreadCount > 0 ? (
       <Pressable
-        onPress={handleMarkAllAsRead}
+        onPress={markAllAsRead}
         hitSlop={8}
         style={({ pressed }) => [styles.markAllBtn, pressed && styles.markAllBtnPressed]}
       >
@@ -133,7 +115,6 @@ export default function AlertsScreen() {
         rightAction={rightHeaderAction}
       />
 
-      {/* Filter Tabs */}
       <View style={styles.filterSection}>
         <FilterTabs
           options={filterOptions}
@@ -142,7 +123,6 @@ export default function AlertsScreen() {
         />
       </View>
 
-      {/* Alerts Feed */}
       <View style={styles.listSection}>
         {filteredAlerts.length > 0 ? (
           filteredAlerts.map((alert) => (
@@ -150,7 +130,7 @@ export default function AlertsScreen() {
               key={alert.id}
               alert={alert}
               onPress={() => handleAlertPress(alert)}
-              onMarkAsRead={() => handleMarkAsRead(alert.id)}
+              onMarkAsRead={() => markAsRead(alert.id)}
             />
           ))
         ) : (
@@ -179,30 +159,31 @@ export default function AlertsScreen() {
   );
 }
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  markAllBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
-    paddingHorizontal: Spacing.sm + 2,
-    paddingVertical: 6,
-    borderRadius: BorderRadius.full,
-    borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.25)',
-  },
-  markAllBtnPressed: {
-    backgroundColor: 'rgba(59, 130, 246, 0.22)',
-  },
-  markAllText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.blue400,
-  },
-  filterSection: {
-    marginBottom: Spacing.md,
-  },
-  listSection: {
-    paddingBottom: Spacing.xxl,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    markAllBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: 'rgba(59, 130, 246, 0.12)',
+      paddingHorizontal: Spacing.sm + 2,
+      paddingVertical: 6,
+      borderRadius: BorderRadius.full,
+      borderWidth: 1,
+      borderColor: 'rgba(59, 130, 246, 0.25)',
+    },
+    markAllBtnPressed: {
+      backgroundColor: 'rgba(59, 130, 246, 0.22)',
+    },
+    markAllText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.blue400,
+    },
+    filterSection: {
+      marginBottom: Spacing.md,
+    },
+    listSection: {
+      paddingBottom: Spacing.xxl,
+    },
+  });

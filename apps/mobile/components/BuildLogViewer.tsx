@@ -4,6 +4,7 @@
  * Terminal-style build log viewer with monospace font, color-coded
  * log levels (INFO/WARN/ERROR), scrollable container, and Copy button.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import React, { useState } from 'react';
@@ -17,6 +18,7 @@ interface BuildLogViewerProps {
 
 export const BuildLogViewer: React.FC<BuildLogViewerProps> = ({ logs }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const [copied, setCopied] = useState(false);
 
   const handleCopyLogs = () => {

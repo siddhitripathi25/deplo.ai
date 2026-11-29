@@ -4,6 +4,7 @@
  * Polished project card component for the Projects directory.
  * Displays project name, framework badge, repository, domain, status, and timestamp.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
@@ -22,6 +23,7 @@ interface ProjectCardProps {
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onPress, style }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   return (
     <CardContainer onPress={onPress} style={[styles.card, style]}>
       {/* Top Row: Name, Framework, Status */}
@@ -98,7 +100,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   projectName: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -0.3,
   },
   frameworkChip: {

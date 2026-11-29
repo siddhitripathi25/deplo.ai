@@ -4,6 +4,7 @@
  * Compact uptime timeline visualization showing a sequence of check bars.
  * Operational (green), Degraded (amber), Down (red), Unknown (gray).
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
@@ -18,7 +19,7 @@ interface UptimeBarProps {
   style?: ViewStyle;
 }
 
-function getStatusColor(status: MonitorStatus): string {
+function getStatusColor(status: MonitorStatus, colors: ThemePalette): string {
   switch (status) {
     case 'operational':
       return colors.emerald500;
@@ -39,6 +40,7 @@ export const UptimeBar: React.FC<UptimeBarProps> = ({
   style,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   return (
     <View style={[styles.container, style]}>
       {/* Bars Row */}
@@ -49,7 +51,7 @@ export const UptimeBar: React.FC<UptimeBarProps> = ({
             style={[
               styles.bar,
               {
-                backgroundColor: getStatusColor(point.status),
+                backgroundColor: getStatusColor(point.status, colors),
               },
             ]}
           />

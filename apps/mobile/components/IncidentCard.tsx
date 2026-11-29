@@ -4,6 +4,7 @@
  * Polished incident item component showing incident status,
  * timestamps, duration, and root cause notes.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
@@ -17,7 +18,7 @@ interface IncidentCardProps {
   incident: MonitoringIncident;
 }
 
-function getIncidentStatusConfig(status: IncidentStatus) {
+function getIncidentStatusConfig(status: IncidentStatus, colors: ThemePalette) {
   switch (status) {
     case 'resolved':
       return {
@@ -53,7 +54,8 @@ function getIncidentStatusConfig(status: IncidentStatus) {
 
 export const IncidentCard: React.FC<IncidentCardProps> = ({ incident }) => {
   const styles = useThemedStyles(createStyles);
-  const statusCfg = getIncidentStatusConfig(incident.status);
+  const { colors } = useAppTheme();
+  const statusCfg = getIncidentStatusConfig(incident.status, colors);
 
   return (
     <CardContainer style={styles.card}>
@@ -117,7 +119,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   title: {
     fontSize: Typography.fontSizes.sm,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     flex: 1,
   },
   badge: {

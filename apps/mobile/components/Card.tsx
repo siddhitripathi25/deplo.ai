@@ -4,6 +4,7 @@
  * Elevated container card with dark neutral styling, subtle border,
  * and optional header.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
@@ -18,6 +19,7 @@ interface CardProps {
 
 export const Card: React.FC<CardProps> = ({ children, style, variant = 'surface' }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const getVariantStyle = (): ViewStyle => {
     switch (variant) {
       case 'elevated':
@@ -27,8 +29,8 @@ export const Card: React.FC<CardProps> = ({ children, style, variant = 'surface'
         };
       case 'glass':
         return {
-          backgroundColor: 'rgba(17, 24, 39, 0.75)',
-          borderColor: 'rgba(55, 65, 81, 0.5)',
+          backgroundColor: colors.surfaceAlt,
+          borderColor: colors.borderSubtle,
         };
       default:
         return {

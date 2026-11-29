@@ -4,6 +4,7 @@
  * Clickable deployment item card used on Home recent deployments,
  * Project detail history, and the global Deployment History screen.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
@@ -30,6 +31,7 @@ export const DeploymentCard: React.FC<DeploymentCardProps> = ({
   style,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   return (
     <CardContainer onPress={onPress} style={[styles.card, style]}>
       {/* Top Header Row */}
@@ -99,7 +101,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   projectName: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -0.3,
   },
   triggerChip: {

@@ -4,6 +4,7 @@
  * Base container for screens. Handles SafeArea, dark theme background,
  * and optional scrollable layout with pull-to-refresh.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import React from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
@@ -29,6 +30,7 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
   contentContainerStyle,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   return (
     <SafeAreaView style={[styles.safeArea, style]} edges={['top', 'left', 'right']}>
       {scrollable ? (

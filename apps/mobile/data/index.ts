@@ -8,4 +8,5 @@ export * from './mockAlerts';
 export * from './mockDashboard';
 export * from './mockDeployments';
 export * from './mockMonitoring';
+export * from './mockProfile';
 export * from './mockProjects';

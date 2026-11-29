@@ -16,7 +16,7 @@ export const mockProjects: Project[] = [
     lastDeploymentTime: '12m ago',
     repository: 'deplo-ai/deplo-dashboard',
     uptime: '99.99%',
-    activeDeploymentsCount: 1,
+    activeDeploymentsCount: 0,
     description: 'Developer control plane web application with real-time telemetry streaming.',
     configuration: {
       buildCommand: 'next build',
@@ -35,8 +35,8 @@ export const mockProjects: Project[] = [
     status: 'ready',
     lastDeploymentTime: '2h ago',
     repository: 'alexrivers/portfolio-v3',
-    uptime: '100%',
-    activeDeploymentsCount: 1,
+    uptime: '98.8%',
+    activeDeploymentsCount: 0,
     description: 'Personal engineering portfolio showcasing open-source tools and writings.',
     configuration: {
       buildCommand: 'vite build',
@@ -55,8 +55,8 @@ export const mockProjects: Project[] = [
     status: 'failed',
     lastDeploymentTime: '35m ago',
     repository: 'aurora-fashion/storefront',
-    uptime: '99.75%',
-    activeDeploymentsCount: 1,
+    uptime: '99.4%',
+    activeDeploymentsCount: 0,
     description: 'Headless e-commerce storefront with Stripe integration and dynamic edge caching.',
     configuration: {
       buildCommand: 'pnpm run build',
@@ -76,7 +76,7 @@ export const mockProjects: Project[] = [
     lastDeploymentTime: '3m ago',
     repository: 'deplo-ai/core-api',
     uptime: '99.95%',
-    activeDeploymentsCount: 2,
+    activeDeploymentsCount: 1,
     description:
       'REST API service handling deployment pipelines, webhooks, and Prisma database sync.',
     configuration: {
@@ -92,11 +92,11 @@ export const mockProjects: Project[] = [
     id: 'proj_task_manager',
     name: 'task-manager',
     framework: 'React',
-    productionDomain: 'tasks.hyperflow.io',
+    productionDomain: 'tasks.flowstate.io',
     status: 'queued',
     lastDeploymentTime: '4m ago',
     repository: 'hyperflow/tasks-client',
-    uptime: '99.92%',
+    uptime: '99.85%',
     activeDeploymentsCount: 1,
     description: 'Collaborative task planner with offline support and WebSocket live sync.',
     configuration: {
@@ -117,7 +117,7 @@ export const mockProjects: Project[] = [
     lastDeploymentTime: '1d ago',
     repository: 'deplo-ai/docs-hub',
     uptime: '100%',
-    activeDeploymentsCount: 1,
+    activeDeploymentsCount: 0,
     description: 'High-speed markdown and MDX documentation site rendered to edge nodes.',
     configuration: {
       buildCommand: 'astro build',

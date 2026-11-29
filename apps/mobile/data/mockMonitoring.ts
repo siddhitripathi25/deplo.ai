@@ -123,6 +123,32 @@ const apiServiceResponseTimes: ResponseTimePoint[] = [
   { timeLabel: '22:00', responseTimeMs: 27 },
 ];
 
+function averageResponseTime(points: ResponseTimePoint[]): number {
+  const samples = points
+    .map((point) => point.responseTimeMs)
+    .filter((ms) => ms > 0);
+  if (samples.length === 0) return 0;
+  return Math.round(samples.reduce((total, ms) => total + ms, 0) / samples.length);
+}
+
+const taskManagerResponseTimes: ResponseTimePoint[] = [
+  { timeLabel: '00:00', responseTimeMs: 110 },
+  { timeLabel: '04:00', responseTimeMs: 105 },
+  { timeLabel: '08:00', responseTimeMs: 125 },
+  { timeLabel: '12:00', responseTimeMs: 190 },
+  { timeLabel: '16:00', responseTimeMs: 240 },
+  { timeLabel: '20:00', responseTimeMs: 290 },
+];
+
+const developerDocsResponseTimes: ResponseTimePoint[] = [
+  { timeLabel: '00:00', responseTimeMs: 19 },
+  { timeLabel: '04:00', responseTimeMs: 18 },
+  { timeLabel: '08:00', responseTimeMs: 22 },
+  { timeLabel: '12:00', responseTimeMs: 24 },
+  { timeLabel: '16:00', responseTimeMs: 20 },
+  { timeLabel: '20:00', responseTimeMs: 18 },
+];
+
 export const mockWebsites: WebsiteMonitor[] = [
   {
     id: 'mon_deplo_dashboard',
@@ -132,7 +158,7 @@ export const mockWebsites: WebsiteMonitor[] = [
     status: 'operational',
     uptimePercentage: 99.99,
     currentResponseTimeMs: 42,
-    averageResponseTimeMs: 45,
+    averageResponseTimeMs: averageResponseTime(deploDashboardResponseTimes),
     lastChecked: '45s ago',
     checkIntervalSeconds: 60,
     sslStatus: 'valid',
@@ -163,7 +189,7 @@ export const mockWebsites: WebsiteMonitor[] = [
     statusMessage: 'Connection timed out (504 Gateway Timeout)',
     uptimePercentage: 98.8,
     currentResponseTimeMs: 0,
-    averageResponseTimeMs: 245,
+    averageResponseTimeMs: averageResponseTime(portfolioWebResponseTimes),
     lastChecked: '1m ago',
     checkIntervalSeconds: 60,
     sslStatus: 'valid',
@@ -185,11 +211,11 @@ export const mockWebsites: WebsiteMonitor[] = [
       {
         id: 'inc_pw_02',
         title: 'Vite Production Asset 404s',
-        description: 'Static JS chunk hashes mismatched after deployment dep_portfolio_v3.',
+        description: 'Static JS chunk hashes mismatched after deployment dep_55a2b109.',
         status: 'resolved',
         severity: 'warning',
-        startedAt: '2026-11-18T09:10:00Z',
-        resolvedAt: '2026-11-18T09:35:00Z',
+        startedAt: new Date(Date.now() - 1000 * 60 * 90).toISOString(), // 90m ago
+        resolvedAt: new Date(Date.now() - 1000 * 60 * 65).toISOString(), // 65m ago
         duration: '25 minutes',
         affectedComponent: 'Static Storage CDN',
       },
@@ -204,7 +230,7 @@ export const mockWebsites: WebsiteMonitor[] = [
     statusMessage: 'High response latency (>300ms)',
     uptimePercentage: 99.4,
     currentResponseTimeMs: 340,
-    averageResponseTimeMs: 260,
+    averageResponseTimeMs: averageResponseTime(ecommerceResponseTimes),
     lastChecked: '2m ago',
     checkIntervalSeconds: 60,
     sslStatus: 'valid',
@@ -233,7 +259,7 @@ export const mockWebsites: WebsiteMonitor[] = [
     status: 'operational',
     uptimePercentage: 99.95,
     currentResponseTimeMs: 28,
-    averageResponseTimeMs: 30,
+    averageResponseTimeMs: averageResponseTime(apiServiceResponseTimes),
     lastChecked: '30s ago',
     checkIntervalSeconds: 30,
     sslStatus: 'valid',
@@ -263,20 +289,13 @@ export const mockWebsites: WebsiteMonitor[] = [
     statusMessage: 'Response time spike detected (290ms)',
     uptimePercentage: 99.85,
     currentResponseTimeMs: 290,
-    averageResponseTimeMs: 125,
+    averageResponseTimeMs: averageResponseTime(taskManagerResponseTimes),
     lastChecked: '1m ago',
     checkIntervalSeconds: 60,
     sslStatus: 'valid',
     sslExpiresInDays: 310,
     uptimeHistory: generateUptimeHistory('degraded'),
-    responseTimeHistory: [
-      { timeLabel: '00:00', responseTimeMs: 110 },
-      { timeLabel: '04:00', responseTimeMs: 105 },
-      { timeLabel: '08:00', responseTimeMs: 125 },
-      { timeLabel: '12:00', responseTimeMs: 190 },
-      { timeLabel: '16:00', responseTimeMs: 240 },
-      { timeLabel: '20:00', responseTimeMs: 290 },
-    ],
+    responseTimeHistory: taskManagerResponseTimes,
     incidents: [
       {
         id: 'inc_tm_01',
@@ -298,29 +317,40 @@ export const mockWebsites: WebsiteMonitor[] = [
     status: 'operational',
     uptimePercentage: 100.0,
     currentResponseTimeMs: 18,
-    averageResponseTimeMs: 21,
+    averageResponseTimeMs: averageResponseTime(developerDocsResponseTimes),
     lastChecked: '50s ago',
     checkIntervalSeconds: 60,
     sslStatus: 'valid',
     sslExpiresInDays: 365,
     uptimeHistory: generateUptimeHistory('perfect'),
-    responseTimeHistory: [
-      { timeLabel: '00:00', responseTimeMs: 19 },
-      { timeLabel: '04:00', responseTimeMs: 18 },
-      { timeLabel: '08:00', responseTimeMs: 22 },
-      { timeLabel: '12:00', responseTimeMs: 24 },
-      { timeLabel: '16:00', responseTimeMs: 20 },
-      { timeLabel: '20:00', responseTimeMs: 18 },
-    ],
+    responseTimeHistory: developerDocsResponseTimes,
     incidents: [],
   },
 ];
 
+/**
+ * Summary values are derived from the monitor list and its response histories
+ * so the Monitoring tab always agrees with the cards below it. Zero-ms samples
+ * represent failed checks and are excluded from the latency average.
+ */
+const responseSamples = mockWebsites.flatMap((monitor) =>
+  monitor.responseTimeHistory
+    .map((point) => point.responseTimeMs)
+    .filter((ms) => ms > 0)
+);
+const averageResponseTimeMs = Math.round(
+  responseSamples.reduce((total, ms) => total + ms, 0) / responseSamples.length
+);
+const uptimeValues = mockWebsites.map((monitor) => monitor.uptimePercentage);
+const overallUptime = Number(
+  (uptimeValues.reduce((total, uptime) => total + uptime, 0) / uptimeValues.length).toFixed(2)
+);
+
 export const mockMonitoringSummary: MonitoringSummary = {
-  overallUptime: 99.66,
-  totalWebsites: 6,
-  onlineWebsites: 3,
-  degradedWebsites: 2,
-  downWebsites: 1,
-  averageResponseTimeMs: 143,
+  overallUptime,
+  totalWebsites: mockWebsites.length,
+  onlineWebsites: mockWebsites.filter((monitor) => monitor.status === 'operational').length,
+  degradedWebsites: mockWebsites.filter((monitor) => monitor.status === 'degraded').length,
+  downWebsites: mockWebsites.filter((monitor) => monitor.status === 'down').length,
+  averageResponseTimeMs,
 };

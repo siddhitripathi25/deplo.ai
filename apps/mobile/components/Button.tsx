@@ -4,6 +4,7 @@
  * Developer-grade interactive button with multiple variants, loading state,
  * and smooth touch feedback.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextStyle, ViewStyle } from 'react-native';
@@ -37,6 +38,7 @@ export const Button: React.FC<ButtonProps> = ({
   icon,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const sizeContainerStyle =
     size === 'sm'
       ? styles.sizeSmContainer
@@ -88,7 +90,7 @@ export const Button: React.FC<ButtonProps> = ({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={variant === 'primary' ? colors.white : colors.blue400}
+          color={variant === 'primary' ? colors.onAccent : colors.blue400}
         />
       ) : (
         <>
@@ -160,7 +162,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
     backgroundColor: 'transparent',
   },
   variantGhostPressed: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: colors.gray800,
   },
   disabledContainer: {
     opacity: 0.5,
@@ -179,7 +181,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
     fontSize: Typography.fontSizes.md,
   },
   variantPrimaryText: {
-    color: colors.white,
+    color: colors.onAccent,
   },
   variantSecondaryText: {
     color: colors.gray200,

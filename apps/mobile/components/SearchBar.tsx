@@ -4,6 +4,7 @@
  * Developer-grade search input with search icon, clear button,
  * and dark theme focus styling.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
@@ -27,6 +28,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   style,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const [isFocused, setIsFocused] = React.useState(false);
 
   const handleClear = () => {
@@ -90,7 +92,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   },
   input: {
     flex: 1,
-    color: colors.white,
+    color: colors.text,
     fontSize: Typography.fontSizes.sm,
     paddingVertical: 0,
   },

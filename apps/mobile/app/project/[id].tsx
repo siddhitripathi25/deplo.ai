@@ -5,6 +5,7 @@
  * Displays project overview, telemetry, build configuration,
  * quick actions, and recent project-specific deployments.
  */
+import { useAppTheme } from '../../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -29,6 +30,7 @@ import { mockProjects } from '../../data/mockProjects';
 
 export default function ProjectDetailScreen() {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
 
@@ -246,7 +248,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   projectName: {
     fontSize: Typography.fontSizes.lg,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -0.3,
   },
   frameworkChip: {

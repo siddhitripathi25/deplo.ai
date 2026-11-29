@@ -3,6 +3,7 @@
  *
  * Structured 2-column key-value grid for deployment parameters.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
@@ -17,6 +18,7 @@ interface DeploymentMetadataProps {
 
 export const DeploymentMetadata: React.FC<DeploymentMetadataProps> = ({ deployment }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   return (
     <View style={styles.grid}>
       <View style={styles.item}>

@@ -39,7 +39,7 @@ export const mockAlerts: AlertItem[] = [
     id: 'alt_03',
     title: 'Response time increased',
     description:
-      'Latency spike detected on tasks.flowstate.io. Average response time increased to 290ms (+141%).',
+      'Latency spike detected on tasks.flowstate.io. Current response time increased to 290ms (+164% vs 110ms baseline).',
     category: 'monitoring',
     severity: 'warning',
     createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(), // 45m ago
@@ -80,7 +80,7 @@ export const mockAlerts: AlertItem[] = [
     id: 'alt_06',
     title: 'Deployment completed',
     description:
-      'Preview build dep_portfolio_v3 deployed for branch feat/dark-mode-refresh. Preview routing active.',
+      'Preview build dep_8a12bc90 deployed for branch feat/dark-mode-refresh. Preview routing active.',
     category: 'deployments',
     severity: 'info',
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 9).toISOString(), // 9h ago

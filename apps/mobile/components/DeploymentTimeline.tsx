@@ -4,6 +4,7 @@
  * Visual progress stepper illustrating deployment execution:
  * Queued -> Building -> Deployed (or Failed).
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
@@ -19,6 +20,7 @@ interface DeploymentTimelineProps {
 
 export const DeploymentTimeline: React.FC<DeploymentTimelineProps> = ({ status, duration }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const isFailed = status === 'failed';
   const isCancelled = status === 'cancelled';
   const isBuilding = status === 'building';

@@ -3,6 +3,7 @@
  *
  * Developer-focused empty state placeholder.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
@@ -29,6 +30,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   style,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   return (
     <View style={[styles.container, style]}>
       <View style={styles.iconCircle}>
@@ -75,7 +77,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   title: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     marginBottom: 6,
     textAlign: 'center',
   },

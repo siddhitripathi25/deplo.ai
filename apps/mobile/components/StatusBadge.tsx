@@ -4,6 +4,7 @@
  * Dedicated deployment status badge (ready, building, failed, queued, cancelled)
  * with matching icon, pulse, and color palette.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
@@ -18,6 +19,7 @@ interface StatusBadgeProps {
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, style }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const getStatusConfig = () => {
     switch (status) {
       case 'ready':

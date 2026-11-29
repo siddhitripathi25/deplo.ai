@@ -220,7 +220,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   brandTitle: {
     fontSize: Typography.fontSizes.xl,
     fontWeight: '800',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: Typography.letterSpacing.tight,
   },
   brandAi: {
@@ -232,7 +232,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   tagline: {
     fontSize: Typography.fontSizes.display - 6,
     fontWeight: '800',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -1,
     lineHeight: 38,
     marginBottom: Spacing.md,
@@ -264,7 +264,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   telemetryTitle: {
     fontSize: Typography.fontSizes.sm + 1,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
   },
   latencyText: {
     fontSize: Typography.fontSizes.xs,
@@ -290,7 +290,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   },
   detailLabel: {
     fontSize: Typography.fontSizes.xs,
-    color: colors.gray500 || '#6B7280',
+    color: colors.gray500,
   },
   detailValue: {
     fontSize: Typography.fontSizes.xs,
@@ -303,7 +303,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   },
   checkingMessage: {
     fontSize: Typography.fontSizes.sm,
-    color: colors.gray400 || '#9CA3AF',
+    color: colors.gray400,
     marginTop: Spacing.sm,
     fontStyle: 'italic',
   },
@@ -320,7 +320,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   },
   diagnosticHint: {
     fontSize: Typography.fontSizes.xs,
-    color: colors.gray500 || '#6B7280',
+    color: colors.gray500,
     lineHeight: 16,
     marginBottom: Spacing.md,
   },
@@ -337,7 +337,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   },
   footnote: {
     fontSize: Typography.fontSizes.xs,
-    color: colors.gray500 || '#6B7280',
+    color: colors.gray500,
     textAlign: 'center',
     letterSpacing: 0.3,
   },

@@ -3,6 +3,7 @@
  *
  * Clean loading state with developer SaaS styling.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View, ViewStyle } from 'react-native';
@@ -19,6 +20,7 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
   style,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   return (
     <View style={[styles.container, style]}>
       <ActivityIndicator size="small" color={colors.blue500} />

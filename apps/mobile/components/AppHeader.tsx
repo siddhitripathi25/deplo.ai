@@ -4,12 +4,14 @@
  * Polished top navigation header with title/wordmark, optional back button,
  * notification bell, and profile shortcut.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useAlerts } from '../context/AlertsContext';
 import { useThemedStyles } from '../hooks/useThemedStyles';
 
 interface AppHeaderProps {
@@ -32,6 +34,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   style,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
+  const { unreadCount } = useAlerts();
   const router = useRouter();
 
   const handleBack = () => {
@@ -51,7 +55,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             hitSlop={8}
             style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
           >
-            <Feather name="chevron-left" size={22} color={colors.white} />
+            <Feather name="chevron-left" size={22} color={colors.text} />
           </Pressable>
         )}
 
@@ -84,7 +88,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               style={({ pressed }) => [styles.iconButton, pressed && styles.iconButtonPressed]}
             >
               <Feather name="bell" size={18} color={colors.gray300} />
-              <View style={styles.unreadDot} />
+              {unreadCount > 0 && <View style={styles.unreadDot} />}
             </Pressable>
 
             <Pressable
@@ -149,7 +153,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   brandText: {
     fontSize: Typography.fontSizes.lg,
     fontWeight: '800',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: Typography.letterSpacing.tight,
   },
   brandAi: {
@@ -158,7 +162,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   titleText: {
     fontSize: Typography.fontSizes.lg,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     letterSpacing: -0.5,
   },
   subtitleText: {
@@ -209,7 +213,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
     borderColor: 'rgba(139, 92, 246, 0.4)',
   },
   avatarInitials: {
-    color: colors.white,
+    color: colors.onAccent,
     fontSize: Typography.fontSizes.xs,
     fontWeight: '700',
   },

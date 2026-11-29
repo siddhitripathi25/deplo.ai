@@ -4,6 +4,7 @@
  * Lightweight, dependency-free native bar chart for response time telemetry.
  * Displays latency bars over time with touch inspection and average indicators.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import React, { useState } from 'react';
@@ -20,6 +21,7 @@ interface ResponseTimeChartProps {
 
 export const ResponseTimeChart: React.FC<ResponseTimeChartProps> = ({ data, averageMs, style }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const maxMs = Math.max(...data.map((d) => d.responseTimeMs), 100);
@@ -150,7 +152,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   primaryValue: {
     fontSize: Typography.fontSizes.xl,
     fontWeight: '700',
-    color: colors.white,
+    color: colors.text,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     letterSpacing: -0.5,
   },
@@ -229,7 +231,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
     backgroundColor: colors.red500,
   },
   barSelected: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.onAccent,
     shadowColor: colors.blue400,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
@@ -243,7 +245,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
   xLabelSelected: {
-    color: colors.white,
+    color: colors.text,
     fontWeight: '700',
   },
   footerLegend: {

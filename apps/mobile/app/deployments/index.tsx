@@ -5,6 +5,7 @@
  * Displays a comprehensive list of all deployments with status filtering,
  * chronological sorting (newest/oldest), search, and optional project filtering.
  */
+import { useAppTheme } from '../../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -30,6 +31,7 @@ type SortOrder = 'newest' | 'oldest';
 
 export default function DeploymentHistoryScreen() {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId?: string }>();
 

@@ -3,6 +3,7 @@
  *
  * Status and category badge with subtle background, border, and typography.
  */
+import { useAppTheme } from '../context/ThemeContext';
 
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
@@ -19,6 +20,7 @@ interface BadgeProps {
 
 export const Badge: React.FC<BadgeProps> = ({ label, variant = 'neutral', style }) => {
   const styles = useThemedStyles(createStyles);
+  const { colors } = useAppTheme();
   const getStyles = () => {
     switch (variant) {
       case 'success':
