@@ -58,21 +58,22 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.gray900,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: Spacing.base,
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.xxxl + 20, // Extra padding for bottom tab bar clearance
-  },
-  fixedContainer: {
-    flex: 1,
-    paddingHorizontal: Spacing.base,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.gray900,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingHorizontal: Spacing.base,
+      paddingTop: Spacing.sm,
+      paddingBottom: Spacing.xxxl + 20, // Extra padding for bottom tab bar clearance
+    },
+    fixedContainer: {
+      flex: 1,
+      paddingHorizontal: Spacing.base,
+    },
+  });

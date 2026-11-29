@@ -93,105 +93,106 @@ export const DeploymentGraphic: React.FC = () => {
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  container: {
-    width: '100%',
-    marginVertical: Spacing.lg,
-  },
-  mainCard: {
-    backgroundColor: colors.gray850,
-    borderRadius: BorderRadius.xl,
-    borderWidth: 1,
-    borderColor: 'rgba(55, 65, 81, 0.6)',
-    padding: Spacing.base,
-    overflow: 'hidden',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingBottom: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.gray800,
-  },
-  windowControls: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  circle: {
-    width: 9,
-    height: 9,
-    borderRadius: 4.5,
-  },
-  headerTitleWrap: {
-    paddingHorizontal: Spacing.sm,
-  },
-  headerTitle: {
-    color: colors.gray300,
-    fontSize: Typography.fontSizes.xs,
-    fontFamily: 'Courier',
-    fontWeight: '600',
-  },
-  pipeline: {
-    paddingVertical: Spacing.md,
-  },
-  step: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  stepDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    marginRight: Spacing.md,
-  },
-  stepContent: {
-    flex: 1,
-  },
-  stepTitle: {
-    color: colors.gray100,
-    fontSize: Typography.fontSizes.sm,
-    fontWeight: '600',
-  },
-  stepMeta: {
-    color: colors.gray500,
-    fontSize: Typography.fontSizes.xs,
-    marginTop: 2,
-  },
-  connector: {
-    width: 2,
-    height: 14,
-    backgroundColor: colors.gray700,
-    marginLeft: 4,
-    marginVertical: 2,
-  },
-  metricsRow: {
-    flexDirection: 'row',
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: BorderRadius.md,
-    padding: Spacing.sm + 2,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    alignItems: 'center',
-    justifyContent: 'space-around',
-  },
-  metricItem: {
-    alignItems: 'center',
-  },
-  metricLabel: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: colors.gray400,
-    letterSpacing: 0.8,
-  },
-  metricValue: {
-    fontSize: Typography.fontSizes.sm,
-    fontWeight: '700',
-    marginTop: 2,
-  },
-  metricDivider: {
-    width: 1,
-    height: 20,
-    backgroundColor: colors.gray700,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    container: {
+      width: '100%',
+      marginVertical: Spacing.lg,
+    },
+    mainCard: {
+      backgroundColor: colors.gray850,
+      borderRadius: BorderRadius.xl,
+      borderWidth: 1,
+      borderColor: 'rgba(55, 65, 81, 0.6)',
+      padding: Spacing.base,
+      overflow: 'hidden',
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingBottom: Spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.gray800,
+    },
+    windowControls: {
+      flexDirection: 'row',
+      gap: 6,
+    },
+    circle: {
+      width: 9,
+      height: 9,
+      borderRadius: 4.5,
+    },
+    headerTitleWrap: {
+      paddingHorizontal: Spacing.sm,
+    },
+    headerTitle: {
+      color: colors.gray300,
+      fontSize: Typography.fontSizes.xs,
+      fontFamily: 'Courier',
+      fontWeight: '600',
+    },
+    pipeline: {
+      paddingVertical: Spacing.md,
+    },
+    step: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    stepDot: {
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      marginRight: Spacing.md,
+    },
+    stepContent: {
+      flex: 1,
+    },
+    stepTitle: {
+      color: colors.gray100,
+      fontSize: Typography.fontSizes.sm,
+      fontWeight: '600',
+    },
+    stepMeta: {
+      color: colors.gray500,
+      fontSize: Typography.fontSizes.xs,
+      marginTop: 2,
+    },
+    connector: {
+      width: 2,
+      height: 14,
+      backgroundColor: colors.gray700,
+      marginLeft: 4,
+      marginVertical: 2,
+    },
+    metricsRow: {
+      flexDirection: 'row',
+      backgroundColor: colors.surfaceAlt,
+      borderRadius: BorderRadius.md,
+      padding: Spacing.sm + 2,
+      borderWidth: 1,
+      borderColor: colors.borderSubtle,
+      alignItems: 'center',
+      justifyContent: 'space-around',
+    },
+    metricItem: {
+      alignItems: 'center',
+    },
+    metricLabel: {
+      fontSize: 9,
+      fontWeight: '700',
+      color: colors.gray400,
+      letterSpacing: 0.8,
+    },
+    metricValue: {
+      fontSize: Typography.fontSizes.sm,
+      fontWeight: '700',
+      marginTop: 2,
+    },
+    metricDivider: {
+      width: 1,
+      height: 20,
+      backgroundColor: colors.gray700,
+    },
+  });

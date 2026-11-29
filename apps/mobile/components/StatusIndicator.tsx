@@ -94,15 +94,16 @@ export const StatusIndicator: React.FC<StatusIndicatorProps> = ({ status, size =
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pulseRing: {
-    position: 'absolute',
-  },
-  coreDot: {
-    zIndex: 1,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    container: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    pulseRing: {
+      position: 'absolute',
+    },
+    coreDot: {
+      zIndex: 1,
+    },
+  });

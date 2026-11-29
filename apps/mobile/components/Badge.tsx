@@ -80,18 +80,19 @@ export const Badge: React.FC<BadgeProps> = ({ label, variant = 'neutral', style 
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  badge: {
-    paddingHorizontal: Spacing.sm + 2,
-    paddingVertical: 3,
-    borderRadius: BorderRadius.full,
-    borderWidth: 1,
-    alignSelf: 'flex-start',
-  },
-  text: {
-    fontSize: Typography.fontSizes.xs,
-    fontWeight: '600',
-    letterSpacing: Typography.letterSpacing.wide,
-    textTransform: 'uppercase',
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    badge: {
+      paddingHorizontal: Spacing.sm + 2,
+      paddingVertical: 3,
+      borderRadius: BorderRadius.full,
+      borderWidth: 1,
+      alignSelf: 'flex-start',
+    },
+    text: {
+      fontSize: Typography.fontSizes.xs,
+      fontWeight: '600',
+      letterSpacing: Typography.letterSpacing.wide,
+      textTransform: 'uppercase',
+    },
+  });

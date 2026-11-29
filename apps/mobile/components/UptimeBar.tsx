@@ -72,37 +72,38 @@ export const UptimeBar: React.FC<UptimeBarProps> = ({
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  container: {
-    width: '100%',
-  },
-  barsContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    height: 24,
-    width: '100%',
-  },
-  bar: {
-    flex: 1,
-    height: '100%',
-    borderRadius: BorderRadius.xs,
-    minWidth: 2,
-  },
-  labelsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 6,
-  },
-  labelText: {
-    fontSize: 10,
-    color: colors.gray500,
-    fontWeight: '500',
-  },
-  uptimeText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.emerald400,
-    fontWeight: '600',
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    container: {
+      width: '100%',
+    },
+    barsContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 3,
+      height: 24,
+      width: '100%',
+    },
+    bar: {
+      flex: 1,
+      height: '100%',
+      borderRadius: BorderRadius.xs,
+      minWidth: 2,
+    },
+    labelsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: 6,
+    },
+    labelText: {
+      fontSize: 10,
+      color: colors.gray500,
+      fontWeight: '500',
+    },
+    uptimeText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.emerald400,
+      fontWeight: '600',
+    },
+  });

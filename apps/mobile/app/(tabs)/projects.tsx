@@ -5,6 +5,7 @@
  * backend API with server-side search, status filtering, and pagination.
  */
 
+import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -134,6 +135,17 @@ export default function ProjectsScreen() {
         </View>
       </View>
 
+      <View style={styles.actionHeaderRow}>
+        <Button
+          title="Import from GitHub"
+          icon={<Feather name="github" size={15} color="#fff" />}
+          variant="primary"
+          size="sm"
+          onPress={() => router.push('/projects/import')}
+          style={styles.importButton}
+        />
+      </View>
+
       <View style={styles.searchSection}>
         <SearchBar
           value={searchQuery}
@@ -182,15 +194,17 @@ export default function ProjectsScreen() {
           </>
         ) : (
           <EmptyState
-            icon="search"
-            title="No projects found"
+            icon={searchQuery.trim() ? 'search' : 'github'}
+            title={searchQuery.trim() ? 'No projects found' : 'No projects yet'}
             description={
               searchQuery.trim()
                 ? `No projects matched "${searchQuery.trim()}". Try another search or filter.`
-                : 'Create a project through the API to see it here.'
+                : 'Import a repository from GitHub to begin monitoring deployments.'
             }
-            actionTitle="Reset Filters"
-            onActionPress={handleResetFilters}
+            actionTitle={searchQuery.trim() ? 'Reset Filters' : 'Import from GitHub'}
+            onActionPress={
+              searchQuery.trim() ? handleResetFilters : () => router.push('/projects/import')
+            }
           />
         )}
       </View>
@@ -234,6 +248,13 @@ const createStyles = (colors: ThemePalette) =>
     },
     failedText: {
       color: colors.red400,
+    },
+    actionHeaderRow: {
+      marginBottom: Spacing.md,
+      alignItems: 'flex-start',
+    },
+    importButton: {
+      paddingHorizontal: Spacing.md,
     },
     metricLabel: {
       fontSize: Typography.fontSizes.xs,

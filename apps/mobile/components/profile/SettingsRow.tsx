@@ -40,7 +40,9 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
         <View
           style={[
             styles.iconBox,
-            { backgroundColor: destructive ? 'rgba(239, 68, 68, 0.12)' : 'rgba(59, 130, 246, 0.12)' },
+            {
+              backgroundColor: destructive ? 'rgba(239, 68, 68, 0.12)' : 'rgba(59, 130, 246, 0.12)',
+            },
           ]}
         >
           <Feather name={icon} size={15} color={iconColor} />

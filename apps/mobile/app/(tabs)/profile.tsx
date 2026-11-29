@@ -74,14 +74,103 @@ export default function ProfileScreen() {
     setPreference,
     resetPreferences,
   } = usePreferences();
-  const { user, signOut, refreshProfile, storageAvailable, isLoading, error } = useAuth();
+  const { user, signOut, refreshProfile, storageAvailable, isLoading, error, requestWithAuth } =
+    useAuth();
   const router = useRouter();
+
+  const [githubStatus, setGithubStatus] = useState<ConnectedAccountStatus | null>(null);
+  const [vercelStatus, setVercelStatus] = useState<ConnectedAccountStatus | null>(null);
+  const [isIntegrationsLoading, setIsIntegrationsLoading] = useState(false);
+  const [actionLoadingProvider, setActionLoadingProvider] = useState<'github' | 'vercel' | null>(
+    null
+  );
+
+  const loadIntegrations = useCallback(async () => {
+    setIsIntegrationsLoading(true);
+    try {
+      const [gh, vc] = await requestWithAuth(async (token) => {
+        return await Promise.all([
+          integrationService.getGitHubStatus(token),
+          integrationService.getVercelStatus(token),
+        ]);
+      });
+      setGithubStatus(gh);
+      setVercelStatus(vc);
+    } catch {
+      // Graceful fallback if integration endpoints are unavailable
+    } finally {
+      setIsIntegrationsLoading(false);
+    }
+  }, [requestWithAuth]);
+
+  useEffect(() => {
+    void loadIntegrations();
+  }, [loadIntegrations]);
 
   if (!user) {
     return null;
   }
 
   const profileUser = toProfileUser(user);
+
+  const handleConnect = async (provider: 'github' | 'vercel') => {
+    setActionLoadingProvider(provider);
+    try {
+      const result = await requestWithAuth(async (token) => {
+        if (provider === 'github') {
+          return await integrationService.getGitHubConnectUrl(token);
+        } else {
+          return await integrationService.getVercelConnectUrl(token);
+        }
+      });
+      if (result.url) {
+        await Linking.openURL(result.url);
+      }
+    } catch (err) {
+      NativeAlert.alert('Connection Error', integrationErrorMessage(err));
+    } finally {
+      setActionLoadingProvider(null);
+    }
+  };
+
+  const handleDisconnect = (provider: 'github' | 'vercel') => {
+    const title = provider === 'github' ? 'Disconnect GitHub?' : 'Disconnect Vercel?';
+    const message =
+      provider === 'github'
+        ? 'Disconnecting GitHub will prevent automatic repository imports and synchronization.'
+        : 'Disconnecting Vercel will prevent real-time deployment status synchronization.';
+
+    NativeAlert.alert(title, message, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Disconnect',
+        style: 'destructive',
+        onPress: () => {
+          void (async () => {
+            setActionLoadingProvider(provider);
+            try {
+              await requestWithAuth(async (token) => {
+                if (provider === 'github') {
+                  await integrationService.disconnectGitHub(token);
+                } else {
+                  await integrationService.disconnectVercel(token);
+                }
+              });
+              await loadIntegrations();
+              NativeAlert.alert(
+                'Disconnected',
+                `${provider === 'github' ? 'GitHub' : 'Vercel'} account disconnected.`
+              );
+            } catch (err) {
+              NativeAlert.alert('Error', integrationErrorMessage(err));
+            } finally {
+              setActionLoadingProvider(null);
+            }
+          })();
+        },
+      },
+    ]);
+  };
 
   const handlePlaceholderPress = (title: string, message: string) => {
     NativeAlert.alert(title, message, [{ text: 'Got it' }]);
@@ -146,8 +235,11 @@ export default function ProfileScreen() {
 
   return (
     <ScreenContainer
-      refreshing={isLoading}
-      onRefresh={() => void refreshProfile()}
+      refreshing={isLoading || isIntegrationsLoading}
+      onRefresh={() => {
+        void refreshProfile();
+        void loadIntegrations();
+      }}
       contentContainerStyle={styles.screenContent}
     >
       <AppHeader title="Profile" subtitle={`Signed in as ${user.email}`} />
@@ -263,21 +355,33 @@ export default function ProfileScreen() {
 
       <SettingsSection
         title="Connected accounts"
-        subtitle="Integration UI only — no OAuth flow is started."
-        footer="GitHub and Vercel connections will be implemented with a backend in a later phase."
+        subtitle="Manage OAuth connections to your code and deployment providers."
+        footer="Connecting GitHub enables repository importing; connecting Vercel enables real-time deployment synchronization."
       >
-        {mockConnectedAccounts.map((account) => (
-          <ConnectedAccountCard
-            key={account.id}
-            account={account}
-            onPress={() =>
-              handlePlaceholderPress(
-                `${account.name} connection`,
-                'This is a placeholder card. No browser, OAuth prompt, or external API call is opened.'
-              )
-            }
-          />
-        ))}
+        <ConnectedAccountCard
+          name="GitHub"
+          provider="github"
+          description="Import repositories and sync code branches."
+          connected={Boolean(githubStatus?.connected)}
+          username={githubStatus?.username}
+          avatarUrl={githubStatus?.avatarUrl}
+          isLoading={isIntegrationsLoading}
+          isActionLoading={actionLoadingProvider === 'github'}
+          onConnect={() => void handleConnect('github')}
+          onDisconnect={() => handleDisconnect('github')}
+        />
+        <ConnectedAccountCard
+          name="Vercel"
+          provider="vercel"
+          description="Sync deployment statuses, environments and preview links."
+          connected={Boolean(vercelStatus?.connected)}
+          username={vercelStatus?.username}
+          avatarUrl={vercelStatus?.avatarUrl}
+          isLoading={isIntegrationsLoading}
+          isActionLoading={actionLoadingProvider === 'vercel'}
+          onConnect={() => void handleConnect('vercel')}
+          onDisconnect={() => handleDisconnect('vercel')}
+        />
       </SettingsSection>
 
       <SettingsSection title="Account" subtitle="Identity loaded from the authenticated API.">

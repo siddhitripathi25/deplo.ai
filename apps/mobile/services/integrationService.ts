@@ -93,10 +93,9 @@ export const integrationService = {
     params: { search?: string; limit?: number } = {}
   ): Promise<{ projects: VercelProjectItem[]; total: number }> {
     const query = toQueryString(params);
-    const envelope = await apiRequest<ApiEnvelope<{ projects: VercelProjectItem[]; total: number }>>(
-      `/v1/integrations/vercel/projects${query}`,
-      { headers: authHeaders(accessToken) }
-    );
+    const envelope = await apiRequest<
+      ApiEnvelope<{ projects: VercelProjectItem[]; total: number }>
+    >(`/v1/integrations/vercel/projects${query}`, { headers: authHeaders(accessToken) });
     return unwrapEnvelope(envelope);
   },
 
@@ -155,5 +154,5 @@ export const integrationService = {
 };
 
 export function integrationErrorMessage(error: unknown): string {
-  return apiErrorMessage(error, 'Integration request failed. Please check your connection.');
+  return apiErrorMessage(error);
 }

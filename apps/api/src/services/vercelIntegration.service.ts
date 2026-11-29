@@ -82,7 +82,11 @@ export class VercelIntegrationService {
 
     const { vercelClientId, vercelClientSecret, vercelCallbackUrl } = env.integrations;
     if (!vercelClientId || !vercelClientSecret) {
-      throw new ApiError(503, 'Vercel OAuth credentials not configured on server', 'PROVIDER_NOT_CONFIGURED');
+      throw new ApiError(
+        503,
+        'Vercel OAuth credentials not configured on server',
+        'PROVIDER_NOT_CONFIGURED'
+      );
     }
 
     // 1. Exchange code for access token
@@ -103,7 +107,11 @@ export class VercelIntegrationService {
 
     if (!tokenResponse.ok) {
       const err = await tokenResponse.text();
-      throw new ApiError(502, `Failed to communicate with Vercel token service: ${err}`, 'PROVIDER_COMMUNICATION_ERROR');
+      throw new ApiError(
+        502,
+        `Failed to communicate with Vercel token service: ${err}`,
+        'PROVIDER_COMMUNICATION_ERROR'
+      );
     }
 
     const tokenData = (await tokenResponse.json()) as {
@@ -261,7 +269,11 @@ export class VercelIntegrationService {
     });
 
     if (!account || !account.accessToken) {
-      throw new ApiError(400, 'Vercel account is not connected. Please connect your Vercel account first.', 'NOT_CONNECTED');
+      throw new ApiError(
+        400,
+        'Vercel account is not connected. Please connect your Vercel account first.',
+        'NOT_CONNECTED'
+      );
     }
 
     try {
@@ -269,7 +281,11 @@ export class VercelIntegrationService {
       const metadata = account.metadata as { teamId?: string | null } | null;
       return { token, teamId: metadata?.teamId };
     } catch {
-      throw new ApiError(500, 'Failed to decrypt Vercel credentials. Please reconnect your account.', 'DECRYPTION_ERROR');
+      throw new ApiError(
+        500,
+        'Failed to decrypt Vercel credentials. Please reconnect your account.',
+        'DECRYPTION_ERROR'
+      );
     }
   }
 
@@ -299,7 +315,11 @@ export class VercelIntegrationService {
 
     if (response.status === 401 || response.status === 403) {
       await this.disconnect(userId);
-      throw new ApiError(401, 'Vercel authorization expired or was revoked. Please reconnect your account.', 'INVALID_CREDENTIALS');
+      throw new ApiError(
+        401,
+        'Vercel authorization expired or was revoked. Please reconnect your account.',
+        'INVALID_CREDENTIALS'
+      );
     }
 
     if (!response.ok) {
@@ -422,7 +442,8 @@ export class VercelIntegrationService {
 
       const startedAt = new Date(d.created).toISOString();
       const completedAt = d.ready ? new Date(d.ready).toISOString() : null;
-      const duration = d.ready && d.created ? Math.max(1, Math.round((d.ready - d.created) / 1000)) : null;
+      const duration =
+        d.ready && d.created ? Math.max(1, Math.round((d.ready - d.created) / 1000)) : null;
 
       const rawUrl = d.url ? (d.url.startsWith('http') ? d.url : `https://${d.url}`) : null;
 
@@ -434,7 +455,8 @@ export class VercelIntegrationService {
         branch: d.meta?.githubCommitRef || d.meta?.branch || 'main',
         commitHash: (d.meta?.githubCommitSha || d.meta?.commit || 'HEAD').slice(0, 7),
         commitMessage: d.meta?.githubCommitMessage || d.meta?.commitMessage || `Deployed ${d.name}`,
-        author: d.meta?.githubCommitAuthorName || d.creator?.username || d.creator?.name || 'Vercel',
+        author:
+          d.meta?.githubCommitAuthorName || d.creator?.username || d.creator?.name || 'Vercel',
         url: rawUrl,
         startedAt,
         completedAt,
@@ -462,7 +484,11 @@ export class VercelIntegrationService {
 
     if (!response.ok) {
       const err = await response.text();
-      throw new ApiError(response.status, `Vercel deployment not found or error: ${err}`, 'PROVIDER_API_ERROR');
+      throw new ApiError(
+        response.status,
+        `Vercel deployment not found or error: ${err}`,
+        'PROVIDER_API_ERROR'
+      );
     }
 
     const d = (await response.json()) as {
@@ -511,7 +537,8 @@ export class VercelIntegrationService {
 
     const startedAt = new Date(d.createdAt).toISOString();
     const completedAt = d.ready ? new Date(d.ready).toISOString() : null;
-    const duration = d.ready && d.createdAt ? Math.max(1, Math.round((d.ready - d.createdAt) / 1000)) : null;
+    const duration =
+      d.ready && d.createdAt ? Math.max(1, Math.round((d.ready - d.createdAt) / 1000)) : null;
 
     return {
       id: d.id,

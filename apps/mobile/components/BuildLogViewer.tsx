@@ -91,93 +91,94 @@ export const BuildLogViewer: React.FC<BuildLogViewerProps> = ({ logs }) => {
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  terminalContainer: {
-    backgroundColor: colors.gray950,
-    borderRadius: BorderRadius.lg,
-    borderWidth: 1,
-    borderColor: colors.gray800,
-    overflow: 'hidden',
-    marginVertical: Spacing.sm,
-  },
-  terminalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.gray900,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.gray800,
-  },
-  windowDots: {
-    flexDirection: 'row',
-    gap: 5,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  terminalTitle: {
-    fontSize: 11,
-    color: colors.gray400,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    fontWeight: '500',
-  },
-  copyBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    backgroundColor: colors.gray800,
-    borderRadius: BorderRadius.xs,
-    borderWidth: 1,
-    borderColor: colors.gray700,
-  },
-  copyBtnPressed: {
-    backgroundColor: colors.gray700,
-  },
-  copyText: {
-    fontSize: 10,
-    color: colors.gray300,
-    fontWeight: '600',
-  },
-  logsScroll: {
-    maxHeight: 240,
-  },
-  logsContent: {
-    padding: Spacing.md,
-    gap: 6,
-  },
-  logLineRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.sm,
-  },
-  lineNumber: {
-    fontSize: 11,
-    color: colors.gray600,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    width: 20,
-    textAlign: 'right',
-  },
-  logText: {
-    fontSize: 11,
-    color: colors.gray300,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    lineHeight: 16,
-    flex: 1,
-  },
-  errorText: {
-    color: colors.red400,
-    fontWeight: '600',
-  },
-  warnText: {
-    color: colors.amber400,
-  },
-  infoText: {
-    color: colors.gray300,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    terminalContainer: {
+      backgroundColor: colors.gray950,
+      borderRadius: BorderRadius.lg,
+      borderWidth: 1,
+      borderColor: colors.gray800,
+      overflow: 'hidden',
+      marginVertical: Spacing.sm,
+    },
+    terminalHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: colors.gray900,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.sm,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.gray800,
+    },
+    windowDots: {
+      flexDirection: 'row',
+      gap: 5,
+    },
+    dot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+    },
+    terminalTitle: {
+      fontSize: 11,
+      color: colors.gray400,
+      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+      fontWeight: '500',
+    },
+    copyBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      backgroundColor: colors.gray800,
+      borderRadius: BorderRadius.xs,
+      borderWidth: 1,
+      borderColor: colors.gray700,
+    },
+    copyBtnPressed: {
+      backgroundColor: colors.gray700,
+    },
+    copyText: {
+      fontSize: 10,
+      color: colors.gray300,
+      fontWeight: '600',
+    },
+    logsScroll: {
+      maxHeight: 240,
+    },
+    logsContent: {
+      padding: Spacing.md,
+      gap: 6,
+    },
+    logLineRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: Spacing.sm,
+    },
+    lineNumber: {
+      fontSize: 11,
+      color: colors.gray600,
+      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+      width: 20,
+      textAlign: 'right',
+    },
+    logText: {
+      fontSize: 11,
+      color: colors.gray300,
+      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+      lineHeight: 16,
+      flex: 1,
+    },
+    errorText: {
+      color: colors.red400,
+      fontWeight: '600',
+    },
+    warnText: {
+      color: colors.amber400,
+    },
+    infoText: {
+      color: colors.gray300,
+    },
+  });

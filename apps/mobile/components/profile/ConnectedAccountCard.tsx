@@ -68,9 +68,7 @@ export const ConnectedAccountCard: React.FC<ConnectedAccountCardProps> = ({
         </View>
 
         <Text style={styles.description} numberOfLines={2}>
-          {connected && username
-            ? `Connected as @${username}`
-            : description}
+          {connected && username ? `Connected as @${username}` : description}
         </Text>
       </View>
 

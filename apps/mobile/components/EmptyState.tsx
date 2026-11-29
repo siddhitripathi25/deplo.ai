@@ -51,44 +51,45 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: Spacing.xxxl,
-    paddingHorizontal: Spacing.lg,
-    backgroundColor: colors.gray850,
-    borderRadius: BorderRadius.lg,
-    borderWidth: 1,
-    borderColor: colors.gray750,
-    marginVertical: Spacing.md,
-  },
-  iconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: BorderRadius.full,
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.25)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.md,
-  },
-  title: {
-    fontSize: Typography.fontSizes.base,
-    fontWeight: '700',
-    color: colors.text,
-    marginBottom: 6,
-    textAlign: 'center',
-  },
-  description: {
-    fontSize: Typography.fontSizes.sm,
-    color: colors.gray400,
-    textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: Spacing.md,
-  },
-  actionBtn: {
-    marginTop: Spacing.xs,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    container: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: Spacing.xxxl,
+      paddingHorizontal: Spacing.lg,
+      backgroundColor: colors.gray850,
+      borderRadius: BorderRadius.lg,
+      borderWidth: 1,
+      borderColor: colors.gray750,
+      marginVertical: Spacing.md,
+    },
+    iconCircle: {
+      width: 48,
+      height: 48,
+      borderRadius: BorderRadius.full,
+      backgroundColor: 'rgba(59, 130, 246, 0.12)',
+      borderWidth: 1,
+      borderColor: 'rgba(59, 130, 246, 0.25)',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: Spacing.md,
+    },
+    title: {
+      fontSize: Typography.fontSizes.base,
+      fontWeight: '700',
+      color: colors.text,
+      marginBottom: 6,
+      textAlign: 'center',
+    },
+    description: {
+      fontSize: Typography.fontSizes.sm,
+      color: colors.gray400,
+      textAlign: 'center',
+      lineHeight: 20,
+      marginBottom: Spacing.md,
+    },
+    actionBtn: {
+      marginTop: Spacing.xs,
+    },
+  });

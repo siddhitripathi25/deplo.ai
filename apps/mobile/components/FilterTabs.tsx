@@ -76,62 +76,63 @@ export function FilterTabs<T extends string = string>({
   );
 }
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  scrollContent: {
-    flexDirection: 'row',
-    gap: Spacing.xs + 2,
-    paddingVertical: Spacing.xs,
-    marginBottom: Spacing.md,
-  },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: Spacing.md,
-    borderRadius: BorderRadius.full,
-    borderWidth: 1,
-    gap: 6,
-  },
-  pillSelected: {
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
-    borderColor: colors.blue500,
-  },
-  pillUnselected: {
-    backgroundColor: colors.gray850,
-    borderColor: colors.gray750,
-  },
-  pillPressed: {
-    opacity: 0.8,
-  },
-  label: {
-    fontSize: Typography.fontSizes.xs + 1,
-    fontWeight: '600',
-  },
-  labelSelected: {
-    color: colors.blue400,
-  },
-  labelUnselected: {
-    color: colors.gray300,
-  },
-  countBadge: {
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: BorderRadius.full,
-  },
-  countBadgeSelected: {
-    backgroundColor: colors.blue500,
-  },
-  countBadgeUnselected: {
-    backgroundColor: colors.gray750,
-  },
-  countText: {
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  countTextSelected: {
-    color: colors.onAccent,
-  },
-  countTextUnselected: {
-    color: colors.gray400,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    scrollContent: {
+      flexDirection: 'row',
+      gap: Spacing.xs + 2,
+      paddingVertical: Spacing.xs,
+      marginBottom: Spacing.md,
+    },
+    pill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 6,
+      paddingHorizontal: Spacing.md,
+      borderRadius: BorderRadius.full,
+      borderWidth: 1,
+      gap: 6,
+    },
+    pillSelected: {
+      backgroundColor: 'rgba(59, 130, 246, 0.15)',
+      borderColor: colors.blue500,
+    },
+    pillUnselected: {
+      backgroundColor: colors.gray850,
+      borderColor: colors.gray750,
+    },
+    pillPressed: {
+      opacity: 0.8,
+    },
+    label: {
+      fontSize: Typography.fontSizes.xs + 1,
+      fontWeight: '600',
+    },
+    labelSelected: {
+      color: colors.blue400,
+    },
+    labelUnselected: {
+      color: colors.gray300,
+    },
+    countBadge: {
+      paddingHorizontal: 5,
+      paddingVertical: 1,
+      borderRadius: BorderRadius.full,
+    },
+    countBadgeSelected: {
+      backgroundColor: colors.blue500,
+    },
+    countBadgeUnselected: {
+      backgroundColor: colors.gray750,
+    },
+    countText: {
+      fontSize: 10,
+      fontWeight: '700',
+    },
+    countTextSelected: {
+      color: colors.onAccent,
+    },
+    countTextUnselected: {
+      color: colors.gray400,
+    },
+  });

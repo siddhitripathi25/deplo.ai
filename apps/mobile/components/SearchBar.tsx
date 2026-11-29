@@ -71,41 +71,42 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.gray850,
-    borderRadius: BorderRadius.md,
-    borderWidth: 1,
-    borderColor: colors.gray750,
-    paddingHorizontal: Spacing.md,
-    height: 42,
-    marginBottom: Spacing.sm,
-  },
-  containerFocused: {
-    borderColor: colors.blue500,
-    backgroundColor: colors.gray900,
-  },
-  searchIcon: {
-    marginRight: Spacing.sm,
-  },
-  input: {
-    flex: 1,
-    color: colors.text,
-    fontSize: Typography.fontSizes.sm,
-    paddingVertical: 0,
-  },
-  clearButton: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: colors.gray700,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: Spacing.xs,
-  },
-  clearButtonPressed: {
-    backgroundColor: colors.gray600,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.gray850,
+      borderRadius: BorderRadius.md,
+      borderWidth: 1,
+      borderColor: colors.gray750,
+      paddingHorizontal: Spacing.md,
+      height: 42,
+      marginBottom: Spacing.sm,
+    },
+    containerFocused: {
+      borderColor: colors.blue500,
+      backgroundColor: colors.gray900,
+    },
+    searchIcon: {
+      marginRight: Spacing.sm,
+    },
+    input: {
+      flex: 1,
+      color: colors.text,
+      fontSize: Typography.fontSizes.sm,
+      paddingVertical: 0,
+    },
+    clearButton: {
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      backgroundColor: colors.gray700,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginLeft: Spacing.xs,
+    },
+    clearButtonPressed: {
+      backgroundColor: colors.gray600,
+    },
+  });

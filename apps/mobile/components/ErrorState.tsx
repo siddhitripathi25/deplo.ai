@@ -47,40 +47,41 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: Spacing.xl,
-    backgroundColor: colors.gray850,
-    borderRadius: BorderRadius.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.3)',
-    marginVertical: Spacing.md,
-  },
-  iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: BorderRadius.full,
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.sm,
-  },
-  title: {
-    fontSize: Typography.fontSizes.base,
-    fontWeight: '700',
-    color: colors.text,
-    marginBottom: 4,
-  },
-  message: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray400,
-    textAlign: 'center',
-    lineHeight: 18,
-    marginBottom: Spacing.md,
-  },
-  retryBtn: {
-    borderColor: colors.red400,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    container: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: Spacing.xl,
+      backgroundColor: colors.gray850,
+      borderRadius: BorderRadius.lg,
+      borderWidth: 1,
+      borderColor: 'rgba(239, 68, 68, 0.3)',
+      marginVertical: Spacing.md,
+    },
+    iconCircle: {
+      width: 40,
+      height: 40,
+      borderRadius: BorderRadius.full,
+      backgroundColor: 'rgba(239, 68, 68, 0.12)',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: Spacing.sm,
+    },
+    title: {
+      fontSize: Typography.fontSizes.base,
+      fontWeight: '700',
+      color: colors.text,
+      marginBottom: 4,
+    },
+    message: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray400,
+      textAlign: 'center',
+      lineHeight: 18,
+      marginBottom: Spacing.md,
+    },
+    retryBtn: {
+      borderColor: colors.red400,
+    },
+  });

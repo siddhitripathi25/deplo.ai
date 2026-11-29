@@ -80,92 +80,93 @@ export const DeploymentCard: React.FC<DeploymentCardProps> = ({
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  card: {
-    padding: Spacing.md + 2,
-    marginBottom: Spacing.sm + 2,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 6,
-  },
-  nameGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs + 2,
-    flex: 1,
-    marginRight: Spacing.sm,
-  },
-  projectName: {
-    fontSize: Typography.fontSizes.base,
-    fontWeight: '700',
-    color: colors.text,
-    letterSpacing: -0.3,
-  },
-  triggerChip: {
-    backgroundColor: 'rgba(55, 65, 81, 0.4)',
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: BorderRadius.xs,
-  },
-  triggerText: {
-    fontSize: 9,
-    fontWeight: '600',
-    color: colors.gray400,
-    textTransform: 'uppercase',
-  },
-  commitMessage: {
-    fontSize: Typography.fontSizes.sm,
-    color: colors.gray200,
-    lineHeight: 20,
-    marginBottom: Spacing.sm,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  branchGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    flex: 1,
-    marginRight: Spacing.sm,
-  },
-  branchText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray300,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    maxWidth: 120,
-  },
-  shaText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray500,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-  },
-  timingGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  durationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-  },
-  durationText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray400,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-  },
-  dotDivider: {
-    color: colors.gray700,
-    marginHorizontal: 4,
-    fontSize: 10,
-  },
-  timeText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray500,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    card: {
+      padding: Spacing.md + 2,
+      marginBottom: Spacing.sm + 2,
+    },
+    topRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 6,
+    },
+    nameGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs + 2,
+      flex: 1,
+      marginRight: Spacing.sm,
+    },
+    projectName: {
+      fontSize: Typography.fontSizes.base,
+      fontWeight: '700',
+      color: colors.text,
+      letterSpacing: -0.3,
+    },
+    triggerChip: {
+      backgroundColor: 'rgba(55, 65, 81, 0.4)',
+      paddingHorizontal: 5,
+      paddingVertical: 1,
+      borderRadius: BorderRadius.xs,
+    },
+    triggerText: {
+      fontSize: 9,
+      fontWeight: '600',
+      color: colors.gray400,
+      textTransform: 'uppercase',
+    },
+    commitMessage: {
+      fontSize: Typography.fontSizes.sm,
+      color: colors.gray200,
+      lineHeight: 20,
+      marginBottom: Spacing.sm,
+    },
+    metaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    branchGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      flex: 1,
+      marginRight: Spacing.sm,
+    },
+    branchText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray300,
+      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+      maxWidth: 120,
+    },
+    shaText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray500,
+      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    },
+    timingGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    durationRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 3,
+    },
+    durationText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray400,
+      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    },
+    dotDivider: {
+      color: colors.gray700,
+      marginHorizontal: 4,
+      fontSize: 10,
+    },
+    timeText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray500,
+    },
+  });

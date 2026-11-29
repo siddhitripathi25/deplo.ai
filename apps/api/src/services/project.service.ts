@@ -414,7 +414,11 @@ export async function importGitHubRepository(
     framework = 'Vue';
   } else if (lowerName.includes('svelte')) {
     framework = 'Svelte';
-  } else if (lowerName.includes('api') || lowerName.includes('service') || lowerName.includes('server')) {
+  } else if (
+    lowerName.includes('api') ||
+    lowerName.includes('service') ||
+    lowerName.includes('server')
+  ) {
     framework = 'Node.js';
   }
 
@@ -458,10 +462,14 @@ export async function connectVercelProject(
 
   // Validate the Vercel project exists in user's Vercel account
   const { projects } = await vercelIntegrationService.listProjects(userId);
-  const vercelProject = projects.find((p) => p.id === vercelProjectId || p.name === vercelProjectId);
+  const vercelProject = projects.find(
+    (p) => p.id === vercelProjectId || p.name === vercelProjectId
+  );
 
   if (!vercelProject) {
-    throw ApiError.badRequest('Selected Vercel project was not found in your connected Vercel account');
+    throw ApiError.badRequest(
+      'Selected Vercel project was not found in your connected Vercel account'
+    );
   }
 
   // Update project with Vercel connection
@@ -548,4 +556,3 @@ export async function getProviderDeployment(
 
   return vercelIntegrationService.getDeployment(userId, deploymentId);
 }
-

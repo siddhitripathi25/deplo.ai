@@ -43,10 +43,11 @@ export const Card: React.FC<CardProps> = ({ children, style, variant = 'surface'
   return <View style={[styles.card, getVariantStyle(), Shadows.subtle, style]}>{children}</View>;
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  card: {
-    borderRadius: BorderRadius.lg,
-    borderWidth: 1,
-    padding: Spacing.base,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    card: {
+      borderRadius: BorderRadius.lg,
+      borderWidth: 1,
+      padding: Spacing.base,
+    },
+  });

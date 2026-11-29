@@ -30,8 +30,7 @@ export const mockDashboardMetrics: DashboardMetrics = {
   websitesOnline,
 };
 
-const downLabel =
-  mockMonitoringSummary.downWebsites === 1 ? 'Website Down' : 'Websites Down';
+const downLabel = mockMonitoringSummary.downWebsites === 1 ? 'Website Down' : 'Websites Down';
 
 export const mockSystemHealth: SystemHealth = {
   status: mockMonitoringSummary.downWebsites > 0 ? 'degraded' : 'operational',

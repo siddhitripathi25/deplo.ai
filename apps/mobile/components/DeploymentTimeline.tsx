@@ -128,101 +128,102 @@ export const DeploymentTimeline: React.FC<DeploymentTimelineProps> = ({ status, 
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  container: {
-    backgroundColor: colors.gray850,
-    borderRadius: BorderRadius.lg,
-    borderWidth: 1,
-    borderColor: colors.gray750,
-    padding: Spacing.base,
-    marginVertical: Spacing.sm,
-  },
-  title: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.gray500,
-    letterSpacing: 0.8,
-    marginBottom: Spacing.md,
-  },
-  timelineRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.sm,
-  },
-  step: {
-    alignItems: 'center',
-    width: 68,
-  },
-  stepIconBox: {
-    width: 28,
-    height: 28,
-    borderRadius: BorderRadius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    marginBottom: 6,
-  },
-  stepCompleted: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderColor: colors.emerald500,
-  },
-  stepActive: {
-    backgroundColor: 'rgba(59, 130, 246, 0.2)',
-    borderColor: colors.blue500,
-  },
-  stepFailed: {
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    borderColor: colors.red500,
-  },
-  stepPending: {
-    backgroundColor: colors.gray900,
-    borderColor: colors.gray700,
-  },
-  stepLabel: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray400,
-    fontWeight: '500',
-    textAlign: 'center',
-  },
-  stepLabelActive: {
-    color: colors.blue400,
-    fontWeight: '700',
-  },
-  stepLabelSuccess: {
-    color: colors.emerald400,
-    fontWeight: '700',
-  },
-  stepLabelFailed: {
-    color: colors.red400,
-    fontWeight: '700',
-  },
-  connector: {
-    flex: 1,
-    height: 2,
-    backgroundColor: colors.gray800,
-    marginBottom: 20,
-    marginHorizontal: 4,
-  },
-  connectorActive: {
-    backgroundColor: colors.blue500,
-  },
-  connectorFailed: {
-    backgroundColor: colors.red500,
-  },
-  durationBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    marginTop: Spacing.md,
-    paddingTop: Spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.gray800,
-  },
-  durationText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray400,
-    fontWeight: '500',
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: colors.gray850,
+      borderRadius: BorderRadius.lg,
+      borderWidth: 1,
+      borderColor: colors.gray750,
+      padding: Spacing.base,
+      marginVertical: Spacing.sm,
+    },
+    title: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.gray500,
+      letterSpacing: 0.8,
+      marginBottom: Spacing.md,
+    },
+    timelineRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: Spacing.sm,
+    },
+    step: {
+      alignItems: 'center',
+      width: 68,
+    },
+    stepIconBox: {
+      width: 28,
+      height: 28,
+      borderRadius: BorderRadius.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      marginBottom: 6,
+    },
+    stepCompleted: {
+      backgroundColor: 'rgba(16, 185, 129, 0.15)',
+      borderColor: colors.emerald500,
+    },
+    stepActive: {
+      backgroundColor: 'rgba(59, 130, 246, 0.2)',
+      borderColor: colors.blue500,
+    },
+    stepFailed: {
+      backgroundColor: 'rgba(239, 68, 68, 0.15)',
+      borderColor: colors.red500,
+    },
+    stepPending: {
+      backgroundColor: colors.gray900,
+      borderColor: colors.gray700,
+    },
+    stepLabel: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray400,
+      fontWeight: '500',
+      textAlign: 'center',
+    },
+    stepLabelActive: {
+      color: colors.blue400,
+      fontWeight: '700',
+    },
+    stepLabelSuccess: {
+      color: colors.emerald400,
+      fontWeight: '700',
+    },
+    stepLabelFailed: {
+      color: colors.red400,
+      fontWeight: '700',
+    },
+    connector: {
+      flex: 1,
+      height: 2,
+      backgroundColor: colors.gray800,
+      marginBottom: 20,
+      marginHorizontal: 4,
+    },
+    connectorActive: {
+      backgroundColor: colors.blue500,
+    },
+    connectorFailed: {
+      backgroundColor: colors.red500,
+    },
+    durationBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      marginTop: Spacing.md,
+      paddingTop: Spacing.sm,
+      borderTopWidth: 1,
+      borderTopColor: colors.gray800,
+    },
+    durationText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray400,
+      fontWeight: '500',
+    },
+  });

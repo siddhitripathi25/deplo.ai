@@ -79,110 +79,111 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onPress, styl
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  card: {
-    padding: Spacing.md + 2,
-    marginBottom: Spacing.sm + 2,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: Spacing.xs,
-  },
-  nameGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    flex: 1,
-    marginRight: Spacing.sm,
-  },
-  projectName: {
-    fontSize: Typography.fontSizes.base,
-    fontWeight: '700',
-    color: colors.text,
-    letterSpacing: -0.3,
-  },
-  frameworkChip: {
-    backgroundColor: 'rgba(55, 65, 81, 0.45)',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: BorderRadius.xs,
-    borderWidth: 1,
-    borderColor: colors.gray700,
-  },
-  frameworkText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: colors.gray300,
-  },
-  description: {
-    fontSize: Typography.fontSizes.xs + 1,
-    color: colors.gray400,
-    lineHeight: 18,
-    marginBottom: Spacing.sm,
-  },
-  detailsBlock: {
-    gap: 4,
-    marginBottom: Spacing.sm,
-    paddingVertical: Spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(55, 65, 81, 0.35)',
-  },
-  detailRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  repoText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray300,
-    flex: 1,
-  },
-  domainText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.blue400,
-    fontWeight: '500',
-    flex: 1,
-  },
-  footerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: Spacing.xs + 2,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(55, 65, 81, 0.35)',
-  },
-  telemetryGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  uptimeLabel: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray500,
-  },
-  uptimeValue: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.emerald400,
-    fontWeight: '600',
-  },
-  dotDivider: {
-    color: colors.gray700,
-    fontSize: 10,
-  },
-  timeText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray500,
-  },
-  arrowGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  viewDetailsText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray400,
-    fontWeight: '600',
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    card: {
+      padding: Spacing.md + 2,
+      marginBottom: Spacing.sm + 2,
+    },
+    topRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: Spacing.xs,
+    },
+    nameGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.sm,
+      flex: 1,
+      marginRight: Spacing.sm,
+    },
+    projectName: {
+      fontSize: Typography.fontSizes.base,
+      fontWeight: '700',
+      color: colors.text,
+      letterSpacing: -0.3,
+    },
+    frameworkChip: {
+      backgroundColor: 'rgba(55, 65, 81, 0.45)',
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      borderRadius: BorderRadius.xs,
+      borderWidth: 1,
+      borderColor: colors.gray700,
+    },
+    frameworkText: {
+      fontSize: 10,
+      fontWeight: '600',
+      color: colors.gray300,
+    },
+    description: {
+      fontSize: Typography.fontSizes.xs + 1,
+      color: colors.gray400,
+      lineHeight: 18,
+      marginBottom: Spacing.sm,
+    },
+    detailsBlock: {
+      gap: 4,
+      marginBottom: Spacing.sm,
+      paddingVertical: Spacing.xs,
+      borderTopWidth: 1,
+      borderTopColor: 'rgba(55, 65, 81, 0.35)',
+    },
+    detailRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    repoText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray300,
+      flex: 1,
+    },
+    domainText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.blue400,
+      fontWeight: '500',
+      flex: 1,
+    },
+    footerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingTop: Spacing.xs + 2,
+      borderTopWidth: 1,
+      borderTopColor: 'rgba(55, 65, 81, 0.35)',
+    },
+    telemetryGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+    },
+    uptimeLabel: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray500,
+    },
+    uptimeValue: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.emerald400,
+      fontWeight: '600',
+    },
+    dotDivider: {
+      color: colors.gray700,
+      fontSize: 10,
+    },
+    timeText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray500,
+    },
+    arrowGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 2,
+    },
+    viewDetailsText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray400,
+      fontWeight: '600',
+    },
+  });

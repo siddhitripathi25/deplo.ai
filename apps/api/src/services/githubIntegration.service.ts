@@ -70,7 +70,11 @@ export class GitHubIntegrationService {
 
     const { githubClientId, githubClientSecret, githubCallbackUrl } = env.integrations;
     if (!githubClientId || !githubClientSecret) {
-      throw new ApiError(503, 'GitHub OAuth credentials not configured on server', 'PROVIDER_NOT_CONFIGURED');
+      throw new ApiError(
+        503,
+        'GitHub OAuth credentials not configured on server',
+        'PROVIDER_NOT_CONFIGURED'
+      );
     }
 
     // 1. Exchange code for access token
@@ -89,7 +93,11 @@ export class GitHubIntegrationService {
     });
 
     if (!tokenResponse.ok) {
-      throw new ApiError(502, 'Failed to communicate with GitHub token service', 'PROVIDER_COMMUNICATION_ERROR');
+      throw new ApiError(
+        502,
+        'Failed to communicate with GitHub token service',
+        'PROVIDER_COMMUNICATION_ERROR'
+      );
     }
 
     const tokenData = (await tokenResponse.json()) as {
@@ -118,7 +126,11 @@ export class GitHubIntegrationService {
     });
 
     if (!userResponse.ok) {
-      throw new ApiError(502, 'Failed to fetch GitHub profile with exchanged token', 'PROVIDER_COMMUNICATION_ERROR');
+      throw new ApiError(
+        502,
+        'Failed to fetch GitHub profile with exchanged token',
+        'PROVIDER_COMMUNICATION_ERROR'
+      );
     }
 
     const ghUser = (await userResponse.json()) as {
@@ -230,14 +242,22 @@ export class GitHubIntegrationService {
     });
 
     if (!account || !account.accessToken) {
-      throw new ApiError(400, 'GitHub account is not connected. Please connect your GitHub account first.', 'NOT_CONNECTED');
+      throw new ApiError(
+        400,
+        'GitHub account is not connected. Please connect your GitHub account first.',
+        'NOT_CONNECTED'
+      );
     }
 
     let token: string;
     try {
       token = decryptToken(account.accessToken);
     } catch {
-      throw new ApiError(500, 'Failed to decrypt GitHub credentials. Please reconnect your account.', 'DECRYPTION_ERROR');
+      throw new ApiError(
+        500,
+        'Failed to decrypt GitHub credentials. Please reconnect your account.',
+        'DECRYPTION_ERROR'
+      );
     }
 
     const page = Math.max(1, options.page || 1);
@@ -258,7 +278,11 @@ export class GitHubIntegrationService {
     if (response.status === 401) {
       // Credentials revoked or invalid
       await this.disconnect(userId);
-      throw new ApiError(401, 'GitHub authorization expired or was revoked. Please reconnect your account.', 'INVALID_CREDENTIALS');
+      throw new ApiError(
+        401,
+        'GitHub authorization expired or was revoked. Please reconnect your account.',
+        'INVALID_CREDENTIALS'
+      );
     }
 
     if (!response.ok) {

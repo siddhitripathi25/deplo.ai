@@ -49,41 +49,42 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: Spacing.lg,
-    marginBottom: Spacing.sm + 2,
-  },
-  textGroup: {
-    flex: 1,
-  },
-  title: {
-    fontSize: Typography.fontSizes.md,
-    fontWeight: '700',
-    color: colors.text,
-    letterSpacing: -0.3,
-  },
-  subtitle: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray400,
-    marginTop: 2,
-  },
-  actionButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    paddingVertical: 2,
-    paddingHorizontal: 4,
-  },
-  actionPressed: {
-    opacity: 0.7,
-  },
-  actionText: {
-    fontSize: Typography.fontSizes.xs,
-    fontWeight: '600',
-    color: colors.blue400,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: Spacing.lg,
+      marginBottom: Spacing.sm + 2,
+    },
+    textGroup: {
+      flex: 1,
+    },
+    title: {
+      fontSize: Typography.fontSizes.md,
+      fontWeight: '700',
+      color: colors.text,
+      letterSpacing: -0.3,
+    },
+    subtitle: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray400,
+      marginTop: 2,
+    },
+    actionButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 2,
+      paddingVertical: 2,
+      paddingHorizontal: 4,
+    },
+    actionPressed: {
+      opacity: 0.7,
+    },
+    actionText: {
+      fontSize: Typography.fontSizes.xs,
+      fontWeight: '600',
+      color: colors.blue400,
+    },
+  });

@@ -66,15 +66,16 @@ export const CardContainer: React.FC<CardContainerProps> = ({
   return <View style={[styles.card, getVariantStyle(), Shadows.subtle, style]}>{children}</View>;
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  card: {
-    borderRadius: BorderRadius.lg,
-    borderWidth: 1,
-    padding: Spacing.base,
-    marginBottom: Spacing.sm + 2,
-  },
-  pressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.99 }],
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    card: {
+      borderRadius: BorderRadius.lg,
+      borderWidth: 1,
+      padding: Spacing.base,
+      marginBottom: Spacing.sm + 2,
+    },
+    pressed: {
+      opacity: 0.85,
+      transform: [{ scale: 0.99 }],
+    },
+  });

@@ -155,11 +155,9 @@ export async function connectVercelProjectController(req: Request, res: Response
 
 export async function getProviderDeploymentsController(req: Request, res: Response): Promise<void> {
   const limit = req.query.limit ? queryInteger(req.query.limit, 10) : 10;
-  const result = await getProviderDeployments(
-    req.authUser!.id,
-    pathParam(req.params.projectId),
-    { limit }
-  );
+  const result = await getProviderDeployments(req.authUser!.id, pathParam(req.params.projectId), {
+    limit,
+  });
   sendSuccess(res, result, 'Provider deployments retrieved successfully');
 }
 

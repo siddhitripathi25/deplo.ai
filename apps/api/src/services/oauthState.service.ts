@@ -58,7 +58,11 @@ export async function consumeOAuthState(
   });
 
   if (record.expiresAt.getTime() < Date.now()) {
-    throw new ApiError(400, 'OAuth authorization session expired. Please try again.', 'OAUTH_STATE_EXPIRED');
+    throw new ApiError(
+      400,
+      'OAuth authorization session expired. Please try again.',
+      'OAUTH_STATE_EXPIRED'
+    );
   }
 
   return record.userId;

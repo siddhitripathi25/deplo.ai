@@ -30,7 +30,9 @@ export async function callbackGitHubController(req: Request, res: Response): Pro
 
   if (error || !code || !state) {
     const message = errorDesc || 'OAuth authorization was cancelled or failed';
-    res.redirect(`${mobileScheme}/oauth/callback?provider=github&status=error&message=${encodeURIComponent(message)}`);
+    res.redirect(
+      `${mobileScheme}/oauth/callback?provider=github&status=error&message=${encodeURIComponent(message)}`
+    );
     return;
   }
 
@@ -39,7 +41,9 @@ export async function callbackGitHubController(req: Request, res: Response): Pro
     res.redirect(`${mobileScheme}/oauth/callback?provider=github&status=success`);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Failed to complete GitHub authorization';
-    res.redirect(`${mobileScheme}/oauth/callback?provider=github&status=error&message=${encodeURIComponent(message)}`);
+    res.redirect(
+      `${mobileScheme}/oauth/callback?provider=github&status=error&message=${encodeURIComponent(message)}`
+    );
   }
 }
 
@@ -82,7 +86,9 @@ export async function callbackVercelController(req: Request, res: Response): Pro
 
   if (error || !code || !state) {
     const message = errorDesc || 'Vercel authorization was cancelled or failed';
-    res.redirect(`${mobileScheme}/oauth/callback?provider=vercel&status=error&message=${encodeURIComponent(message)}`);
+    res.redirect(
+      `${mobileScheme}/oauth/callback?provider=vercel&status=error&message=${encodeURIComponent(message)}`
+    );
     return;
   }
 
@@ -91,7 +97,9 @@ export async function callbackVercelController(req: Request, res: Response): Pro
     res.redirect(`${mobileScheme}/oauth/callback?provider=vercel&status=success`);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Failed to complete Vercel authorization';
-    res.redirect(`${mobileScheme}/oauth/callback?provider=vercel&status=error&message=${encodeURIComponent(message)}`);
+    res.redirect(
+      `${mobileScheme}/oauth/callback?provider=vercel&status=error&message=${encodeURIComponent(message)}`
+    );
   }
 }
 

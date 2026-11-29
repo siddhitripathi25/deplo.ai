@@ -57,37 +57,38 @@ export const DeploymentMetadata: React.FC<DeploymentMetadataProps> = ({ deployme
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.md,
-    paddingVertical: Spacing.sm,
-  },
-  item: {
-    width: '45%',
-  },
-  label: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.gray500,
-    letterSpacing: 0.6,
-    marginBottom: 4,
-  },
-  value: {
-    fontSize: Typography.fontSizes.sm,
-    color: colors.gray200,
-    fontWeight: '600',
-  },
-  iconValRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  monoValue: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray200,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    fontWeight: '600',
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    grid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: Spacing.md,
+      paddingVertical: Spacing.sm,
+    },
+    item: {
+      width: '45%',
+    },
+    label: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.gray500,
+      letterSpacing: 0.6,
+      marginBottom: 4,
+    },
+    value: {
+      fontSize: Typography.fontSizes.sm,
+      color: colors.gray200,
+      fontWeight: '600',
+    },
+    iconValRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+    },
+    monoValue: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray200,
+      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+      fontWeight: '600',
+    },
+  });

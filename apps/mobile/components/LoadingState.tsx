@@ -29,16 +29,17 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: Spacing.xxl,
-    gap: Spacing.sm,
-  },
-  message: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray400,
-    fontWeight: '500',
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    container: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: Spacing.xxl,
+      gap: Spacing.sm,
+    },
+    message: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray400,
+      fontWeight: '500',
+    },
+  });

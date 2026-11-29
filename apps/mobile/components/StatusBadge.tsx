@@ -85,25 +85,26 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, style }) => {
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.sm + 2,
-    paddingVertical: 3,
-    borderRadius: BorderRadius.full,
-    borderWidth: 1,
-    alignSelf: 'flex-start',
-  },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginRight: 5,
-  },
-  label: {
-    fontSize: Typography.fontSizes.xs,
-    fontWeight: '600',
-    letterSpacing: 0.4,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    badge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: Spacing.sm + 2,
+      paddingVertical: 3,
+      borderRadius: BorderRadius.full,
+      borderWidth: 1,
+      alignSelf: 'flex-start',
+    },
+    dot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      marginRight: 5,
+    },
+    label: {
+      fontSize: Typography.fontSizes.xs,
+      fontWeight: '600',
+      letterSpacing: 0.4,
+    },
+  });
