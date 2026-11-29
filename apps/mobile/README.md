@@ -48,13 +48,13 @@ apps/mobile/
 
 ## Scripts
 
-| Script              | Description                        |
-|---------------------|------------------------------------|
-| `npm start`         | Start Expo development server      |
-| `npm run ios`       | Launch on iOS simulator            |
-| `npm run android`   | Launch on Android emulator         |
-| `npm run web`       | Launch in browser                  |
-| `npm run lint`      | Run ESLint                         |
-| `npm run lint:fix`  | Auto-fix ESLint issues             |
-| `npm run format`    | Format all files with Prettier     |
-| `npm run typecheck` | Check TypeScript without building  |
+| Script              | Description                       |
+| ------------------- | --------------------------------- |
+| `npm start`         | Start Expo development server     |
+| `npm run ios`       | Launch on iOS simulator           |
+| `npm run android`   | Launch on Android emulator        |
+| `npm run web`       | Launch in browser                 |
+| `npm run lint`      | Run ESLint                        |
+| `npm run lint:fix`  | Auto-fix ESLint issues            |
+| `npm run format`    | Format all files with Prettier    |
+| `npm run typecheck` | Check TypeScript without building |

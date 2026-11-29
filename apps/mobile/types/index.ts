@@ -11,12 +11,7 @@
 // ---------------------------------------------------------------------------
 
 export type DeploymentStatus =
-  | 'queued'
-  | 'building'
-  | 'deploying'
-  | 'ready'
-  | 'failed'
-  | 'cancelled';
+  'queued' | 'building' | 'deploying' | 'ready' | 'failed' | 'cancelled';
 
 export interface Deployment {
   id: string;
@@ -25,9 +20,9 @@ export interface Deployment {
   branch: string;
   commitSha: string;
   commitMessage: string;
-  createdAt: string;    // ISO 8601 date string
-  finishedAt?: string;  // undefined if still running
-  url?: string;         // Live URL once deployed
+  createdAt: string; // ISO 8601 date string
+  finishedAt?: string; // undefined if still running
+  url?: string; // Live URL once deployed
 }
 
 // ---------------------------------------------------------------------------

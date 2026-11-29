@@ -1,14 +1,8 @@
 /**
- * services/index.ts
+ * apps/mobile/services/index.ts
  *
- * Service layer for deplo.ai — handles all API communication.
- *
- * In Phase 1 this is a stub. Future phases will add:
- *   - Authentication (services/auth.ts)
- *   - Deployment API calls (services/deployments.ts)
- *   - Notifications (services/notifications.ts)
- *
- * All service functions will be imported and re-exported here.
+ * Re-exports the API client and health service modules.
  */
 
-export {};   // Marks this file as a module until real exports are added
+export * from './apiClient';
+export * from './healthService';
