@@ -35,8 +35,8 @@ public at `/welcome` and can be opened from the Profile or auth screens.
 | -------------------- | -------------------------------------------------------------- |
 | `/(tabs)`            | Home dashboard with real project/deployment API metrics        |
 | `/(tabs)/projects`   | API-backed project directory with search, filters, and paging  |
-| `/(tabs)/monitoring` | Website uptime, latency, and incident monitoring               |
-| `/(tabs)/alerts`     | Shared unread alert feed with category filters                 |
+| `/(tabs)/monitoring` | API-backed website list and derived status summary             |
+| `/(tabs)/alerts`     | API-backed alert feed with filters, paging, and mark-read      |
 | `/(tabs)/profile`    | Authenticated profile, appearance, notifications, and app info |
 | `/login`             | Email/password sign-in                                         |
 | `/register`          | New account registration                                       |
@@ -44,7 +44,7 @@ public at `/welcome` and can be opened from the Profile or auth screens.
 | `/deployments`       | API-backed deployment history with search, filters, and paging |
 | `/deployment/[id]`   | API-backed deployment detail, timeline, metadata, and logs     |
 | `/project/[id]`      | API-backed project detail, history, and delete confirmation    |
-| `/monitoring/[id]`   | Monitor detail, response chart, uptime timeline, and incidents |
+| `/monitoring/[id]`   | API-backed detail, check history, incidents, and config edits  |
 | `/welcome`           | Phase 1 API health/diagnostics screen                          |
 | `+not-found`         | Themed fallback for unmatched deep links/routes                |
 | `loading`            | Themed route-level loading fallback                            |
@@ -56,8 +56,8 @@ provides:
 
 - Real identity card (name, email, initials, and member-since date).
 - Working **dark/light appearance toggle** that updates every themed screen.
-- Local notification preference toggles with a master switch and disabled
-  sub-switches when notifications are off.
+- API-backed notification preference toggles with loading/save/error states.
+  `pushEnabled` is the master switch for in-app alerts; no push delivery exists.
 - Placeholder GitHub and Vercel connection cards.
 - A real account details dialog, password-change shortcut, and
   log-out-everywhere action.
@@ -72,21 +72,23 @@ Reusable settings UI lives in `components/profile/`:
 - `ToggleRow`
 - `ConnectedAccountCard`
 
-## Local-State Limitations
+## Limitations
 
-This phase intentionally does **not** add OAuth, push notifications, provider
-deployment triggering, or live uptime workers:
+This phase intentionally adds no OAuth, push delivery, provider deployment
+triggering, or uptime workers:
 
-- **Theme mode** is in memory and resets when the app process restarts.
-- **Notification preferences** are in-memory/session-only. No persistence
-  library is installed and no push service is registered.
-- **Alert read/unread state** is shared through `AlertsContext` for the current
-  session only. It never mutates the imported mock data.
+- **Theme mode** remains in memory and resets when the app process restarts.
+- **Monitoring is read-only plus config updates.** The app never performs an
+  HTTP health check of a monitored website and never calls the internal
+  ingestion endpoint. New websites show `unknown` / `No monitoring data yet.`
+  until a real check is stored.
+- **Alerts are in-app records only.** Read/unread state and the unread count
+  come from the API; `pushEnabled` controls alert generation, not push delivery.
+- **Notification preferences** are loaded and saved through
+  `/api/v1/notification-preferences`. No device token is registered and no
+  APNs/FCM/push provider is contacted.
 - **Connected accounts** are visual placeholders; pressing them shows an
   explanatory dialog and opens no browser or OAuth flow.
-- **Dashboard projects, deployments, project detail, deployment history, and
-  build logs** come from authenticated APIs. Monitoring and alerts screens
-  still use mock data; their APIs are outside this phase.
 - **Provider deployment actions** are not rendered. The mobile app never calls
   the internal deployment/log-ingestion endpoints and never triggers Vercel or
   any other provider.
@@ -100,9 +102,9 @@ deployment triggering, or live uptime workers:
 - `ThemeProvider` / `useAppTheme` — runtime palette selection and status bar.
 - `AuthProvider` / `useAuth` — session state, SecureStore token access,
   single-flight refresh, protected navigation, and current-user profile.
-- `AlertsProvider` / `useAlerts` — live unread count for the tab badge, header
-  dot, and Alerts screen.
-- `PreferencesProvider` / `usePreferences` — local notification flags.
+- `AlertsProvider` / `useAlerts` — API-backed alerts, unread count for the tab
+  badge and Home card, and mark-read operations.
+- `PreferencesProvider` / `usePreferences` — API-backed notification flags.
 
 `hooks/useThemedStyles.ts` creates memoized styles from the active palette, so
 components stay consistent across dark and light mode.
@@ -118,16 +120,18 @@ retry, coalesces concurrent refreshes, and clears tokens on logout.
 
 ## Data Sources
 
-Project and deployment screens use `services/projectService.ts` and
-`services/deploymentService.ts`. Every call goes through `useAuth().requestWithAuth`,
-so the access token is attached centrally and a 401 triggers one coordinated
-refresh/retry. The services unwrap the standard API envelope and convert API
-DTOs into the existing `Project` and `Deployment` UI shapes; no project or
-deployment records are imported from mock files.
+Project, deployment, monitoring, alert, and preference screens use the matching
+services in `services/`. Every call goes through `useAuth().requestWithAuth`, so
+the access token is attached centrally and a 401 triggers one coordinated
+refresh/retry. Services unwrap the standard API envelope and convert DTOs into
+the existing UI shapes. No projects, deployments, websites, checks, incidents,
+or alerts are read from mock files by active screens.
 
-Monitoring and alert screens still use their existing mock modules. Their data
-is internally consistent, but no live uptime checks are performed and no
-monitoring/alerts API is called in this phase.
+Monitoring screens call `/api/v1/monitoring/websites`, the detail/check/incident
+routes, and `PATCH` for configuration. They derive visible counts from returned
+API records only; no uptime percentage or response time is invented. Alerts and
+preferences call `/api/v1/alerts*` and `/api/v1/notification-preferences`. The
+internal check-ingestion route is never called by the mobile app.
 
 ## States and Feedback
 

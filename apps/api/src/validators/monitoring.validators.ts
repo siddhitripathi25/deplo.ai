@@ -118,11 +118,10 @@ const sortOrderRule: ValidationRule = {
   validate: (value) => value === undefined || value === 'asc' || value === 'desc',
 };
 
-const internalFields = [
+const readOnlyFields = [
   'userId',
   'id',
   'status',
-  'isEnabled',
   'lastCheckedAt',
   'uptimePercentage',
   'averageResponseTime',
@@ -131,12 +130,12 @@ const internalFields = [
 ];
 
 export const createWebsiteValidator: RequestHandler[] = [
-  rejectFields(internalFields),
+  rejectFields([...readOnlyFields, 'isEnabled']),
   validateRequest('body', [urlRule, optional(displayNameRule), optional(intervalRule)]),
 ];
 
 export const updateWebsiteValidator: RequestHandler[] = [
-  rejectFields([...internalFields, 'projectId']),
+  rejectFields([...readOnlyFields, 'projectId']),
   validateRequest('body', [
     optional(urlRule),
     optional(displayNameRule),

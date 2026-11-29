@@ -145,43 +145,43 @@ Error:
 
 ### Endpoints
 
-| Method   | Endpoint                                  | Auth | Description                                                                                                             |
-| -------- | ----------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/health`                             | No   | Legacy health endpoint used by mobile diagnostics. Includes top-level `database` for compatibility.                     |
-| `GET`    | `/api/v1/health`                          | No   | Versioned health endpoint using the standard response envelope.                                                         |
-| `POST`   | `/api/v1/auth/register`                   | No   | Create an account and receive an access/refresh token pair.                                                             |
-| `POST`   | `/api/v1/auth/login`                      | No   | Verify credentials and receive an access/refresh token pair.                                                            |
-| `POST`   | `/api/v1/auth/refresh`                    | No   | Rotate a valid refresh token into a new token pair; the old token is revoked.                                           |
-| `POST`   | `/api/v1/auth/logout`                     | No   | Revoke the refresh session represented by the supplied refresh token.                                                   |
-| `POST`   | `/api/v1/auth/logout-all`                 | Yes  | Revoke all refresh sessions and increment the user's token version.                                                     |
-| `GET`    | `/api/v1/users/me`                        | Yes  | Return the current user's safe public profile.                                                                          |
-| `PATCH`  | `/api/v1/users/me`                        | Yes  | Update `name` and/or `avatarUrl`. Email, password hash, and token version cannot be changed here.                       |
-| `PATCH`  | `/api/v1/users/me/password`               | Yes  | Verify current password, set a new bcrypt hash, revoke sessions, and return a fresh token pair.                         |
-| `POST`   | `/api/v1/projects`                        | Yes  | Create a user-owned project. `userId` is rejected; duplicate repository/domain values return `409 CONFLICT`.            |
-| `GET`    | `/api/v1/projects`                        | Yes  | List projects with `page`, `limit`, `search`, `status`, `provider`, and `sortOrder`; includes pagination/status counts. |
-| `GET`    | `/api/v1/projects/:projectId`             | Yes  | Return one owned project with deployment counts, latest deployment, and monitoring summary.                             |
-| `PATCH`  | `/api/v1/projects/:projectId`             | Yes  | Update supported project fields. Ownership fields and `provider` are rejected.                                          |
-| `DELETE` | `/api/v1/projects/:projectId`             | Yes  | Delete an owned project; related deployments, logs, monitors, checks, and incidents cascade or are unlinked.            |
-| `GET`    | `/api/v1/projects/:projectId/deployments` | Yes  | Paginated deployment history for one owned project.                                                                     |
-| `POST`   | `/api/v1/projects/:projectId/deployments` | Yes  | **Internal/future-provider only:** create a database deployment record. No provider deployment is triggered.            |
-| `GET`    | `/api/v1/deployments`                     | Yes  | Paginated, filterable deployment list (`search`, `status`, `environment`, `projectId`, sorting).                        |
-| `GET`    | `/api/v1/deployments/:deploymentId`       | Yes  | Return one owned deployment with metadata and stored build-log count.                                                   |
-| `GET`    | `/api/v1/deployments/:deploymentId/logs`  | Yes  | Paginated build-log entries for one owned deployment.                                                                   |
-| `POST`   | `/api/v1/deployments/:deploymentId/logs`  | Yes  | **Internal/future-provider only:** ingest build-log entries. It does not call Vercel or any deployment provider.        |
-| `POST`   | `/api/v1/projects/:projectId/monitoring`  | Yes  | Register a monitored website for an owned project. New sites start `unknown` with no checks.                             |
-| `GET`    | `/api/v1/monitoring/websites`              | Yes  | Paginated, filterable website list (`page`, `limit`, `search`, `status`, `isEnabled`, `projectId`, `sortOrder`).         |
-| `GET`    | `/api/v1/monitoring/websites/:websiteId`   | Yes  | Return one owned website with the latest stored check and incident count.                                                |
-| `PATCH`  | `/api/v1/monitoring/websites/:websiteId`   | Yes  | Update `url`, `displayName`, `isEnabled`, and/or `checkIntervalSeconds`. Ownership fields are rejected.                   |
-| `DELETE` | `/api/v1/monitoring/websites/:websiteId`   | Yes  | Delete an owned website; its stored checks and incidents cascade.                                                        |
-| `GET`    | `/api/v1/monitoring/websites/:websiteId/checks`    | Yes  | Paginated stored checks (`status`, `from`, `to` filters).                                                                |
-| `GET`    | `/api/v1/monitoring/websites/:websiteId/incidents` | Yes  | Paginated incidents (`status` filter).                                                                                   |
-| `POST`   | `/api/v1/monitoring/internal/checks`       | Yes + secret | **Internal only:** record a check result using header `x-ingest-secret`. Never exposes arbitrary result submission to ordinary users. |
-| `GET`    | `/api/v1/alerts`                           | Yes  | Paginated in-app alerts (`category`, `severity`, `isRead` filters); includes `unreadCount`.                              |
-| `GET`    | `/api/v1/alerts/unread-count`              | Yes  | Return the authenticated user's unread alert count.                                                                      |
-| `PATCH`  | `/api/v1/alerts/:alertId/read`             | Yes  | Mark one owned alert read and return the refreshed unread count.                                                         |
-| `PATCH`  | `/api/v1/alerts/read-all`                  | Yes  | Mark all owned alerts read in one transaction.                                                                            |
-| `GET`    | `/api/v1/notification-preferences`         | Yes  | Return the user's preference row, creating defaults on first access.                                                      |
-| `PATCH`  | `/api/v1/notification-preferences`         | Yes  | Update any supported boolean preference. User IDs are rejected.                                                          |
+| Method   | Endpoint                                           | Auth         | Description                                                                                                                           |
+| -------- | -------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/health`                                      | No           | Legacy health endpoint used by mobile diagnostics. Includes top-level `database` for compatibility.                                   |
+| `GET`    | `/api/v1/health`                                   | No           | Versioned health endpoint using the standard response envelope.                                                                       |
+| `POST`   | `/api/v1/auth/register`                            | No           | Create an account and receive an access/refresh token pair.                                                                           |
+| `POST`   | `/api/v1/auth/login`                               | No           | Verify credentials and receive an access/refresh token pair.                                                                          |
+| `POST`   | `/api/v1/auth/refresh`                             | No           | Rotate a valid refresh token into a new token pair; the old token is revoked.                                                         |
+| `POST`   | `/api/v1/auth/logout`                              | No           | Revoke the refresh session represented by the supplied refresh token.                                                                 |
+| `POST`   | `/api/v1/auth/logout-all`                          | Yes          | Revoke all refresh sessions and increment the user's token version.                                                                   |
+| `GET`    | `/api/v1/users/me`                                 | Yes          | Return the current user's safe public profile.                                                                                        |
+| `PATCH`  | `/api/v1/users/me`                                 | Yes          | Update `name` and/or `avatarUrl`. Email, password hash, and token version cannot be changed here.                                     |
+| `PATCH`  | `/api/v1/users/me/password`                        | Yes          | Verify current password, set a new bcrypt hash, revoke sessions, and return a fresh token pair.                                       |
+| `POST`   | `/api/v1/projects`                                 | Yes          | Create a user-owned project. `userId` is rejected; duplicate repository/domain values return `409 CONFLICT`.                          |
+| `GET`    | `/api/v1/projects`                                 | Yes          | List projects with `page`, `limit`, `search`, `status`, `provider`, and `sortOrder`; includes pagination/status counts.               |
+| `GET`    | `/api/v1/projects/:projectId`                      | Yes          | Return one owned project with deployment counts, latest deployment, and monitoring summary.                                           |
+| `PATCH`  | `/api/v1/projects/:projectId`                      | Yes          | Update supported project fields. Ownership fields and `provider` are rejected.                                                        |
+| `DELETE` | `/api/v1/projects/:projectId`                      | Yes          | Delete an owned project; related deployments, logs, monitors, checks, and incidents cascade or are unlinked.                          |
+| `GET`    | `/api/v1/projects/:projectId/deployments`          | Yes          | Paginated deployment history for one owned project.                                                                                   |
+| `POST`   | `/api/v1/projects/:projectId/deployments`          | Yes          | **Internal/future-provider only:** create a database deployment record. No provider deployment is triggered.                          |
+| `GET`    | `/api/v1/deployments`                              | Yes          | Paginated, filterable deployment list (`search`, `status`, `environment`, `projectId`, sorting).                                      |
+| `GET`    | `/api/v1/deployments/:deploymentId`                | Yes          | Return one owned deployment with metadata and stored build-log count.                                                                 |
+| `GET`    | `/api/v1/deployments/:deploymentId/logs`           | Yes          | Paginated build-log entries for one owned deployment.                                                                                 |
+| `POST`   | `/api/v1/deployments/:deploymentId/logs`           | Yes          | **Internal/future-provider only:** ingest build-log entries. It does not call Vercel or any deployment provider.                      |
+| `POST`   | `/api/v1/projects/:projectId/monitoring`           | Yes          | Register a monitored website for an owned project. New sites start `unknown` with no checks.                                          |
+| `GET`    | `/api/v1/monitoring/websites`                      | Yes          | Paginated, filterable website list (`page`, `limit`, `search`, `status`, `isEnabled`, `projectId`, `sortOrder`).                      |
+| `GET`    | `/api/v1/monitoring/websites/:websiteId`           | Yes          | Return one owned website with the latest stored check and incident count.                                                             |
+| `PATCH`  | `/api/v1/monitoring/websites/:websiteId`           | Yes          | Update `url`, `displayName`, `isEnabled`, and/or `checkIntervalSeconds`. Ownership fields are rejected.                               |
+| `DELETE` | `/api/v1/monitoring/websites/:websiteId`           | Yes          | Delete an owned website; its stored checks and incidents cascade.                                                                     |
+| `GET`    | `/api/v1/monitoring/websites/:websiteId/checks`    | Yes          | Paginated stored checks (`status`, `from`, `to` filters).                                                                             |
+| `GET`    | `/api/v1/monitoring/websites/:websiteId/incidents` | Yes          | Paginated incidents (`status` filter).                                                                                                |
+| `POST`   | `/api/v1/monitoring/internal/checks`               | Yes + secret | **Internal only:** record a check result using header `x-ingest-secret`. Never exposes arbitrary result submission to ordinary users. |
+| `GET`    | `/api/v1/alerts`                                   | Yes          | Paginated in-app alerts (`category`, `severity`, `isRead` filters); includes `unreadCount`.                                           |
+| `GET`    | `/api/v1/alerts/unread-count`                      | Yes          | Return the authenticated user's unread alert count.                                                                                   |
+| `PATCH`  | `/api/v1/alerts/:alertId/read`                     | Yes          | Mark one owned alert read and return the refreshed unread count.                                                                      |
+| `PATCH`  | `/api/v1/alerts/read-all`                          | Yes          | Mark all owned alerts read in one transaction.                                                                                        |
+| `GET`    | `/api/v1/notification-preferences`                 | Yes          | Return the user's preference row, creating defaults on first access.                                                                  |
+| `PATCH`  | `/api/v1/notification-preferences`                 | Yes          | Update any supported boolean preference. User IDs are rejected.                                                                       |
 
 Both health endpoints return HTTP 200 with `database: "connected"` or `"unavailable"`. A database outage is reported in the response and logs; it does not crash the server.
 

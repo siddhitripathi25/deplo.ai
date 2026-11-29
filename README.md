@@ -1,6 +1,6 @@
 # deplo.ai
 
-> **Mobile Control Center for Developers** — Monitor deployments, track website uptime, inspect build logs, retry failed deployments, and view analytics directly from your phone.
+> **Mobile Control Center for Developers** — Inspect deployments, database-backed website checks and incidents, in-app alerts, and build logs directly from your phone. The app does not run uptime polling or deliver push notifications.
 
 ---
 
@@ -11,10 +11,10 @@ Modern software teams rely on cloud deployment providers (such as Vercel, GitHub
 **deplo.ai** bridges this gap by providing an intuitive mobile control center that empowers developers to:
 
 - 📊 **Monitor website deployments** in real-time across providers.
-- ⏱️ **Check website uptime** and receive instant degradation alerts.
+- ⏱️ **Review stored website checks** and incident history from the monitoring API.
 - 📜 **View deployment history** and browse live build/runtime logs.
 - 🔄 **Retry failed deployments** with a single tap.
-- 🔔 **Receive actionable push notifications** for failed builds or outages.
+- 🔔 **View in-app alerts** for stored deployment and monitoring events.
 - 📈 **View deployment analytics** and performance metrics.
 
 ---
@@ -145,6 +145,7 @@ API_PORT=5001
 NODE_ENV=development
 DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/deplo_ai?schema=public"
 CORS_ORIGIN=http://localhost:3000,http://localhost:19006
+MONITORING_INGEST_SECRET="replace-with-a-long-random-shared-secret"
 ```
 
 `CORS_ORIGIN` is optional in development (localhost defaults apply) but required in production. Wildcards are never accepted in production. Future auth/OAuth variables are reserved but not required; see [apps/api/README.md](apps/api/README.md) and [docs/environment-setup.md](docs/environment-setup.md).
@@ -252,6 +253,46 @@ From the interactive Expo terminal:
 
 ---
 
+## 10.1 Monitoring, Alerts, and Notification Preferences
+
+All resources below are database-backed and require `Authorization: Bearer <accessToken>`. Ownership comes from the token, never from request bodies. List endpoints are paginated with `page` and `limit`.
+
+| Method  | Endpoint                                              | Purpose |
+| ------- | ----------------------------------------------------- | ------- |
+| `POST`  | `/api/v1/projects/:projectId/monitoring`              | Register a monitored website |
+| `GET`   | `/api/v1/monitoring/websites`                         | List owned websites |
+| `GET`   | `/api/v1/monitoring/websites/:websiteId`              | Website detail with latest stored check |
+| `PATCH` | `/api/v1/monitoring/websites/:websiteId`              | Update name, URL, enabled state, interval |
+| `DELETE`| `/api/v1/monitoring/websites/:websiteId`              | Delete website and related history |
+| `GET`   | `/api/v1/monitoring/websites/:websiteId/checks`       | Stored check history |
+| `GET`   | `/api/v1/monitoring/websites/:websiteId/incidents`    | Incident history |
+| `POST`  | `/api/v1/monitoring/internal/checks`                  | Internal-only check recorder (`x-ingest-secret`) |
+| `GET`   | `/api/v1/alerts`                                      | Paginated in-app alerts |
+| `GET`   | `/api/v1/alerts/unread-count`                         | Real unread count |
+| `PATCH` | `/api/v1/alerts/:alertId/read`                        | Mark one alert read |
+| `PATCH` | `/api/v1/alerts/read-all`                             | Mark all alerts read |
+| `GET`   | `/api/v1/notification-preferences`                    | Load preferences |
+| `PATCH` | `/api/v1/notification-preferences`                    | Save preferences |
+
+Example registration and check ingestion:
+
+```bash
+curl -X POST http://localhost:5001/api/v1/projects/PROJECT_ID/monitoring \
+  -H "Authorization: Bearer ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com","displayName":"Example","checkIntervalSeconds":300}'
+
+curl -X POST http://localhost:5001/api/v1/monitoring/internal/checks \
+  -H "Authorization: Bearer INTERNAL_ACCESS_TOKEN" \
+  -H "x-ingest-secret: YOUR_LONG_SHARED_SECRET" -H "Content-Type: application/json" \
+  -d '{"websiteId":"WEBSITE_ID","status":"down","statusCode":503,"responseTimeMs":1200,"errorMessage":"service unavailable"}'
+```
+
+A new website starts `status: "unknown"` with `latestCheck: null`, `uptimePercentage: null`, and no incidents. A stored `down` check opens one `open` incident; repeated failures update that incident instead of duplicating it. A stored `up` check resolves open incidents with `resolvedAt` and `durationSeconds`. Alerts are generated only from stored events, respect preferences, and deduplicate within 15 minutes. See [apps/api/README.md](apps/api/README.md) for full request/response examples and field details.
+
+**Limitations:** the app does **not** schedule or perform uptime polling, call provider APIs, register webhooks, or deliver push notifications. `pushEnabled` controls in-app alert generation only. The ingestion endpoint is protected by a shared secret and is disabled (404) unless `MONITORING_INGEST_SECRET` is at least 16 characters.
+
+---
+
 ## 10. Development Status
 
 | Feature / Phase                         | Implementation Status                                                |
@@ -264,8 +305,11 @@ From the interactive Expo terminal:
 | **Authentication (JWT / Session)**      | ✅ Completed (bcrypt, JWT rotation, SecureStore, protected routes)   |
 | **Project & Deployment APIs**           | ✅ Completed (authenticated, user-scoped CRUD/history/log ingestion) |
 | **Mobile Project/Deployment Screens**   | ✅ Completed (real API lists, details, logs, deletion confirmation)  |
-| **GitHub / Vercel OAuth**               | ⏳ Pending (Phase 2/3)                                               |
+| **Monitoring/Incident APIs**            | ✅ Completed (authenticated, user-scoped, secret-protected ingestion) |
+| **Mobile Monitoring Screens**           | ✅ Completed (real API list, detail, checks, incidents, config)      |
+| **In-App Alerts & Preferences**         | ✅ Completed (authenticated API-backed list, read state, prefs)      |
+| **GitHub / Vercel OAuth**               | ⏳ Pending (future phase)                                            |
 | **Provider Deployment Triggering**      | ⏳ Pending (future provider integration; ingestion endpoints only)   |
-| **Deployment Monitoring APIs**          | ⏳ Pending (Phase 3)                                                 |
-| **Push Notifications & Alerts**         | ⏳ Pending (Phase 4)                                                 |
+| **Automatic Uptime Polling / Workers**  | ⏳ Pending (no scheduler or outbound health checks in this phase)    |
+| **Push Notification Delivery**          | ⏳ Pending (in-app alerts only; no APNs/FCM/device tokens)           |
 | **Analytics & Metrics**                 | ⏳ Pending (Phase 5)                                                 |
