@@ -107,7 +107,15 @@ export const AlertCard: React.FC<AlertCardProps> = ({ alert, onPress, onMarkAsRe
             </View>
 
             <View style={styles.categoryPill}>
-              <Text style={styles.categoryText}>{alert.category.toUpperCase()}</Text>
+              <Text style={styles.categoryText}>
+                {(alert.categoryLabel ?? alert.category).replaceAll('_', ' ').toUpperCase()}
+              </Text>
+            </View>
+
+            <View style={styles.severityPill}>
+              <Text style={[styles.severityText, { color: sevCfg.color }]}>
+                {alert.severity.toUpperCase()}
+              </Text>
             </View>
 
             {!alert.read && onMarkAsRead && (
@@ -122,103 +130,116 @@ export const AlertCard: React.FC<AlertCardProps> = ({ alert, onPress, onMarkAsRe
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  card: {
-    padding: Spacing.md,
-    marginBottom: Spacing.sm + 2,
-  },
-  unreadCard: {
-    borderColor: colors.blue500,
-    backgroundColor: colors.surfaceAlt,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.sm + 2,
-  },
-  iconBox: {
-    width: 32,
-    height: 32,
-    borderRadius: BorderRadius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    marginTop: 2,
-  },
-  contentGroup: {
-    flex: 1,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 4,
-  },
-  title: {
-    fontSize: Typography.fontSizes.sm,
-    fontWeight: '700',
-    color: colors.text,
-    flex: 1,
-    marginRight: Spacing.sm,
-  },
-  timeGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  unreadDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.blue500,
-  },
-  timeText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray500,
-  },
-  description: {
-    fontSize: Typography.fontSizes.xs + 1,
-    color: colors.gray300,
-    lineHeight: 18,
-    marginBottom: Spacing.sm,
-  },
-  footerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: Spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(55, 65, 81, 0.25)',
-  },
-  projectGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  projectName: {
-    fontSize: 11,
-    color: colors.gray300,
-    fontWeight: '600',
-  },
-  categoryPill: {
-    backgroundColor: 'rgba(55, 65, 81, 0.4)',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: BorderRadius.xs,
-  },
-  categoryText: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: colors.gray400,
-    letterSpacing: 0.5,
-  },
-  markReadBtn: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  markReadText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: colors.blue400,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    card: {
+      padding: Spacing.md,
+      marginBottom: Spacing.sm + 2,
+    },
+    unreadCard: {
+      borderColor: colors.blue500,
+      backgroundColor: colors.surfaceAlt,
+    },
+    topRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: Spacing.sm + 2,
+    },
+    iconBox: {
+      width: 32,
+      height: 32,
+      borderRadius: BorderRadius.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      marginTop: 2,
+    },
+    contentGroup: {
+      flex: 1,
+    },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 4,
+    },
+    title: {
+      fontSize: Typography.fontSizes.sm,
+      fontWeight: '700',
+      color: colors.text,
+      flex: 1,
+      marginRight: Spacing.sm,
+    },
+    timeGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    unreadDot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: colors.blue500,
+    },
+    timeText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray500,
+    },
+    description: {
+      fontSize: Typography.fontSizes.xs + 1,
+      color: colors.gray300,
+      lineHeight: 18,
+      marginBottom: Spacing.sm,
+    },
+    footerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingTop: Spacing.xs,
+      borderTopWidth: 1,
+      borderTopColor: 'rgba(55, 65, 81, 0.25)',
+    },
+    projectGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+    },
+    projectName: {
+      fontSize: 11,
+      color: colors.gray300,
+      fontWeight: '600',
+    },
+    categoryPill: {
+      backgroundColor: 'rgba(55, 65, 81, 0.4)',
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      borderRadius: BorderRadius.xs,
+    },
+    categoryText: {
+      fontSize: 9,
+      fontWeight: '700',
+      color: colors.gray400,
+      letterSpacing: 0.5,
+    },
+    severityPill: {
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      borderRadius: BorderRadius.xs,
+      borderWidth: 1,
+      borderColor: colors.gray700,
+    },
+    severityText: {
+      fontSize: 9,
+      fontWeight: '700',
+      letterSpacing: 0.4,
+    },
+    markReadBtn: {
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+    },
+    markReadText: {
+      fontSize: 10,
+      fontWeight: '600',
+      color: colors.blue400,
+    },
+  });

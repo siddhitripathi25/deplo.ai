@@ -27,6 +27,7 @@ import {
   StatusIndicator,
 } from '../../components';
 import { BorderRadius, Spacing, Typography, ThemePalette } from '../../constants/theme';
+import { useAlerts } from '../../context/AlertsContext';
 import { useAuth } from '../../context/AuthContext';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { deploymentErrorMessage, deploymentService } from '../../services/deploymentService';
@@ -58,6 +59,7 @@ export default function HomeDashboardScreen() {
   const { colors } = useAppTheme();
   const router = useRouter();
   const { requestWithAuth } = useAuth();
+  const { unreadCount, refreshUnreadCount } = useAlerts();
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [recentDeployments, setRecentDeployments] = useState<Deployment[]>([]);
@@ -106,8 +108,8 @@ export default function HomeDashboardScreen() {
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-    void loadDashboard();
-  }, [loadDashboard]);
+    void Promise.all([loadDashboard(), refreshUnreadCount()]).finally(() => setRefreshing(false));
+  }, [loadDashboard, refreshUnreadCount]);
 
   const completedDeployments = deploymentCounts.ready + deploymentCounts.failed;
   const successRate = completedDeployments
@@ -234,7 +236,26 @@ export default function HomeDashboardScreen() {
         </View>
       </CardContainer>
 
-      {/* 4. Quick Actions */}
+      {/* 4. Real in-app alert count */}
+      <CardContainer onPress={() => router.push('/(tabs)/alerts')} style={styles.alertSummaryCard}>
+        <View style={styles.alertSummaryRow}>
+          <View style={styles.alertSummaryIcon}>
+            <Feather name="bell" size={16} color={colors.violet500} />
+          </View>
+          <View style={styles.alertSummaryCopy}>
+            <Text style={styles.alertSummaryTitle}>In-app alerts</Text>
+            <Text style={styles.alertSummarySubtitle}>
+              {unreadCount > 0 ? 'Tap to review unread alerts' : 'No unread alerts'}
+            </Text>
+          </View>
+          <Badge
+            label={unreadCount > 0 ? `${unreadCount} unread` : 'Caught up'}
+            variant={unreadCount > 0 ? 'accent' : 'success'}
+          />
+        </View>
+      </CardContainer>
+
+      {/* 5. Quick Actions */}
       <SectionHeader title="Quick Actions" />
       <View style={styles.quickActionsRow}>
         <Pressable
@@ -467,6 +488,36 @@ const createStyles = (colors: ThemePalette) =>
     healthStatBold: {
       color: colors.text,
       fontWeight: '700',
+    },
+    alertSummaryCard: {
+      padding: Spacing.md,
+      marginBottom: Spacing.sm,
+    },
+    alertSummaryRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.sm,
+    },
+    alertSummaryIcon: {
+      width: 34,
+      height: 34,
+      borderRadius: BorderRadius.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: 'rgba(139, 92, 246, 0.14)',
+    },
+    alertSummaryCopy: {
+      flex: 1,
+    },
+    alertSummaryTitle: {
+      fontSize: Typography.fontSizes.sm,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    alertSummarySubtitle: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray500,
+      marginTop: 2,
     },
     quickActionsRow: {
       flexDirection: 'row',

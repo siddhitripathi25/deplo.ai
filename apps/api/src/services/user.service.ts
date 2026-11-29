@@ -107,6 +107,7 @@ export async function registerUser(input: RegisterInput): Promise<AuthResult> {
 
       const session = issueSession(user.id, 0);
       await persistSession(tx, user.id, session);
+      await tx.notificationPreference.create({ data: { userId: user.id } });
 
       return { user: toSafeUser(user), tokens: session.tokens };
     });

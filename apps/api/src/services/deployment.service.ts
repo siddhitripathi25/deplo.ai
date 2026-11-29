@@ -15,6 +15,7 @@ import {
 } from '@prisma/client';
 
 import { prisma } from '../config/prisma';
+import { createAlertForEvent } from './alert.service';
 import type {
   BuildLogInput,
   BuildLogResponse,
@@ -47,6 +48,7 @@ const deploymentSelect = {
   project: {
     select: {
       id: true,
+      userId: true,
       name: true,
       repositoryName: true,
       productionDomain: true,
@@ -245,6 +247,19 @@ export async function createDeployment(
       },
       select: deploymentSelect,
     });
+
+    if (deployment.status === 'ready' || deployment.status === 'failed') {
+      await createAlertForEvent({
+        userId: deployment.project.userId,
+        category: deployment.status === 'ready' ? 'deployment_success' : 'deployment_failure',
+        severity: deployment.status === 'ready' ? 'success' : 'critical',
+        title: deployment.status === 'ready' ? 'Deployment succeeded' : 'Deployment failed',
+        message: `${deployment.project.name} · ${deployment.branch} · ${deployment.commitHash.slice(0, 7)} (${deployment.environment})`,
+        projectId: deployment.projectId,
+        deploymentId: deployment.id,
+      });
+    }
+
     return toDeploymentResponse(deployment);
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {

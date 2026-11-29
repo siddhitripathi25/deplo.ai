@@ -124,9 +124,7 @@ const apiServiceResponseTimes: ResponseTimePoint[] = [
 ];
 
 function averageResponseTime(points: ResponseTimePoint[]): number {
-  const samples = points
-    .map((point) => point.responseTimeMs)
-    .filter((ms) => ms > 0);
+  const samples = points.map((point) => point.responseTimeMs).filter((ms) => ms > 0);
   if (samples.length === 0) return 0;
   return Math.round(samples.reduce((total, ms) => total + ms, 0) / samples.length);
 }
@@ -149,7 +147,8 @@ const developerDocsResponseTimes: ResponseTimePoint[] = [
   { timeLabel: '20:00', responseTimeMs: 18 },
 ];
 
-export const mockWebsites: WebsiteMonitor[] = [
+/** Legacy preview fixtures; no screen uses these after the API wiring. */
+export const mockWebsites: Omit<WebsiteMonitor, 'isEnabled' | 'hasChecks'>[] = [
   {
     id: 'mon_deplo_dashboard',
     projectId: 'proj_deplo_dashboard',
@@ -334,9 +333,7 @@ export const mockWebsites: WebsiteMonitor[] = [
  * represent failed checks and are excluded from the latency average.
  */
 const responseSamples = mockWebsites.flatMap((monitor) =>
-  monitor.responseTimeHistory
-    .map((point) => point.responseTimeMs)
-    .filter((ms) => ms > 0)
+  monitor.responseTimeHistory.map((point) => point.responseTimeMs).filter((ms) => ms > 0)
 );
 const averageResponseTimeMs = Math.round(
   responseSamples.reduce((total, ms) => total + ms, 0) / responseSamples.length

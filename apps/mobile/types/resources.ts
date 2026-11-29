@@ -151,3 +151,133 @@ export interface ListParams {
   sortBy?: 'createdAt' | 'startedAt';
   environment?: ApiDeploymentEnvironment;
 }
+
+// ---------------------------------------------------------------------------
+// Part 7 — monitoring and incidents
+// ---------------------------------------------------------------------------
+
+export type ApiMonitoringStatus = 'up' | 'operational' | 'degraded' | 'down' | 'unknown';
+export type ApiIncidentStatus = 'open' | 'resolved' | 'investigating' | 'identified' | 'monitoring';
+
+export interface MonitoringCheckRecord {
+  id: string;
+  monitoredWebsiteId: string;
+  status: ApiMonitoringStatus;
+  responseTimeMs: number | null;
+  statusCode: number | null;
+  errorMessage: string | null;
+  checkedAt: string;
+}
+
+export interface WebsiteSummary {
+  id: string;
+  projectId: string;
+  projectName: string;
+  url: string;
+  displayName: string;
+  status: ApiMonitoringStatus;
+  isEnabled: boolean;
+  checkIntervalSeconds: number;
+  totalChecks: number;
+  upChecks: number;
+  downChecks: number;
+  uptimePercentage: number | null;
+  averageResponseTimeMs: number | null;
+  lastCheckedAt: string | null;
+  latestCheck: MonitoringCheckRecord | null;
+  openIncidentCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WebsiteDetail extends WebsiteSummary {
+  latestCheck: MonitoringCheckRecord | null;
+}
+
+export interface IncidentRecord {
+  id: string;
+  monitoredWebsiteId: string;
+  title: string;
+  description: string | null;
+  reason: string | null;
+  status: ApiIncidentStatus;
+  startedAt: string;
+  resolvedAt: string | null;
+  durationSeconds: number | null;
+  createdAt: string;
+}
+
+export interface WebsiteListData {
+  websites: WebsiteSummary[];
+  pagination: PaginationMeta;
+}
+
+export interface CheckListData {
+  checks: MonitoringCheckRecord[];
+  pagination: PaginationMeta;
+}
+
+export interface IncidentListData {
+  incidents: IncidentRecord[];
+  pagination: PaginationMeta;
+}
+
+export interface WebsiteUpdates {
+  url?: string;
+  displayName?: string;
+  isEnabled?: boolean;
+  checkIntervalSeconds?: number;
+}
+
+// ---------------------------------------------------------------------------
+// Part 8 — alerts and notification preferences
+// ---------------------------------------------------------------------------
+
+export type ApiAlertCategory =
+  | 'deployment_success'
+  | 'deployment_failure'
+  | 'website_down'
+  | 'website_recovered'
+  | 'deployments'
+  | 'monitoring';
+export type ApiAlertSeverity = 'critical' | 'warning' | 'success' | 'info';
+
+export interface AlertRecord {
+  id: string;
+  title: string;
+  message: string;
+  category: ApiAlertCategory;
+  severity: ApiAlertSeverity;
+  isRead: boolean;
+  createdAt: string;
+  projectId: string | null;
+  projectName: string | null;
+  deploymentId: string | null;
+  incidentId: string | null;
+  websiteId: string | null;
+  targetUrl: string | null;
+}
+
+export interface AlertListData {
+  alerts: AlertRecord[];
+  pagination: PaginationMeta;
+  unreadCount: number;
+}
+
+export interface NotificationPreferences {
+  userId: string;
+  pushEnabled: boolean;
+  deploymentSuccess: boolean;
+  deploymentFailure: boolean;
+  websiteDown: boolean;
+  websiteRecovered: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type NotificationPreferencesInput = Partial<
+  Pick<
+    NotificationPreferences,
+    'pushEnabled' | 'deploymentSuccess' | 'deploymentFailure' | 'websiteDown' | 'websiteRecovered'
+  >
+>;

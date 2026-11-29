@@ -61,14 +61,21 @@ enum BuildLogLevel {
   ERROR
 }
 
+/// `up` and `down` are the values written by the internal check recorder.
+/// `operational`, `degraded`, and `unknown` are retained for compatibility with
+/// earlier project-monitoring summaries.
 enum MonitoringStatus {
+  up
   operational
   degraded
   down
   unknown
 }
 
+/// `open` and `resolved` are the states managed by the incident recorder.
+/// The remaining values are retained for compatibility with earlier data.
 enum IncidentStatus {
+  open
   resolved
   investigating
   identified
@@ -78,6 +85,10 @@ enum IncidentStatus {
 enum AlertCategory {
   deployments
   monitoring
+  deployment_success
+  deployment_failure
+  website_down
+  website_recovered
 }
 
 enum AlertSeverity {
@@ -221,10 +232,15 @@ model MonitoredWebsite {
   id                  String           @id @default(cuid())
   projectId           String
   url                 String
+  /// Friendly label shown in the mobile monitoring list.
+  displayName         String?
   status              MonitoringStatus @default(unknown)
-  /// Percentage with two decimal places, e.g. 99.95.
+  /// Set by the user; an inert website never receives ingested checks.
+  isEnabled           Boolean          @default(true)
+  /// Seconds between checks when an external uptime worker is connected.
+  checkIntervalSeconds Int             @default(300)
+  /// Legacy cached fields. Present-day summaries are derived from checks.
   uptimePercentage    Decimal          @default(0) @db.Decimal(5, 2)
-  /// Average response time in milliseconds.
   averageResponseTime Int              @default(0)
   lastCheckedAt       DateTime?
   createdAt           DateTime         @default(now())
@@ -234,7 +250,9 @@ model MonitoredWebsite {
   checks    MonitoringCheck[]
   incidents Incident[]
 
+  @@unique([projectId, url])
   @@index([projectId])
+  @@index([projectId, isEnabled])
   @@index([status])
   @@index([lastCheckedAt])
 }
@@ -246,11 +264,14 @@ model MonitoringCheck {
   /// Response time in milliseconds.
   responseTime       Int?
   statusCode         Int?
+  errorMessage       String?
   checkedAt          DateTime         @default(now())
 
   monitoredWebsite MonitoredWebsite @relation(fields: [monitoredWebsiteId], references: [id], onDelete: Cascade)
 
   @@index([monitoredWebsiteId, checkedAt])
+  @@index([monitoredWebsiteId, status])
+  @@index([checkedAt])
   @@index([status])
 }
 
@@ -259,15 +280,20 @@ model Incident {
   monitoredWebsiteId String
   title              String
   description        String?
-  status             IncidentStatus @default(investigating)
+  /// Alias for `description`, used by the incident API and mobile UI.
+  reason             String?
+  status             IncidentStatus @default(open)
   startedAt          DateTime
   resolvedAt         DateTime?
+  /// Duration in seconds; derived when the incident is resolved.
+  durationSeconds    Int?
   createdAt          DateTime       @default(now())
 
   monitoredWebsite MonitoredWebsite @relation(fields: [monitoredWebsiteId], references: [id], onDelete: Cascade)
   alerts           Alert[]
 
   @@index([monitoredWebsiteId])
+  @@index([monitoredWebsiteId, status])
   @@index([status])
   @@index([startedAt])
 }
@@ -292,6 +318,8 @@ model Alert {
 
   @@index([userId, isRead])
   @@index([userId, createdAt])
+  @@index([userId, category])
+  @@index([userId, isRead, createdAt])
   @@index([category])
   @@index([projectId])
 }

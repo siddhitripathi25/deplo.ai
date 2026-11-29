@@ -20,6 +20,13 @@ interface IncidentCardProps {
 
 function getIncidentStatusConfig(status: IncidentStatus, colors: ThemePalette) {
   switch (status) {
+    case 'open':
+      return {
+        label: 'Open',
+        color: colors.red400,
+        bg: 'rgba(239, 68, 68, 0.12)',
+        border: 'rgba(239, 68, 68, 0.28)',
+      };
     case 'resolved':
       return {
         label: 'Resolved',
@@ -104,66 +111,67 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({ incident }) => {
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  card: {
-    padding: Spacing.md,
-    marginBottom: Spacing.sm,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: Spacing.sm,
-    marginBottom: Spacing.xs,
-  },
-  title: {
-    fontSize: Typography.fontSizes.sm,
-    fontWeight: '700',
-    color: colors.text,
-    flex: 1,
-  },
-  badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: BorderRadius.xs,
-    borderWidth: 1,
-  },
-  badgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-  },
-  description: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray300,
-    lineHeight: 18,
-    marginBottom: Spacing.sm,
-  },
-  metaGrid: {
-    flexDirection: 'row',
-    gap: Spacing.md,
-    paddingTop: Spacing.xs + 2,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(55, 65, 81, 0.35)',
-  },
-  metaItem: {
-    flex: 1,
-  },
-  metaLabel: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: colors.gray500,
-    letterSpacing: 0.6,
-    marginBottom: 2,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  metaValue: {
-    fontSize: 11,
-    color: colors.gray300,
-    fontWeight: '500',
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    card: {
+      padding: Spacing.md,
+      marginBottom: Spacing.sm,
+    },
+    topRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+      gap: Spacing.sm,
+      marginBottom: Spacing.xs,
+    },
+    title: {
+      fontSize: Typography.fontSizes.sm,
+      fontWeight: '700',
+      color: colors.text,
+      flex: 1,
+    },
+    badge: {
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: BorderRadius.xs,
+      borderWidth: 1,
+    },
+    badgeText: {
+      fontSize: 10,
+      fontWeight: '700',
+      textTransform: 'uppercase',
+    },
+    description: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray300,
+      lineHeight: 18,
+      marginBottom: Spacing.sm,
+    },
+    metaGrid: {
+      flexDirection: 'row',
+      gap: Spacing.md,
+      paddingTop: Spacing.xs + 2,
+      borderTopWidth: 1,
+      borderTopColor: 'rgba(55, 65, 81, 0.35)',
+    },
+    metaItem: {
+      flex: 1,
+    },
+    metaLabel: {
+      fontSize: 9,
+      fontWeight: '700',
+      color: colors.gray500,
+      letterSpacing: 0.6,
+      marginBottom: 2,
+    },
+    metaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+    },
+    metaValue: {
+      fontSize: 11,
+      color: colors.gray300,
+      fontWeight: '500',
+    },
+  });

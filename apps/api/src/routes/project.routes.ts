@@ -8,6 +8,7 @@
 
 import { Router } from 'express';
 
+import { registerWebsiteController } from '../controllers/monitoring.controller';
 import {
   createProjectController,
   deleteProjectController,
@@ -25,6 +26,7 @@ import {
   createDeploymentValidator,
   listDeploymentsValidator,
 } from '../validators/deployment.validators';
+import { createWebsiteValidator } from '../validators/monitoring.validators';
 import {
   createProjectValidator,
   listProjectsValidator,
@@ -50,6 +52,13 @@ router.post(
   projectIdValidator,
   ...createDeploymentValidator,
   asyncHandler(createDeploymentController)
+);
+
+router.post(
+  '/:projectId/monitoring',
+  projectIdValidator,
+  ...createWebsiteValidator,
+  asyncHandler(registerWebsiteController)
 );
 
 router.get('/:projectId', projectIdValidator, asyncHandler(getProjectController));

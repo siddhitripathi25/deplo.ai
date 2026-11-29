@@ -1,41 +1,36 @@
 /**
  * apps/mobile/context/PreferencesContext.tsx
  *
- * Local notification preferences for the Profile screen. These flags are
- * UI-only: they do not register or schedule real push notifications.
- *
- * NOTE: A persistence library is not installed in this project yet, so the
- * values are held in memory for the current session only.
+ * API-backed notification preferences for the Profile screen. These flags
+ * decide which in-app alerts are generated for an account. They do NOT enable
+ * push notification delivery, register a device token, or contact APNs/FCM.
  */
 
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-export type PreferenceKey =
-  | 'pushNotifications'
-  | 'deploymentSuccess'
-  | 'deploymentFailure'
-  | 'websiteDowntime';
+import type { NotificationPreferences, NotificationPreferencesInput } from '../types/resources';
+import { useAuth } from './AuthContext';
+import { preferencesErrorMessage, preferencesService } from '../services/preferencesService';
 
-export interface NotificationPreferences {
-  pushNotifications: boolean;
-  deploymentSuccess: boolean;
-  deploymentFailure: boolean;
-  websiteDowntime: boolean;
-}
+export type PreferenceKey = keyof NotificationPreferencesInput;
 
 interface PreferencesContextValue {
-  preferences: NotificationPreferences;
-  persistenceAvailable: false;
-  setPreference: (key: PreferenceKey, value: boolean) => void;
-  resetPreferences: () => void;
+  preferences: NotificationPreferences | null;
+  isLoading: boolean;
+  isSaving: boolean;
+  error: string | null;
+  refreshPreferences: () => Promise<void>;
+  setPreference: (key: PreferenceKey, value: boolean) => Promise<void>;
+  resetPreferences: () => Promise<void>;
 }
 
-const DEFAULT_PREFERENCES: NotificationPreferences = {
-  pushNotifications: true,
+const DEFAULT_PREFERENCES = {
+  pushEnabled: true,
   deploymentSuccess: true,
   deploymentFailure: true,
-  websiteDowntime: true,
-};
+  websiteDown: true,
+  websiteRecovered: true,
+} satisfies NotificationPreferencesInput;
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
@@ -44,22 +39,84 @@ interface PreferencesProviderProps {
 }
 
 export const PreferencesProvider: React.FC<PreferencesProviderProps> = ({ children }) => {
-  const [preferences, setPreferences] = useState<NotificationPreferences>(DEFAULT_PREFERENCES);
+  const { user, requestWithAuth } = useAuth();
+  const [preferences, setPreferences] = useState<NotificationPreferences | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const setPreference = useCallback((key: PreferenceKey, value: boolean) => {
-    setPreferences((current) => ({ ...current, [key]: value }));
-  }, []);
+  const refreshPreferences = useCallback(async () => {
+    if (!user) {
+      setPreferences(null);
+      return;
+    }
+    setIsLoading(true);
+    setError(null);
+    try {
+      const next = await requestWithAuth((accessToken) => preferencesService.get(accessToken));
+      setPreferences(next);
+    } catch (loadError) {
+      setError(preferencesErrorMessage(loadError));
+    } finally {
+      setIsLoading(false);
+    }
+  }, [requestWithAuth, user]);
 
-  const resetPreferences = useCallback(() => setPreferences(DEFAULT_PREFERENCES), []);
+  useEffect(() => {
+    if (!user) {
+      setPreferences(null);
+      setError(null);
+      return;
+    }
+    void refreshPreferences();
+  }, [refreshPreferences, user]);
+
+  const setPreference = useCallback(
+    async (key: PreferenceKey, value: boolean) => {
+      setIsSaving(true);
+      setError(null);
+      try {
+        const next = await requestWithAuth((accessToken) =>
+          preferencesService.update(accessToken, { [key]: value })
+        );
+        setPreferences(next);
+      } catch (saveError) {
+        setError(preferencesErrorMessage(saveError));
+        throw saveError;
+      } finally {
+        setIsSaving(false);
+      }
+    },
+    [requestWithAuth]
+  );
+
+  const resetPreferences = useCallback(async () => {
+    setIsSaving(true);
+    setError(null);
+    try {
+      const next = await requestWithAuth((accessToken) =>
+        preferencesService.update(accessToken, DEFAULT_PREFERENCES)
+      );
+      setPreferences(next);
+    } catch (saveError) {
+      setError(preferencesErrorMessage(saveError));
+      throw saveError;
+    } finally {
+      setIsSaving(false);
+    }
+  }, [requestWithAuth]);
 
   const value = useMemo<PreferencesContextValue>(
     () => ({
       preferences,
-      persistenceAvailable: false,
+      isLoading,
+      isSaving,
+      error,
+      refreshPreferences,
       setPreference,
       resetPreferences,
     }),
-    [preferences, setPreference, resetPreferences]
+    [preferences, isLoading, isSaving, error, refreshPreferences, setPreference, resetPreferences]
   );
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;

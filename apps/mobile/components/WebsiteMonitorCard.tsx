@@ -79,16 +79,25 @@ export const WebsiteMonitorCard: React.FC<WebsiteMonitorCardProps> = ({
           </Text>
         </View>
 
-        <View
-          style={[
-            styles.statusPill,
-            {
-              backgroundColor: statusCfg.bg,
-              borderColor: statusCfg.border,
-            },
-          ]}
-        >
-          <Text style={[styles.statusPillText, { color: statusCfg.color }]}>{statusCfg.label}</Text>
+        <View style={styles.badgeGroup}>
+          {!monitor.isEnabled ? (
+            <View style={styles.disabledPill}>
+              <Text style={styles.disabledPillText}>PAUSED</Text>
+            </View>
+          ) : null}
+          <View
+            style={[
+              styles.statusPill,
+              {
+                backgroundColor: statusCfg.bg,
+                borderColor: statusCfg.border,
+              },
+            ]}
+          >
+            <Text style={[styles.statusPillText, { color: statusCfg.color }]}>
+              {statusCfg.label}
+            </Text>
+          </View>
         </View>
       </View>
 
@@ -101,38 +110,47 @@ export const WebsiteMonitorCard: React.FC<WebsiteMonitorCardProps> = ({
       </View>
 
       {/* Metrics Row: Latency, Uptime, Last Checked */}
-      <View style={styles.metricsRow}>
-        <View style={styles.metricItem}>
-          <Text style={styles.metricLabel}>RESPONSE</Text>
-          <Text
-            style={[
-              styles.metricValue,
-              monitor.status === 'down'
-                ? styles.textRed
-                : monitor.status === 'degraded'
-                  ? styles.textAmber
-                  : styles.textEmerald,
-            ]}
-          >
-            {monitor.status === 'down' ? 'Timeout' : `${monitor.currentResponseTimeMs}ms`}
-          </Text>
-        </View>
+      {monitor.hasChecks ? (
+        <View style={styles.metricsRow}>
+          <View style={styles.metricItem}>
+            <Text style={styles.metricLabel}>LATEST RESPONSE</Text>
+            <Text
+              style={[
+                styles.metricValue,
+                monitor.status === 'down'
+                  ? styles.textRed
+                  : monitor.status === 'degraded'
+                    ? styles.textAmber
+                    : styles.textEmerald,
+              ]}
+            >
+              {monitor.status === 'down' ? 'Timeout' : `${monitor.currentResponseTimeMs}ms`}
+            </Text>
+          </View>
 
-        <View style={styles.metricItem}>
-          <Text style={styles.metricLabel}>UPTIME</Text>
-          <Text style={styles.metricValue}>{monitor.uptimePercentage.toFixed(2)}%</Text>
-        </View>
+          <View style={styles.metricItem}>
+            <Text style={styles.metricLabel}>UPTIME</Text>
+            <Text style={styles.metricValue}>{monitor.uptimePercentage.toFixed(2)}%</Text>
+          </View>
 
-        <View style={styles.metricItem}>
-          <Text style={styles.metricLabel}>CHECKED</Text>
-          <Text style={styles.metricValueMuted}>{monitor.lastChecked}</Text>
+          <View style={styles.metricItem}>
+            <Text style={styles.metricLabel}>CHECKED</Text>
+            <Text style={styles.metricValueMuted}>{monitor.lastChecked}</Text>
+          </View>
         </View>
-      </View>
+      ) : (
+        <View style={styles.noDataRow}>
+          <Feather name="info" size={13} color={colors.gray400} />
+          <Text style={styles.noDataText}>No monitoring data yet.</Text>
+        </View>
+      )}
 
       {/* Mini Uptime Timeline Bar */}
-      <View style={styles.uptimeBarWrapper}>
-        <UptimeBar history={monitor.uptimeHistory} showLabels={false} />
-      </View>
+      {monitor.hasChecks ? (
+        <View style={styles.uptimeBarWrapper}>
+          <UptimeBar history={monitor.uptimeHistory} showLabels={false} />
+        </View>
+      ) : null}
 
       {/* Footer Details Link */}
       <View style={styles.footerRow}>
@@ -143,114 +161,151 @@ export const WebsiteMonitorCard: React.FC<WebsiteMonitorCardProps> = ({
   );
 };
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  card: {
-    padding: Spacing.md,
-    marginBottom: Spacing.sm + 2,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 6,
-  },
-  titleGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flex: 1,
-    marginRight: Spacing.sm,
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  monitorName: {
-    fontSize: Typography.fontSizes.base,
-    fontWeight: '700',
-    color: colors.text,
-    letterSpacing: -0.3,
-  },
-  statusPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: BorderRadius.full,
-    borderWidth: 1,
-  },
-  statusPillText: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.2,
-  },
-  domainRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: Spacing.md,
-  },
-  domainText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.blue400,
-    fontWeight: '500',
-  },
-  metricsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.gray900,
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    borderRadius: BorderRadius.md,
-    borderWidth: 1,
-    borderColor: colors.gray800,
-    marginBottom: Spacing.sm,
-  },
-  metricItem: {
-    alignItems: 'flex-start',
-  },
-  metricLabel: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: colors.gray500,
-    letterSpacing: 0.6,
-    marginBottom: 2,
-  },
-  metricValue: {
-    fontSize: Typography.fontSizes.sm,
-    fontWeight: '700',
-    color: colors.text,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-  },
-  metricValueMuted: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray400,
-    fontWeight: '500',
-  },
-  textEmerald: {
-    color: colors.emerald400,
-  },
-  textAmber: {
-    color: colors.amber400,
-  },
-  textRed: {
-    color: colors.red400,
-  },
-  uptimeBarWrapper: {
-    marginVertical: Spacing.xs,
-  },
-  footerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: Spacing.xs + 2,
-    marginTop: Spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(55, 65, 81, 0.35)',
-  },
-  viewTelemetryText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray400,
-    fontWeight: '600',
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    card: {
+      padding: Spacing.md,
+      marginBottom: Spacing.sm + 2,
+    },
+    topRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 6,
+    },
+    titleGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      flex: 1,
+      marginRight: Spacing.sm,
+    },
+    statusDot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+    },
+    monitorName: {
+      fontSize: Typography.fontSizes.base,
+      fontWeight: '700',
+      color: colors.text,
+      letterSpacing: -0.3,
+    },
+    badgeGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+    },
+    disabledPill: {
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: BorderRadius.full,
+      borderWidth: 1,
+      borderColor: 'rgba(107, 114, 128, 0.35)',
+      backgroundColor: 'rgba(107, 114, 128, 0.12)',
+    },
+    disabledPillText: {
+      fontSize: 9,
+      fontWeight: '700',
+      letterSpacing: 0.3,
+      color: colors.gray400,
+    },
+    statusPill: {
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: BorderRadius.full,
+      borderWidth: 1,
+    },
+    statusPillText: {
+      fontSize: 11,
+      fontWeight: '700',
+      letterSpacing: 0.2,
+    },
+    domainRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      marginBottom: Spacing.md,
+    },
+    domainText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.blue400,
+      fontWeight: '500',
+    },
+    metricsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: colors.gray900,
+      paddingVertical: Spacing.sm,
+      paddingHorizontal: Spacing.md,
+      borderRadius: BorderRadius.md,
+      borderWidth: 1,
+      borderColor: colors.gray800,
+      marginBottom: Spacing.sm,
+    },
+    metricItem: {
+      alignItems: 'flex-start',
+    },
+    metricLabel: {
+      fontSize: 9,
+      fontWeight: '700',
+      color: colors.gray500,
+      letterSpacing: 0.6,
+      marginBottom: 2,
+    },
+    metricValue: {
+      fontSize: Typography.fontSizes.sm,
+      fontWeight: '700',
+      color: colors.text,
+      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    },
+    metricValueMuted: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray400,
+      fontWeight: '500',
+    },
+    noDataRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.gray900,
+      paddingVertical: Spacing.sm,
+      paddingHorizontal: Spacing.md,
+      borderRadius: BorderRadius.md,
+      borderWidth: 1,
+      borderColor: colors.gray800,
+      marginBottom: Spacing.sm,
+    },
+    noDataText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray400,
+      fontWeight: '500',
+    },
+    textEmerald: {
+      color: colors.emerald400,
+    },
+    textAmber: {
+      color: colors.amber400,
+    },
+    textRed: {
+      color: colors.red400,
+    },
+    uptimeBarWrapper: {
+      marginVertical: Spacing.xs,
+    },
+    footerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingTop: Spacing.xs + 2,
+      marginTop: Spacing.xs,
+      borderTopWidth: 1,
+      borderTopColor: 'rgba(55, 65, 81, 0.35)',
+    },
+    viewTelemetryText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray400,
+      fontWeight: '600',
+    },
+  });

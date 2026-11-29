@@ -20,6 +20,8 @@ import {
   Card,
   CardContainer,
   ConnectedAccountCard,
+  EmptyState,
+  LoadingState,
   ProfileHeaderCard,
   ScreenContainer,
   SettingsRow,
@@ -61,7 +63,15 @@ function toProfileUser(user: AuthUser): ProfileUser {
 export default function ProfileScreen() {
   const styles = useThemedStyles(createStyles);
   const { colors, isDark, setMode } = useAppTheme();
-  const { preferences, setPreference, resetPreferences, persistenceAvailable } = usePreferences();
+  const {
+    preferences,
+    isLoading: isPreferencesLoading,
+    isSaving: isPreferencesSaving,
+    error: preferencesError,
+    refreshPreferences,
+    setPreference,
+    resetPreferences,
+  } = usePreferences();
   const { user, signOut, refreshProfile, storageAvailable, isLoading, error } = useAuth();
   const router = useRouter();
 
@@ -107,10 +117,29 @@ export default function ProfileScreen() {
   };
 
   const handleResetPreferences = () => {
-    resetPreferences();
-    NativeAlert.alert('Preferences restored', 'All local notification toggles are back on.', [
-      { text: 'OK' },
-    ]);
+    NativeAlert.alert(
+      'Reset notification preferences?',
+      'All notification choices will be restored to their API defaults.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Reset',
+          style: 'destructive',
+          onPress: () => {
+            void resetPreferences()
+              .then(() =>
+                NativeAlert.alert(
+                  'Preferences restored',
+                  'Your saved notification choices were reset.'
+                )
+              )
+              .catch(() =>
+                NativeAlert.alert('Unable to reset', preferencesError ?? 'Please try again.')
+              );
+          },
+        },
+      ]
+    );
   };
 
   return (
@@ -124,6 +153,19 @@ export default function ProfileScreen() {
       {error ? (
         <Card style={styles.errorCard} variant="glass">
           <Text style={styles.errorText}>{error}</Text>
+        </Card>
+      ) : null}
+
+      {preferencesError ? (
+        <Card style={styles.errorCard} variant="glass">
+          <Text style={styles.errorText}>{preferencesError}</Text>
+          <Button
+            title="Retry preferences"
+            variant="outline"
+            size="sm"
+            onPress={() => void refreshPreferences()}
+            style={styles.retryButton}
+          />
         </Card>
       ) : null}
 
@@ -145,44 +187,76 @@ export default function ProfileScreen() {
 
       <SettingsSection
         title="Notifications"
-        subtitle="Choose which local events should be highlighted in this preview."
-        footer={
-          persistenceAvailable
-            ? 'Preferences are saved on this device.'
-            : 'Preferences are session-only: no push service or storage layer is connected yet.'
-        }
+        subtitle="Choose which in-app alerts are generated for your account."
+        footer="Saved through the API. These flags do not enable push delivery; no device token or push provider is connected."
       >
-        <ToggleRow
-          icon="bell"
-          title="Push notifications"
-          subtitle="Master switch for all notification categories"
-          value={preferences.pushNotifications}
-          onValueChange={(value) => setPreference('pushNotifications', value)}
-        />
-        <ToggleRow
-          icon="check-circle"
-          title="Deployment succeeded"
-          subtitle="Highlight successful production builds"
-          value={preferences.deploymentSuccess}
-          onValueChange={(value) => setPreference('deploymentSuccess', value)}
-          disabled={!preferences.pushNotifications}
-        />
-        <ToggleRow
-          icon="alert-circle"
-          title="Deployment failed"
-          subtitle="Highlight failed or cancelled builds"
-          value={preferences.deploymentFailure}
-          onValueChange={(value) => setPreference('deploymentFailure', value)}
-          disabled={!preferences.pushNotifications}
-        />
-        <ToggleRow
-          icon="activity"
-          title="Website downtime"
-          subtitle="Highlight degraded or down monitors"
-          value={preferences.websiteDowntime}
-          onValueChange={(value) => setPreference('websiteDowntime', value)}
-          disabled={!preferences.pushNotifications}
-        />
+        {isPreferencesLoading && !preferences ? (
+          <LoadingState message="Loading notification preferences…" />
+        ) : preferences ? (
+          <>
+            <ToggleRow
+              icon="bell"
+              title="In-app alerts"
+              subtitle="Master switch for every notification category"
+              value={preferences.pushEnabled}
+              disabled={isPreferencesSaving}
+              onValueChange={(value) =>
+                void setPreference('pushEnabled', value).catch(() => undefined)
+              }
+            />
+            <ToggleRow
+              icon="check-circle"
+              title="Deployment succeeded"
+              subtitle="Create an alert for successful builds"
+              value={preferences.deploymentSuccess}
+              disabled={isPreferencesSaving || !preferences.pushEnabled}
+              onValueChange={(value) =>
+                void setPreference('deploymentSuccess', value).catch(() => undefined)
+              }
+            />
+            <ToggleRow
+              icon="alert-circle"
+              title="Deployment failed"
+              subtitle="Create an alert for failed or cancelled builds"
+              value={preferences.deploymentFailure}
+              disabled={isPreferencesSaving || !preferences.pushEnabled}
+              onValueChange={(value) =>
+                void setPreference('deploymentFailure', value).catch(() => undefined)
+              }
+            />
+            <ToggleRow
+              icon="activity"
+              title="Website downtime"
+              subtitle="Create an alert when a website goes down"
+              value={preferences.websiteDown}
+              disabled={isPreferencesSaving || !preferences.pushEnabled}
+              onValueChange={(value) =>
+                void setPreference('websiteDown', value).catch(() => undefined)
+              }
+            />
+            <ToggleRow
+              icon="check-circle"
+              title="Website recovered"
+              subtitle="Create an alert when an incident is resolved"
+              value={preferences.websiteRecovered}
+              disabled={isPreferencesSaving || !preferences.pushEnabled}
+              onValueChange={(value) =>
+                void setPreference('websiteRecovered', value).catch(() => undefined)
+              }
+            />
+            {isPreferencesSaving ? (
+              <Text style={styles.savingText}>Saving preferences…</Text>
+            ) : null}
+          </>
+        ) : (
+          <EmptyState
+            icon="bell"
+            title="Preferences unavailable"
+            description="Notification preferences could not be loaded."
+            actionTitle="Retry"
+            onActionPress={() => void refreshPreferences()}
+          />
+        )}
       </SettingsSection>
 
       <SettingsSection
@@ -307,6 +381,15 @@ const createStyles = (colors: ThemePalette) =>
       fontSize: Typography.fontSizes.sm,
       color: colors.red400,
       lineHeight: 19,
+    },
+    retryButton: {
+      marginTop: Spacing.sm,
+    },
+    savingText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray500,
+      paddingHorizontal: Spacing.md,
+      paddingBottom: Spacing.sm,
     },
     diagnosticsCard: {
       marginBottom: Spacing.md,

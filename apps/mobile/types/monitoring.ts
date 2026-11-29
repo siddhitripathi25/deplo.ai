@@ -15,7 +15,7 @@ export interface UptimeCheckPoint {
 
 export type IncidentSeverity = 'critical' | 'warning' | 'info';
 
-export type IncidentStatus = 'resolved' | 'investigating' | 'identified' | 'monitoring';
+export type IncidentStatus = 'open' | 'resolved' | 'investigating' | 'identified' | 'monitoring';
 
 export interface MonitoringIncident {
   id: string;
@@ -41,12 +41,16 @@ export interface WebsiteMonitor {
   url: string;
   status: MonitorStatus;
   statusMessage?: string;
+  /** Mirrors the API's `isEnabled` flag; disabled targets stay unpolled. */
+  isEnabled: boolean;
   uptimePercentage: number;
   currentResponseTimeMs: number;
   averageResponseTimeMs: number;
   lastChecked: string;
   checkIntervalSeconds: number;
-  sslStatus: 'valid' | 'expiring_soon' | 'invalid';
+  /** False until the API has at least one stored check for this website. */
+  hasChecks: boolean;
+  sslStatus?: 'valid' | 'expiring_soon' | 'invalid';
   sslExpiresInDays?: number;
   uptimeHistory: UptimeCheckPoint[];
   responseTimeHistory: ResponseTimePoint[];

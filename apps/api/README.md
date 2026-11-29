@@ -1,6 +1,6 @@
 # deplo.ai API
 
-Express + TypeScript backend for deplo.ai. Phase 3 adds the full persistent data model, API foundations, versioned routing, health diagnostics, and email/password authentication with rotating refresh sessions. It does **not** add project/deployment CRUD, OAuth integrations, uptime workers, or notification delivery.
+Express + TypeScript backend for deplo.ai. The API provides the persistent data model, versioned routing, health diagnostics, email/password authentication with rotating refresh sessions, project/deployment CRUD and history, database-backed website monitoring, in-app alerts, and notification preferences. It does **not** add provider OAuth, provider deployment triggering, automatic uptime polling, webhook listeners, or push-notification delivery.
 
 ## Stack
 
@@ -47,6 +47,7 @@ Copy `.env.example` to `.env` and configure:
 | `JWT_REFRESH_EXPIRES_IN`                    | No              | `jsonwebtoken` duration for refresh tokens and DB session expiry; defaults to `7d`.                                         |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | No              | Reserved for future OAuth.                                                                                                  |
 | `VERCEL_CLIENT_ID` / `VERCEL_CLIENT_SECRET` | No              | Reserved for future Vercel integration.                                                                                     |
+| `MONITORING_INGEST_SECRET`                  | No              | Shared secret for the internal check recorder. Must be at least 16 chars; the route returns `404` when unset or too short.  |
 
 No credentials are hardcoded and secrets are never printed by startup logs.
 
@@ -167,6 +168,20 @@ Error:
 | `GET`    | `/api/v1/deployments/:deploymentId`       | Yes  | Return one owned deployment with metadata and stored build-log count.                                                   |
 | `GET`    | `/api/v1/deployments/:deploymentId/logs`  | Yes  | Paginated build-log entries for one owned deployment.                                                                   |
 | `POST`   | `/api/v1/deployments/:deploymentId/logs`  | Yes  | **Internal/future-provider only:** ingest build-log entries. It does not call Vercel or any deployment provider.        |
+| `POST`   | `/api/v1/projects/:projectId/monitoring`  | Yes  | Register a monitored website for an owned project. New sites start `unknown` with no checks.                             |
+| `GET`    | `/api/v1/monitoring/websites`              | Yes  | Paginated, filterable website list (`page`, `limit`, `search`, `status`, `isEnabled`, `projectId`, `sortOrder`).         |
+| `GET`    | `/api/v1/monitoring/websites/:websiteId`   | Yes  | Return one owned website with the latest stored check and incident count.                                                |
+| `PATCH`  | `/api/v1/monitoring/websites/:websiteId`   | Yes  | Update `url`, `displayName`, `isEnabled`, and/or `checkIntervalSeconds`. Ownership fields are rejected.                   |
+| `DELETE` | `/api/v1/monitoring/websites/:websiteId`   | Yes  | Delete an owned website; its stored checks and incidents cascade.                                                        |
+| `GET`    | `/api/v1/monitoring/websites/:websiteId/checks`    | Yes  | Paginated stored checks (`status`, `from`, `to` filters).                                                                |
+| `GET`    | `/api/v1/monitoring/websites/:websiteId/incidents` | Yes  | Paginated incidents (`status` filter).                                                                                   |
+| `POST`   | `/api/v1/monitoring/internal/checks`       | Yes + secret | **Internal only:** record a check result using header `x-ingest-secret`. Never exposes arbitrary result submission to ordinary users. |
+| `GET`    | `/api/v1/alerts`                           | Yes  | Paginated in-app alerts (`category`, `severity`, `isRead` filters); includes `unreadCount`.                              |
+| `GET`    | `/api/v1/alerts/unread-count`              | Yes  | Return the authenticated user's unread alert count.                                                                      |
+| `PATCH`  | `/api/v1/alerts/:alertId/read`             | Yes  | Mark one owned alert read and return the refreshed unread count.                                                         |
+| `PATCH`  | `/api/v1/alerts/read-all`                  | Yes  | Mark all owned alerts read in one transaction.                                                                            |
+| `GET`    | `/api/v1/notification-preferences`         | Yes  | Return the user's preference row, creating defaults on first access.                                                      |
+| `PATCH`  | `/api/v1/notification-preferences`         | Yes  | Update any supported boolean preference. User IDs are rejected.                                                          |
 
 Both health endpoints return HTTP 200 with `database: "connected"` or `"unavailable"`. A database outage is reported in the response and logs; it does not crash the server.
 
@@ -179,6 +194,79 @@ Authentication endpoints use `Authorization: Bearer <accessToken>` for protected
 - Supported deployment statuses are `ready`, `building`, `failed`, `queued`, and `cancelled`. Environments are `production`, `preview`, and `staging`; triggers are `git_push`, `manual`, `rollback`, and `hook`. Build-log levels are `INFO`, `WARN`, and `ERROR`.
 - `DELETE /api/v1/projects/:projectId` cascades to deployments, build logs, monitored websites, monitoring checks, and incidents. Related alerts remain but their `projectId`/`deploymentId` links are set to `null`.
 - `POST /api/v1/projects/:projectId/deployments` and `POST /api/v1/deployments/:deploymentId/logs` are authenticated database-ingestion endpoints reserved for an authorized internal service or future provider integration. They **do not trigger Vercel deployments**, accept provider callbacks, or make outbound provider API calls.
+
+### Monitoring, incidents, alerts, and preferences
+
+Part 7/8 resources are database-backed and user-scoped. Every endpoint requires `Authorization: Bearer <accessToken>`; ownership is resolved from the token, never from a request body. `userId`, `projectId` (on updates), IDs, timestamps, and computed fields are rejected by validators. URL values must be valid `http`/`https` addresses, `checkIntervalSeconds` must be 30–86400, and list endpoints are paginated (`page` ≥ 1, `limit` ≤ 100).
+
+Register a website (the response uses the standard envelope; `data` is shown below):
+
+```bash
+curl -X POST http://localhost:5001/api/v1/projects/PROJECT_ID/monitoring \
+  -H "Authorization: Bearer ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com","displayName":"Example","checkIntervalSeconds":300}'
+```
+
+```json
+{
+  "id": "WEBSITE_ID",
+  "projectId": "PROJECT_ID",
+  "projectName": "Example Project",
+  "url": "https://example.com/",
+  "displayName": "Example",
+  "status": "unknown",
+  "isEnabled": true,
+  "checkIntervalSeconds": 300,
+  "totalChecks": 0,
+  "upChecks": 0,
+  "downChecks": 0,
+  "uptimePercentage": null,
+  "averageResponseTimeMs": null,
+  "lastCheckedAt": null,
+  "latestCheck": null,
+  "openIncidentCount": 0,
+  "createdAt": "2026-11-29T00:00:00.000Z",
+  "updatedAt": "2026-11-29T00:00:00.000Z"
+}
+```
+
+A newly registered website is `unknown` with `latestCheck: null`. It is **not** reported as UP. Uptime and response-time averages are `null` until real checks are recorded. The mobile client displays `—`, `No data`, or `No monitoring data yet.` for these cases.
+
+Checks and incidents are written only by the internal recorder. Ordinary users cannot submit arbitrary check results. Configure `MONITORING_INGEST_SECRET` (at least 16 characters) and send it in `x-ingest-secret`; when the secret is missing or too short the route is hidden with `404 NOT_FOUND`.
+
+```bash
+curl -X POST http://localhost:5001/api/v1/monitoring/internal/checks \
+  -H "Authorization: Bearer INTERNAL_ACCESS_TOKEN" \
+  -H "x-ingest-secret: YOUR_LONG_SHARED_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{"websiteId":"WEBSITE_ID","status":"down","statusCode":503,"responseTimeMs":1200,"errorMessage":"service unavailable"}'
+```
+
+The recorder runs in a Prisma transaction: it stores the check, updates `MonitoredWebsite.status` and `lastCheckedAt`, and manages incidents.
+
+- A `down` result opens one `open` incident when none exists. Additional failures update the existing incident's reason instead of creating duplicates.
+- An `up` result resolves every open incident, sets `resolvedAt`, and stores `durationSeconds`.
+- `website_down` and `website_recovered` alerts are generated after commit only when the website is enabled and the owner's preferences allow that category. Equivalent alerts are deduplicated within 15 minutes by user, category, title, project, deployment, and incident.
+- Missing optional relations are handled safely: alerts can exist without a project, deployment, or incident link.
+
+Read history with `GET /api/v1/monitoring/websites/:websiteId/checks?page=1&limit=20` and `GET /api/v1/monitoring/websites/:websiteId/incidents?page=1&limit=10`. Checks are returned newest-first; incidents are ordered by `startedAt` descending. `GET /api/v1/monitoring/websites` supports `status` (`up`, `operational`, `degraded`, `down`, `unknown`), `isEnabled`, `search`, `projectId`, and `sortOrder`.
+
+Alerts and preferences example:
+
+```bash
+curl http://localhost:5001/api/v1/alerts?category=website_down\&isRead=false\&page=1\&limit=10 \
+  -H "Authorization: Bearer ACCESS_TOKEN"
+
+curl -X PATCH http://localhost:5001/api/v1/notification-preferences \
+  -H "Authorization: Bearer ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"websiteDown":false}'
+```
+
+`GET /api/v1/alerts` returns `{ alerts, pagination, unreadCount }`; categories include `deployment_success`, `deployment_failure`, `website_down`, and `website_recovered` (legacy `deployments` and `monitoring` values are also accepted). `PATCH /api/v1/alerts/:alertId/read` and `PATCH /api/v1/alerts/read-all` return the refreshed `unreadCount`. Preferences are `{ userId, pushEnabled, deploymentSuccess, deploymentFailure, websiteDown, websiteRecovered, createdAt, updatedAt }`; `GET` creates the default row on first access.
+
+**Limitations:** there is no scheduler, health-check worker, provider webhook listener, or outbound monitoring request in this phase. `x-ingest-secret` protects the ingestion route, but it is a shared secret, not per-user authorization. `pushEnabled` is the master switch for **in-app alert generation only**; no device token is registered and no APNs/FCM/push provider is contacted. Deployment success/failure alerts are emitted from the authenticated internal deployment-record ingestion flow, not from Vercel events.
 
 ## Security foundations
 

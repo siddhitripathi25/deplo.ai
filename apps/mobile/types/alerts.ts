@@ -14,6 +14,8 @@ export interface AlertItem {
   title: string;
   description: string;
   category: AlertCategory;
+  /** Raw backend category, e.g. `website_down` or `deployment_failure`. */
+  categoryLabel?: string;
   severity: AlertSeverity;
   createdAt: string; // ISO string
   read: boolean;
