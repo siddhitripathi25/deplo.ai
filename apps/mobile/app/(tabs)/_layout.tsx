@@ -34,14 +34,14 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => <Feather name="home" size={size - 2} color={color} />,
+          tabBarIcon: ({ color, size }) => <Feather name="home" size={size - 2} color={typeof color === 'string' ? color : undefined} />,
         }}
       />
       <Tabs.Screen
         name="projects"
         options={{
           title: 'Projects',
-          tabBarIcon: ({ color, size }) => <Feather name="folder" size={size - 2} color={color} />,
+          tabBarIcon: ({ color, size }) => <Feather name="folder" size={size - 2} color={typeof color === 'string' ? color : undefined} />,
         }}
       />
       <Tabs.Screen
@@ -49,7 +49,7 @@ export default function TabLayout() {
         options={{
           title: 'Monitoring',
           tabBarIcon: ({ color, size }) => (
-            <Feather name="activity" size={size - 2} color={color} />
+            <Feather name="activity" size={size - 2} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />
@@ -57,7 +57,7 @@ export default function TabLayout() {
         name="alerts"
         options={{
           title: 'Alerts',
-          tabBarIcon: ({ color, size }) => <Feather name="bell" size={size - 2} color={color} />,
+          tabBarIcon: ({ color, size }) => <Feather name="bell" size={size - 2} color={typeof color === 'string' ? color : undefined} />,
           tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
           tabBarBadgeStyle: styles.badge,
         }}
@@ -66,7 +66,7 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: 'Profile',
-          tabBarIcon: ({ color, size }) => <Feather name="user" size={size - 2} color={color} />,
+          tabBarIcon: ({ color, size }) => <Feather name="user" size={size - 2} color={typeof color === 'string' ? color : undefined} />,
         }}
       />
     </Tabs>

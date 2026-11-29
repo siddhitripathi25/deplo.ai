@@ -180,8 +180,8 @@ function validateAndLoadConfig(): AppConfig {
   const isProduction = nodeEnv === 'production';
   const isTest = nodeEnv === 'test';
 
-  // 2. Validate API_PORT
-  const rawPort = process.env.API_PORT ?? '5000';
+  // 2. Validate port — Railway sets PORT; local dev uses API_PORT; fallback 5000
+  const rawPort = process.env.PORT ?? process.env.API_PORT ?? '5000';
   const port = parseInt(rawPort, 10);
   if (isNaN(port) || port < 1 || port > 65535) {
     errors.push(`Invalid API_PORT "${rawPort}". Must be a valid port number between 1 and 65535.`);
