@@ -12,8 +12,11 @@ import {
 } from '@prisma/client';
 
 import { prisma } from '../config/prisma';
+import { vercelIntegrationService } from './vercelIntegration.service';
 import type {
+  ConnectVercelInput,
   CreateProjectInput,
+  ImportGitHubRepoInput,
   LatestDeploymentSummary,
   ListProjectsQuery,
   MonitoringSummary,
@@ -30,10 +33,14 @@ const projectSelect = {
   name: true,
   repositoryName: true,
   repositoryUrl: true,
+  repositoryOwner: true,
+  defaultBranch: true,
+  githubRepoId: true,
   framework: true,
   productionDomain: true,
   provider: true,
   providerProjectId: true,
+  vercelProjectId: true,
   createdAt: true,
   updatedAt: true,
 } as const;
@@ -64,10 +71,14 @@ function toProjectSummary(project: ProjectRecord): ProjectSummary {
     name: project.name,
     repositoryName: project.repositoryName,
     repositoryUrl: project.repositoryUrl,
+    repositoryOwner: project.repositoryOwner,
+    defaultBranch: project.defaultBranch,
+    githubRepoId: project.githubRepoId,
     framework: project.framework,
     productionDomain: project.productionDomain,
     provider: project.provider,
     providerProjectId: project.providerProjectId,
+    vercelProjectId: project.vercelProjectId,
     createdAt: project.createdAt.toISOString(),
     updatedAt: project.updatedAt.toISOString(),
   };
@@ -358,3 +369,183 @@ export async function deleteProject(userId: string, projectId: string): Promise<
     throw ApiError.notFound('Project not found');
   }
 }
+
+/**
+ * Imports a repository from the user's connected GitHub account.
+ * Prevents duplicate imports based on githubRepoId or repositoryUrl.
+ */
+export async function importGitHubRepository(
+  userId: string,
+  input: ImportGitHubRepoInput
+): Promise<ProjectSummary> {
+  const repoName = input.repositoryName.trim();
+  const repoUrl = input.repositoryUrl.trim();
+  const githubRepoId = input.githubRepoId ? String(input.githubRepoId).trim() : null;
+
+  // 1. Check for duplicate imports for this user
+  const duplicateConditions: Prisma.ProjectWhereInput[] = [{ userId, repositoryUrl: repoUrl }];
+  if (githubRepoId) {
+    duplicateConditions.push({ userId, githubRepoId });
+  }
+
+  const existing = await prisma.project.findFirst({
+    where: {
+      OR: duplicateConditions,
+    },
+    select: { id: true, name: true },
+  });
+
+  if (existing) {
+    throw ApiError.conflict(`Repository is already imported as project "${existing.name}"`);
+  }
+
+  // Also check if domain or name conflict exists
+  const domainSlug = repoName.toLowerCase().replace(/[^a-z0-9-]/g, '-');
+  const defaultDomain = input.productionDomain?.trim() || `https://${domainSlug}.deplo.app`;
+
+  // Detect or fallback framework
+  let framework = input.framework?.trim() || 'Other';
+  const lowerName = repoName.toLowerCase();
+  if (lowerName.includes('next') || lowerName.includes('dashboard')) {
+    framework = 'Next.js';
+  } else if (lowerName.includes('vite') || lowerName.includes('react')) {
+    framework = 'React';
+  } else if (lowerName.includes('vue') || lowerName.includes('nuxt')) {
+    framework = 'Vue';
+  } else if (lowerName.includes('svelte')) {
+    framework = 'Svelte';
+  } else if (lowerName.includes('api') || lowerName.includes('service') || lowerName.includes('server')) {
+    framework = 'Node.js';
+  }
+
+  const project = await prisma.project.create({
+    data: {
+      userId,
+      name: repoName,
+      repositoryName: repoName,
+      repositoryUrl: repoUrl,
+      repositoryOwner: input.repositoryOwner?.trim() || null,
+      defaultBranch: input.defaultBranch?.trim() || 'main',
+      githubRepoId,
+      framework,
+      productionDomain: defaultDomain,
+      provider: 'github',
+    },
+    select: projectSelect,
+  });
+
+  return toProjectSummary(project);
+}
+
+/**
+ * Connects an existing project to a Vercel project.
+ */
+export async function connectVercelProject(
+  userId: string,
+  projectId: string,
+  input: ConnectVercelInput
+): Promise<ProjectSummary> {
+  const project = await prisma.project.findFirst({
+    where: { id: projectId, userId },
+    select: { id: true, name: true, productionDomain: true },
+  });
+
+  if (!project) {
+    throw ApiError.notFound('Project not found');
+  }
+
+  const vercelProjectId = input.vercelProjectId.trim();
+
+  // Validate the Vercel project exists in user's Vercel account
+  const { projects } = await vercelIntegrationService.listProjects(userId);
+  const vercelProject = projects.find((p) => p.id === vercelProjectId || p.name === vercelProjectId);
+
+  if (!vercelProject) {
+    throw ApiError.badRequest('Selected Vercel project was not found in your connected Vercel account');
+  }
+
+  // Update project with Vercel connection
+  const updateData: Prisma.ProjectUpdateInput = {
+    vercelProjectId: vercelProject.id,
+    providerProjectId: vercelProject.id,
+  };
+
+  if (vercelProject.framework) {
+    updateData.framework = vercelProject.framework;
+  }
+
+  if (vercelProject.domains && vercelProject.domains.length > 0) {
+    const primaryDomain = vercelProject.domains[0];
+    updateData.productionDomain = primaryDomain.startsWith('http')
+      ? primaryDomain
+      : `https://${primaryDomain}`;
+  }
+
+  const updated = await prisma.project.update({
+    where: { id: projectId },
+    data: updateData,
+    select: projectSelect,
+  });
+
+  return toProjectSummary(updated);
+}
+
+/**
+ * Fetches real deployment records from the connected Vercel provider.
+ */
+export async function getProviderDeployments(
+  userId: string,
+  projectId: string,
+  options: { limit?: number } = {}
+) {
+  const project = await prisma.project.findFirst({
+    where: { id: projectId, userId },
+    select: { id: true, name: true, vercelProjectId: true },
+  });
+
+  if (!project) {
+    throw ApiError.notFound('Project not found');
+  }
+
+  if (!project.vercelProjectId) {
+    return {
+      connected: false,
+      vercelProjectId: null,
+      deployments: [],
+      message: 'Project is not connected to a Vercel deployment provider.',
+    };
+  }
+
+  const deployments = await vercelIntegrationService.getProjectDeployments(
+    userId,
+    project.vercelProjectId,
+    options
+  );
+
+  return {
+    connected: true,
+    vercelProjectId: project.vercelProjectId,
+    deployments,
+  };
+}
+
+/**
+ * Fetches a single provider deployment from Vercel by deployment ID.
+ */
+export async function getProviderDeployment(
+  userId: string,
+  projectId: string,
+  deploymentId: string
+) {
+  const project = await prisma.project.findFirst({
+    where: { id: projectId, userId },
+    select: { id: true, vercelProjectId: true },
+  });
+
+  if (!project) {
+    throw ApiError.notFound('Project not found');
+  }
+
+  return vercelIntegrationService.getDeployment(userId, deploymentId);
+}
+

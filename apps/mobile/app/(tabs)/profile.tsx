@@ -12,8 +12,8 @@
 
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React from 'react';
-import { Alert as NativeAlert, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Alert as NativeAlert, Linking, StyleSheet, Text, View } from 'react-native';
 import {
   AppHeader,
   Button,
@@ -32,9 +32,11 @@ import { Spacing, ThemePalette, Typography } from '../../constants/theme';
 import { useAppTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { usePreferences } from '../../context/PreferencesContext';
-import { mockAppInfo, mockConnectedAccounts } from '../../data';
+import { mockAppInfo } from '../../data';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { integrationErrorMessage, integrationService } from '../../services/integrationService';
 import { AuthUser } from '../../types/auth';
+import { ConnectedAccountStatus } from '../../types/integrations';
 import { ProfileUser } from '../../types/profile';
 
 /** Maps the authenticated API user into the existing Profile card shape. */

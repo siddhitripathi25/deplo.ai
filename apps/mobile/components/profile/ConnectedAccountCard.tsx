@@ -1,59 +1,103 @@
 /**
  * apps/mobile/components/profile/ConnectedAccountCard.tsx
  *
- * Reusable placeholder card for third-party account connections.
- * It does not open OAuth or contact any external service.
+ * Connected account card for GitHub and Vercel OAuth integrations.
+ * Supports live connected/disconnected status, username display,
+ * and Connect / Disconnect actions with loading states.
  */
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+
 import { BorderRadius, Spacing, ThemePalette, Typography } from '../../constants/theme';
 import { useAppTheme } from '../../context/ThemeContext';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
-import { ConnectedAccount, ConnectedAccountIcon } from '../../types/profile';
+import { Button } from '../Button';
 
 interface ConnectedAccountCardProps {
-  account: ConnectedAccount;
-  onPress: () => void;
+  name: string;
+  provider: 'github' | 'vercel';
+  description: string;
+  connected: boolean;
+  username?: string | null;
+  avatarUrl?: string | null;
+  isLoading?: boolean;
+  isActionLoading?: boolean;
+  onConnect: () => void;
+  onDisconnect: () => void;
 }
 
-function getIconName(icon: ConnectedAccountIcon): keyof typeof Feather.glyphMap {
-  return icon === 'github' ? 'github' : 'cloud';
-}
-
-export const ConnectedAccountCard: React.FC<ConnectedAccountCardProps> = ({ account, onPress }) => {
+export const ConnectedAccountCard: React.FC<ConnectedAccountCardProps> = ({
+  name,
+  provider,
+  description,
+  connected,
+  username,
+  isLoading = false,
+  isActionLoading = false,
+  onConnect,
+  onDisconnect,
+}) => {
   const styles = useThemedStyles(createStyles);
   const { colors } = useAppTheme();
-  const isPlaceholder = account.status === 'placeholder';
 
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${account.name} connection placeholder`}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-    >
+    <View style={styles.card}>
       <View style={styles.iconBox}>
-        <Feather name={getIconName(account.icon)} size={18} color={colors.blue400} />
+        <Feather
+          name={provider === 'github' ? 'github' : 'triangle'}
+          size={18}
+          color={colors.blue400}
+        />
       </View>
 
       <View style={styles.textGroup}>
-        <Text style={styles.name}>{account.name}</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.name}>{name}</Text>
+          {connected ? (
+            <View style={styles.connectedBadge}>
+              <View style={styles.connectedDot} />
+              <Text style={styles.connectedText}>CONNECTED</Text>
+            </View>
+          ) : (
+            <View style={styles.disconnectedBadge}>
+              <Text style={styles.disconnectedText}>NOT CONNECTED</Text>
+            </View>
+          )}
+        </View>
+
         <Text style={styles.description} numberOfLines={2}>
-          {account.description}
+          {connected && username
+            ? `Connected as @${username}`
+            : description}
         </Text>
       </View>
 
-      <View style={styles.statusGroup}>
-        <View style={[styles.statusPill, isPlaceholder && styles.placeholderPill]}>
-          <Text style={[styles.statusText, isPlaceholder && styles.placeholderText]}>
-            {isPlaceholder ? 'PLANNED' : 'CONNECTED'}
-          </Text>
-        </View>
-        <Feather name="chevron-right" size={15} color={colors.gray500} />
+      <View style={styles.actionGroup}>
+        {isLoading || isActionLoading ? (
+          <ActivityIndicator size="small" color={colors.blue400} />
+        ) : connected ? (
+          <Button
+            title="Disconnect"
+            variant="outline"
+            size="sm"
+            onPress={onDisconnect}
+            style={styles.disconnectButton}
+            textStyle={{ color: colors.red400, fontSize: 11 }}
+          />
+        ) : (
+          <Button
+            title="Connect"
+            variant="primary"
+            size="sm"
+            onPress={onConnect}
+            style={styles.connectButton}
+            textStyle={{ fontSize: 11 }}
+          />
+        )}
       </View>
-    </Pressable>
+    </View>
   );
 };
 
@@ -63,16 +107,13 @@ const createStyles = (colors: ThemePalette) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.sm + 2,
-      paddingVertical: Spacing.sm + 2,
+      paddingVertical: Spacing.md,
       borderBottomWidth: 1,
       borderBottomColor: colors.gray750,
     },
-    pressed: {
-      opacity: 0.7,
-    },
     iconBox: {
-      width: 38,
-      height: 38,
+      width: 40,
+      height: 40,
       borderRadius: BorderRadius.md,
       backgroundColor: colors.gray800,
       borderWidth: 1,
@@ -83,6 +124,12 @@ const createStyles = (colors: ThemePalette) =>
     textGroup: {
       flex: 1,
     },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs + 2,
+      marginBottom: 2,
+    },
     name: {
       fontSize: Typography.fontSizes.sm,
       fontWeight: '700',
@@ -91,32 +138,58 @@ const createStyles = (colors: ThemePalette) =>
     description: {
       fontSize: Typography.fontSizes.xs,
       color: colors.gray400,
-      lineHeight: 15,
+      lineHeight: 16,
       marginTop: 2,
     },
-    statusGroup: {
-      alignItems: 'flex-end',
-      gap: Spacing.xs,
-    },
-    statusPill: {
-      paddingHorizontal: Spacing.sm,
-      paddingVertical: 3,
+    connectedBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
       borderRadius: BorderRadius.full,
       backgroundColor: 'rgba(16, 185, 129, 0.12)',
       borderWidth: 1,
       borderColor: 'rgba(16, 185, 129, 0.3)',
     },
-    placeholderPill: {
-      backgroundColor: 'rgba(107, 114, 128, 0.12)',
-      borderColor: colors.gray700,
+    connectedDot: {
+      width: 5,
+      height: 5,
+      borderRadius: 2.5,
+      backgroundColor: colors.emerald400,
     },
-    statusText: {
+    connectedText: {
       fontSize: 9,
       fontWeight: '700',
       color: colors.emerald400,
-      letterSpacing: 0.4,
+      letterSpacing: 0.3,
     },
-    placeholderText: {
+    disconnectedBadge: {
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      borderRadius: BorderRadius.full,
+      backgroundColor: 'rgba(107, 114, 128, 0.12)',
+      borderWidth: 1,
+      borderColor: colors.gray700,
+    },
+    disconnectedText: {
+      fontSize: 9,
+      fontWeight: '600',
       color: colors.gray400,
+      letterSpacing: 0.3,
+    },
+    actionGroup: {
+      alignItems: 'flex-end',
+      justifyContent: 'center',
+      minWidth: 80,
+    },
+    connectButton: {
+      paddingVertical: Spacing.xs + 2,
+      paddingHorizontal: Spacing.sm + 4,
+    },
+    disconnectButton: {
+      paddingVertical: Spacing.xs + 2,
+      paddingHorizontal: Spacing.sm + 4,
+      borderColor: 'rgba(239, 68, 68, 0.4)',
     },
   });

@@ -43,7 +43,8 @@ function useProtectedRouting() {
     }
 
     const isAuthScreen = pathname === '/login' || pathname === '/register';
-    const isPublicScreen = isAuthScreen || pathname === '/welcome';
+    const isPublicScreen =
+      isAuthScreen || pathname === '/welcome' || pathname === '/oauth/callback';
 
     if (!user && !isPublicScreen) {
       router.replace('/login');
@@ -127,6 +128,19 @@ function RootNavigator() {
           name="project/[id]"
           options={{
             animation: 'slide_from_right',
+          }}
+        />
+        <Stack.Screen
+          name="projects/import"
+          options={{
+            animation: 'slide_from_right',
+          }}
+        />
+        <Stack.Screen
+          name="oauth/callback"
+          options={{
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
           }}
         />
         <Stack.Screen

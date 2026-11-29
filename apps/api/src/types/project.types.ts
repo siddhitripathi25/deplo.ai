@@ -22,10 +22,14 @@ export interface ProjectSummary {
   name: string;
   repositoryName: string;
   repositoryUrl: string;
+  repositoryOwner?: string | null;
+  defaultBranch?: string | null;
+  githubRepoId?: string | null;
   framework: string;
   productionDomain: string;
   provider: ProjectProvider;
   providerProjectId: string | null;
+  vercelProjectId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -77,6 +81,20 @@ export interface CreateProjectInput {
   framework: string;
   productionDomain: string;
   provider: ProjectProvider;
+}
+
+export interface ImportGitHubRepoInput {
+  repositoryName: string;
+  repositoryUrl: string;
+  repositoryOwner?: string;
+  defaultBranch?: string;
+  framework?: string;
+  githubRepoId?: string;
+  productionDomain?: string;
+}
+
+export interface ConnectVercelInput {
+  vercelProjectId: string;
 }
 
 export interface UpdateProjectInput {

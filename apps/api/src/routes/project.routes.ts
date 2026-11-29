@@ -10,9 +10,13 @@ import { Router } from 'express';
 
 import { registerWebsiteController } from '../controllers/monitoring.controller';
 import {
+  connectVercelProjectController,
   createProjectController,
   deleteProjectController,
   getProjectController,
+  getProviderDeploymentController,
+  getProviderDeploymentsController,
+  importGitHubRepositoryController,
   listProjectsController,
   updateProjectController,
 } from '../controllers/project.controller';
@@ -40,6 +44,7 @@ router.use(authenticate);
 
 router.get('/', listProjectsValidator, asyncHandler(listProjectsController));
 router.post('/', ...createProjectValidator, asyncHandler(createProjectController));
+router.post('/import/github', asyncHandler(importGitHubRepositoryController));
 
 router.get(
   '/:projectId/deployments',
@@ -52,6 +57,23 @@ router.post(
   projectIdValidator,
   ...createDeploymentValidator,
   asyncHandler(createDeploymentController)
+);
+
+router.get(
+  '/:projectId/provider-deployments',
+  projectIdValidator,
+  asyncHandler(getProviderDeploymentsController)
+);
+router.get(
+  '/:projectId/provider-deployments/:deploymentId',
+  projectIdValidator,
+  asyncHandler(getProviderDeploymentController)
+);
+
+router.post(
+  '/:projectId/connect-vercel',
+  projectIdValidator,
+  asyncHandler(connectVercelProjectController)
 );
 
 router.post(

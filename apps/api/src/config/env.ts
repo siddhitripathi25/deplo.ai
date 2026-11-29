@@ -47,8 +47,12 @@ export interface AppConfig {
   readonly integrations: {
     readonly githubClientId?: string;
     readonly githubClientSecret?: string;
+    readonly githubCallbackUrl?: string;
     readonly vercelClientId?: string;
     readonly vercelClientSecret?: string;
+    readonly vercelCallbackUrl?: string;
+    readonly encryptionKey?: string;
+    readonly mobileScheme: string;
   };
 }
 
@@ -241,10 +245,18 @@ function validateAndLoadConfig(): AppConfig {
       jwtRefreshExpiresIn,
     }),
     integrations: Object.freeze({
-      githubClientId: process.env.GITHUB_CLIENT_ID,
-      githubClientSecret: process.env.GITHUB_CLIENT_SECRET,
-      vercelClientId: process.env.VERCEL_CLIENT_ID,
-      vercelClientSecret: process.env.VERCEL_CLIENT_SECRET,
+      githubClientId: process.env.GITHUB_CLIENT_ID?.trim(),
+      githubClientSecret: process.env.GITHUB_CLIENT_SECRET?.trim(),
+      githubCallbackUrl:
+        process.env.GITHUB_CALLBACK_URL?.trim() ||
+        `http://localhost:${port}/api/v1/integrations/github/callback`,
+      vercelClientId: process.env.VERCEL_CLIENT_ID?.trim(),
+      vercelClientSecret: process.env.VERCEL_CLIENT_SECRET?.trim(),
+      vercelCallbackUrl:
+        process.env.VERCEL_CALLBACK_URL?.trim() ||
+        `http://localhost:${port}/api/v1/integrations/vercel/callback`,
+      encryptionKey: process.env.ENCRYPTION_KEY?.trim(),
+      mobileScheme: process.env.MOBILE_DEEP_LINK_SCHEME?.trim() || 'deploai://',
     }),
   });
 }

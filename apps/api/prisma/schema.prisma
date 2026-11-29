@@ -148,9 +148,13 @@ model ConnectedAccount {
   userId            String
   provider          ConnectedAccountProvider
   providerAccountId String
+  username          String?
+  email             String?
+  avatarUrl         String?
   accessToken       String?
   refreshToken      String?
   tokenExpiresAt    DateTime?
+  metadata          Json?
   createdAt         DateTime                 @default(now())
   updatedAt         DateTime                 @updatedAt
 
@@ -161,16 +165,32 @@ model ConnectedAccount {
   @@index([userId])
 }
 
+model OAuthState {
+  id        String                   @id @default(cuid())
+  userId    String
+  provider  ConnectedAccountProvider
+  state     String                   @unique
+  expiresAt DateTime
+  createdAt DateTime                 @default(now())
+
+  @@index([state])
+  @@index([expiresAt])
+}
+
 model Project {
   id                String          @id @default(cuid())
   userId            String
   name              String
   repositoryName    String
   repositoryUrl     String
+  repositoryOwner   String?
+  defaultBranch     String?         @default("main")
+  githubRepoId      String?
   framework         String
   productionDomain  String
   provider          ProjectProvider
   providerProjectId String?
+  vercelProjectId   String?
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
 

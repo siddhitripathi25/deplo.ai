@@ -8,18 +8,24 @@
 import { Request, Response } from 'express';
 
 import {
+  connectVercelProject,
   createProject,
   deleteProject,
   getProjectDetails,
+  getProviderDeployment,
+  getProviderDeployments,
+  importGitHubRepository,
   listProjects,
   updateProject,
 } from '../services/project.service';
 import type {
+  ConnectVercelInput,
   CreateProjectInput,
+  DeploymentStatus,
+  ImportGitHubRepoInput,
   ListProjectsQuery,
   ProjectProvider,
   UpdateProjectInput,
-  DeploymentStatus,
 } from '../types/project.types';
 import { sendSuccess } from '../utils/apiResponse';
 import { parseSortOrder } from '../utils/pagination';
@@ -115,4 +121,53 @@ export async function deleteProjectController(req: Request, res: Response): Prom
     },
     'Project deleted successfully'
   );
+}
+
+export async function importGitHubRepositoryController(req: Request, res: Response): Promise<void> {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const input: ImportGitHubRepoInput = {
+    repositoryName: String(body.repositoryName || ''),
+    repositoryUrl: String(body.repositoryUrl || ''),
+    repositoryOwner: body.repositoryOwner ? String(body.repositoryOwner) : undefined,
+    defaultBranch: body.defaultBranch ? String(body.defaultBranch) : undefined,
+    framework: body.framework ? String(body.framework) : undefined,
+    githubRepoId: body.githubRepoId ? String(body.githubRepoId) : undefined,
+    productionDomain: body.productionDomain ? String(body.productionDomain) : undefined,
+  };
+
+  const project = await importGitHubRepository(req.authUser!.id, input);
+  sendSuccess(res, project, 'GitHub repository imported successfully', 201);
+}
+
+export async function connectVercelProjectController(req: Request, res: Response): Promise<void> {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const input: ConnectVercelInput = {
+    vercelProjectId: String(body.vercelProjectId || ''),
+  };
+
+  const project = await connectVercelProject(
+    req.authUser!.id,
+    pathParam(req.params.projectId),
+    input
+  );
+  sendSuccess(res, project, 'Connected to Vercel project successfully');
+}
+
+export async function getProviderDeploymentsController(req: Request, res: Response): Promise<void> {
+  const limit = req.query.limit ? queryInteger(req.query.limit, 10) : 10;
+  const result = await getProviderDeployments(
+    req.authUser!.id,
+    pathParam(req.params.projectId),
+    { limit }
+  );
+  sendSuccess(res, result, 'Provider deployments retrieved successfully');
+}
+
+export async function getProviderDeploymentController(req: Request, res: Response): Promise<void> {
+  const deployment = await getProviderDeployment(
+    req.authUser!.id,
+    pathParam(req.params.projectId),
+    pathParam(req.params.deploymentId)
+  );
+  sendSuccess(res, deployment, 'Provider deployment retrieved successfully');
 }

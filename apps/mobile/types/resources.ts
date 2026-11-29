@@ -23,10 +23,14 @@ export interface ProjectSummary {
   name: string;
   repositoryName: string;
   repositoryUrl: string;
+  repositoryOwner?: string | null;
+  defaultBranch?: string | null;
+  githubRepoId?: string | null;
   framework: string;
   productionDomain: string;
   provider: ProjectProvider;
   providerProjectId: string | null;
+  vercelProjectId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
