@@ -144,22 +144,41 @@ Error:
 
 ### Endpoints
 
-| Method  | Endpoint                    | Auth | Description                                                                                         |
-| ------- | --------------------------- | ---- | --------------------------------------------------------------------------------------------------- |
-| `GET`   | `/api/health`               | No   | Legacy health endpoint used by mobile diagnostics. Includes top-level `database` for compatibility. |
-| `GET`   | `/api/v1/health`            | No   | Versioned health endpoint using the standard response envelope.                                     |
-| `POST`  | `/api/v1/auth/register`     | No   | Create an account and receive an access/refresh token pair.                                         |
-| `POST`  | `/api/v1/auth/login`        | No   | Verify credentials and receive an access/refresh token pair.                                        |
-| `POST`  | `/api/v1/auth/refresh`      | No   | Rotate a valid refresh token into a new token pair; the old token is revoked.                       |
-| `POST`  | `/api/v1/auth/logout`       | No   | Revoke the refresh session represented by the supplied refresh token.                               |
-| `POST`  | `/api/v1/auth/logout-all`   | Yes  | Revoke all refresh sessions and increment the user's token version.                                 |
-| `GET`   | `/api/v1/users/me`          | Yes  | Return the current user's safe public profile.                                                      |
-| `PATCH` | `/api/v1/users/me`          | Yes  | Update `name` and/or `avatarUrl`. Email, password hash, and token version cannot be changed here.   |
-| `PATCH` | `/api/v1/users/me/password` | Yes  | Verify current password, set a new bcrypt hash, revoke sessions, and return a fresh token pair.     |
+| Method   | Endpoint                                  | Auth | Description                                                                                                             |
+| -------- | ----------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/health`                             | No   | Legacy health endpoint used by mobile diagnostics. Includes top-level `database` for compatibility.                     |
+| `GET`    | `/api/v1/health`                          | No   | Versioned health endpoint using the standard response envelope.                                                         |
+| `POST`   | `/api/v1/auth/register`                   | No   | Create an account and receive an access/refresh token pair.                                                             |
+| `POST`   | `/api/v1/auth/login`                      | No   | Verify credentials and receive an access/refresh token pair.                                                            |
+| `POST`   | `/api/v1/auth/refresh`                    | No   | Rotate a valid refresh token into a new token pair; the old token is revoked.                                           |
+| `POST`   | `/api/v1/auth/logout`                     | No   | Revoke the refresh session represented by the supplied refresh token.                                                   |
+| `POST`   | `/api/v1/auth/logout-all`                 | Yes  | Revoke all refresh sessions and increment the user's token version.                                                     |
+| `GET`    | `/api/v1/users/me`                        | Yes  | Return the current user's safe public profile.                                                                          |
+| `PATCH`  | `/api/v1/users/me`                        | Yes  | Update `name` and/or `avatarUrl`. Email, password hash, and token version cannot be changed here.                       |
+| `PATCH`  | `/api/v1/users/me/password`               | Yes  | Verify current password, set a new bcrypt hash, revoke sessions, and return a fresh token pair.                         |
+| `POST`   | `/api/v1/projects`                        | Yes  | Create a user-owned project. `userId` is rejected; duplicate repository/domain values return `409 CONFLICT`.            |
+| `GET`    | `/api/v1/projects`                        | Yes  | List projects with `page`, `limit`, `search`, `status`, `provider`, and `sortOrder`; includes pagination/status counts. |
+| `GET`    | `/api/v1/projects/:projectId`             | Yes  | Return one owned project with deployment counts, latest deployment, and monitoring summary.                             |
+| `PATCH`  | `/api/v1/projects/:projectId`             | Yes  | Update supported project fields. Ownership fields and `provider` are rejected.                                          |
+| `DELETE` | `/api/v1/projects/:projectId`             | Yes  | Delete an owned project; related deployments, logs, monitors, checks, and incidents cascade or are unlinked.            |
+| `GET`    | `/api/v1/projects/:projectId/deployments` | Yes  | Paginated deployment history for one owned project.                                                                     |
+| `POST`   | `/api/v1/projects/:projectId/deployments` | Yes  | **Internal/future-provider only:** create a database deployment record. No provider deployment is triggered.            |
+| `GET`    | `/api/v1/deployments`                     | Yes  | Paginated, filterable deployment list (`search`, `status`, `environment`, `projectId`, sorting).                        |
+| `GET`    | `/api/v1/deployments/:deploymentId`       | Yes  | Return one owned deployment with metadata and stored build-log count.                                                   |
+| `GET`    | `/api/v1/deployments/:deploymentId/logs`  | Yes  | Paginated build-log entries for one owned deployment.                                                                   |
+| `POST`   | `/api/v1/deployments/:deploymentId/logs`  | Yes  | **Internal/future-provider only:** ingest build-log entries. It does not call Vercel or any deployment provider.        |
 
 Both health endpoints return HTTP 200 with `database: "connected"` or `"unavailable"`. A database outage is reported in the response and logs; it does not crash the server.
 
 Authentication endpoints use `Authorization: Bearer <accessToken>` for protected routes. Refresh uses a JSON body `{ "refreshToken": "..." }`. All successes use the standard envelope with `data`; failures use safe codes such as `INVALID_CREDENTIALS`, `INVALID_TOKEN`, `TOKEN_EXPIRED`, `REFRESH_SESSION_INVALID`, and `RATE_LIMITED`.
+
+### Project and deployment resources
+
+- All project and deployment endpoints require a valid access token and are scoped to the authenticated user. `userId`, `id`, timestamps, and other ownership/internal fields are rejected in request bodies.
+- List responses use `{ projects | deployments | logs, pagination }`; pagination metadata is `{ page, limit, total, totalPages }`.
+- Supported deployment statuses are `ready`, `building`, `failed`, `queued`, and `cancelled`. Environments are `production`, `preview`, and `staging`; triggers are `git_push`, `manual`, `rollback`, and `hook`. Build-log levels are `INFO`, `WARN`, and `ERROR`.
+- `DELETE /api/v1/projects/:projectId` cascades to deployments, build logs, monitored websites, monitoring checks, and incidents. Related alerts remain but their `projectId`/`deploymentId` links are set to `null`.
+- `POST /api/v1/projects/:projectId/deployments` and `POST /api/v1/deployments/:deploymentId/logs` are authenticated database-ingestion endpoints reserved for an authorized internal service or future provider integration. They **do not trigger Vercel deployments**, accept provider callbacks, or make outbound provider API calls.
 
 ## Security foundations
 

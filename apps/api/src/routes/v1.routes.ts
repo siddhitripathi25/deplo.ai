@@ -9,6 +9,8 @@ import { Router } from 'express';
 import { getV1Health } from '../controllers/health.controller';
 import { asyncHandler } from '../utils/asyncHandler';
 import authRouter from './auth.routes';
+import deploymentRouter from './deployment.routes';
+import projectRouter from './project.routes';
 import userRouter from './user.routes';
 
 const router = Router();
@@ -16,5 +18,7 @@ const router = Router();
 router.get('/health', asyncHandler(getV1Health));
 router.use('/auth', authRouter);
 router.use('/users', userRouter);
+router.use('/projects', projectRouter);
+router.use('/deployments', deploymentRouter);
 
 export default router;

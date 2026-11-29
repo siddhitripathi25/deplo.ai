@@ -1,16 +1,16 @@
 /**
  * apps/mobile/app/deployment/[id].tsx
  *
- * Enhanced Deployment Detail Screen.
- * Displays real-time status, execution timeline, metadata grid,
- * target domain info, terminal-style build logs, and retry action.
+ * Enhanced Deployment Detail Screen. Records, metadata, and build logs all
+ * come from authenticated APIs. Provider deployment actions are intentionally
+ * not rendered in this phase.
  */
 import { useAppTheme } from '../../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useState } from 'react';
-import { Alert, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   AppHeader,
   Badge,
@@ -19,42 +19,132 @@ import {
   CardContainer,
   DeploymentMetadata,
   DeploymentTimeline,
+  EmptyState,
   ErrorState,
+  LoadingState,
   ScreenContainer,
   SectionHeader,
   StatusBadge,
 } from '../../components';
-import { BorderRadius, Spacing, Typography, ThemePalette } from '../../constants/theme';
+import { Spacing, Typography, ThemePalette } from '../../constants/theme';
+import { useAuth } from '../../context/AuthContext';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
-import { mockDeployments } from '../../data/mockDeployments';
+import {
+  deploymentErrorMessage,
+  deploymentService,
+  DeploymentDetailResult,
+} from '../../services/deploymentService';
+import type { PaginationMeta } from '../../types/resources';
+
+const EMPTY_PAGINATION: PaginationMeta = { page: 1, limit: 100, total: 0, totalPages: 0 };
+
+function firstParam(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) {
+    return value[0];
+  }
+  return value;
+}
 
 export default function DeploymentDetailScreen() {
   const styles = useThemedStyles(createStyles);
   const { colors } = useAppTheme();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const deploymentId = firstParam(id);
   const router = useRouter();
-  const [retrying, setRetrying] = useState(false);
+  const { requestWithAuth } = useAuth();
 
-  const deployment = mockDeployments.find((d) => d.id === id);
+  const [detailResult, setDetailResult] = useState<DeploymentDetailResult | null>(null);
+  const [logLines, setLogLines] = useState<string[]>([]);
+  const [logPagination, setLogPagination] = useState<PaginationMeta>(EMPTY_PAGINATION);
+  const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadingMoreLogs, setLoadingMoreLogs] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  if (!deployment) {
+  const loadDeployment = useCallback(async () => {
+    if (!deploymentId) {
+      setError('A valid deployment ID is required.');
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+    try {
+      const result = await requestWithAuth((accessToken) =>
+        deploymentService.getDetails(accessToken, deploymentId)
+      );
+      setDetailResult(result);
+      setLogLines(result.logs);
+      setLogPagination(result.logPagination);
+    } catch (loadError) {
+      setError(deploymentErrorMessage(loadError));
+    } finally {
+      setIsLoading(false);
+      setRefreshing(false);
+    }
+  }, [deploymentId, requestWithAuth]);
+
+  useEffect(() => {
+    void loadDeployment();
+  }, [loadDeployment]);
+
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    void loadDeployment();
+  }, [loadDeployment]);
+
+  const loadMoreLogs = useCallback(async () => {
+    if (!deploymentId || loadingMoreLogs) {
+      return;
+    }
+    setLoadingMoreLogs(true);
+    try {
+      const result = await requestWithAuth((accessToken) =>
+        deploymentService.getLogs(accessToken, deploymentId, {
+          page: logPagination.page + 1,
+          limit: 100,
+        })
+      );
+      setLogLines((current) => [...current, ...result.lines]);
+      setLogPagination(result.pagination);
+    } catch (loadError) {
+      setError(deploymentErrorMessage(loadError));
+    } finally {
+      setLoadingMoreLogs(false);
+    }
+  }, [deploymentId, loadingMoreLogs, logPagination.page, requestWithAuth]);
+
+  if (isLoading) {
     return (
       <ScreenContainer>
-        <AppHeader title="Deployment Not Found" showBack />
+        <AppHeader title="Deployment" showBack />
+        <LoadingState message="Loading deployment details…" />
+      </ScreenContainer>
+    );
+  }
+
+  if (error || !detailResult) {
+    return (
+      <ScreenContainer>
+        <AppHeader title="Deployment Unavailable" showBack />
         <ErrorState
           title="Deployment Unavailable"
-          message={`Could not locate deployment record "${id ?? 'unknown'}".`}
-          onRetry={() => router.back()}
+          message={error ?? 'This deployment could not be loaded.'}
+          onRetry={() => void loadDeployment()}
         />
       </ScreenContainer>
     );
   }
 
+  const { deployment, detail } = detailResult;
   const isFailed = deployment.status === 'failed';
   const isReady = deployment.status === 'ready';
 
   const handleOpenUrl = async () => {
-    if (!deployment.url) return;
+    if (!deployment.url) {
+      return;
+    }
     const targetUrl = deployment.url.startsWith('http')
       ? deployment.url
       : `https://${deployment.url}`;
@@ -71,29 +161,14 @@ export default function DeploymentDetailScreen() {
     });
   };
 
-  const handleRetry = () => {
-    setRetrying(true);
-    Alert.alert(
-      'Retry Deployment',
-      'Retry action triggered. (UI Placeholder — Phase 3 Backend Action)',
-      [
-        {
-          text: 'OK',
-          onPress: () => setRetrying(false),
-        },
-      ]
-    );
-  };
-
   return (
-    <ScreenContainer>
+    <ScreenContainer refreshing={refreshing} onRefresh={handleRefresh}>
       <AppHeader
         title={deployment.projectName}
         subtitle={`Deployment · ${deployment.id}`}
         showBack
       />
 
-      {/* Primary Status & Environment Card */}
       <CardContainer variant="accent" style={styles.summaryCard}>
         <View style={styles.summaryTopRow}>
           <StatusBadge status={deployment.status} />
@@ -102,18 +177,13 @@ export default function DeploymentDetailScreen() {
             variant={deployment.environment === 'production' ? 'accent' : 'neutral'}
           />
         </View>
-
         <Text style={styles.commitMessage}>{deployment.commitMessage}</Text>
-
-        {/* Structured Metadata Grid */}
         <DeploymentMetadata deployment={deployment} />
       </CardContainer>
 
-      {/* Visual Execution Timeline */}
       <DeploymentTimeline status={deployment.status} duration={deployment.duration} />
 
-      {/* Failure Callout & Retry Action */}
-      {isFailed && (
+      {isFailed ? (
         <CardContainer style={styles.failureCard}>
           <View style={styles.failureHeader}>
             <Feather name="alert-triangle" size={18} color={colors.red400} />
@@ -121,34 +191,25 @@ export default function DeploymentDetailScreen() {
           </View>
           <Text style={styles.failureDescription}>
             {deployment.errorSummary ||
-              'Deployment failed during static compilation. Check build logs below for detailed stack traces.'}
+              'This deployment failed. Review the build logs below for details.'}
           </Text>
-
-          <Button
-            title={retrying ? 'Triggering...' : 'Retry Deployment'}
-            icon={<Feather name="rotate-cw" size={14} color={colors.onAccent} />}
-            variant="primary"
-            size="md"
-            onPress={handleRetry}
-            disabled={retrying}
-            style={styles.retryButton}
-          />
-          <Text style={styles.placeholderNotice}>(UI Placeholder — Phase 3 Backend Action)</Text>
+          <Text style={styles.placeholderNotice}>
+            Provider retry actions are not available yet.
+          </Text>
         </CardContainer>
-      )}
+      ) : null}
 
-      {/* Quick Navigation / Action Buttons */}
       <View style={styles.actionButtonsRow}>
-        {isReady && deployment.url && (
+        {isReady && deployment.url ? (
           <Button
             title="Open Live Site"
             icon={<Feather name="external-link" size={14} color={colors.gray200} />}
             variant="secondary"
             size="sm"
-            onPress={handleOpenUrl}
+            onPress={() => void handleOpenUrl()}
             style={styles.actionButton}
           />
-        )}
+        ) : null}
         <Button
           title="View Project"
           icon={<Feather name="folder" size={14} color={colors.gray200} />}
@@ -159,152 +220,150 @@ export default function DeploymentDetailScreen() {
         />
       </View>
 
-      {/* Deployment Target & Edge Regions */}
       <SectionHeader title="Deployment Target" />
       <CardContainer>
         <Pressable
           style={({ pressed }) => [styles.urlRow, pressed && styles.urlRowPressed]}
-          onPress={handleOpenUrl}
+          onPress={() => void handleOpenUrl()}
           disabled={!deployment.url}
         >
           <Feather name="globe" size={14} color={colors.blue400} />
           <Text style={styles.urlText} numberOfLines={1}>
             {deployment.url || 'No active URL assigned'}
           </Text>
-          {deployment.url && <Feather name="external-link" size={13} color={colors.gray400} />}
+          {deployment.url ? (
+            <Feather name="external-link" size={13} color={colors.gray400} />
+          ) : null}
         </Pressable>
 
         <View style={styles.divider} />
-
         <View style={styles.regionsRow}>
-          <Text style={styles.regionsLabel}>Edge Regions:</Text>
-          <View style={styles.regionsBadges}>
-            {deployment.regions.map((region) => (
-              <View key={region} style={styles.regionChip}>
-                <Text style={styles.regionText}>{region}</Text>
-              </View>
-            ))}
-          </View>
+          <Text style={styles.regionsLabel}>Provider ID:</Text>
+          <Text style={styles.regionsValue}>{detail.providerDeploymentId ?? 'Not recorded'}</Text>
         </View>
       </CardContainer>
 
-      {/* Terminal Build Logs */}
       <SectionHeader
         title="Build Logs"
-        subtitle={`Triggered by ${deployment.author} · ${deployment.branch}`}
+        subtitle={`${logPagination.total} stored entries · ${deployment.triggerType} · ${deployment.branch}`}
       />
-      <BuildLogViewer logs={deployment.buildLogs || []} />
+      {logLines.length > 0 ? (
+        <BuildLogViewer logs={logLines} />
+      ) : (
+        <EmptyState
+          icon="file-text"
+          title="No build logs"
+          description="No build log entries have been ingested for this deployment."
+        />
+      )}
+      {logPagination.page < logPagination.totalPages ? (
+        <Button
+          title={loadingMoreLogs ? 'Loading…' : 'Load more logs'}
+          variant="outline"
+          size="md"
+          loading={loadingMoreLogs}
+          onPress={() => void loadMoreLogs()}
+          style={styles.loadMoreButton}
+        />
+      ) : null}
 
       <View style={styles.bottomSpacer} />
     </ScreenContainer>
   );
 }
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  summaryCard: {
-    marginTop: Spacing.xs,
-  },
-  summaryTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: Spacing.sm,
-  },
-  commitMessage: {
-    fontSize: Typography.fontSizes.base,
-    fontWeight: '700',
-    color: colors.text,
-    lineHeight: 22,
-    marginBottom: Spacing.xs,
-  },
-  failureCard: {
-    borderColor: 'rgba(239, 68, 68, 0.35)',
-    backgroundColor: 'rgba(239, 68, 68, 0.06)',
-    padding: Spacing.md,
-    marginVertical: Spacing.sm,
-  },
-  failureHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 6,
-  },
-  failureTitle: {
-    fontSize: Typography.fontSizes.base,
-    fontWeight: '700',
-    color: colors.red400,
-  },
-  failureDescription: {
-    fontSize: Typography.fontSizes.xs + 1,
-    color: colors.gray300,
-    lineHeight: 18,
-    marginBottom: Spacing.md,
-  },
-  retryButton: {
-    width: '100%',
-  },
-  placeholderNotice: {
-    fontSize: 10,
-    color: colors.gray500,
-    textAlign: 'center',
-    marginTop: 6,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-  },
-  actionButtonsRow: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-    marginVertical: Spacing.sm,
-  },
-  actionButton: {
-    flex: 1,
-  },
-  urlRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
-  urlRowPressed: {
-    opacity: 0.8,
-  },
-  urlText: {
-    fontSize: Typography.fontSizes.sm,
-    color: colors.blue400,
-    fontWeight: '600',
-    flex: 1,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.gray800,
-    marginVertical: Spacing.sm + 2,
-  },
-  regionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  regionsLabel: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray400,
-  },
-  regionsBadges: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  regionChip: {
-    backgroundColor: colors.gray800,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: BorderRadius.xs,
-    borderWidth: 1,
-    borderColor: colors.gray700,
-  },
-  regionText: {
-    fontSize: 10,
-    color: colors.gray300,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    fontWeight: '600',
-  },
-  bottomSpacer: {
-    height: Spacing.xxl,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    summaryCard: {
+      marginTop: Spacing.xs,
+    },
+    summaryTopRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: Spacing.sm,
+    },
+    commitMessage: {
+      fontSize: Typography.fontSizes.base,
+      fontWeight: '700',
+      color: colors.text,
+      lineHeight: 22,
+      marginBottom: Spacing.xs,
+    },
+    failureCard: {
+      borderColor: 'rgba(239, 68, 68, 0.35)',
+      backgroundColor: 'rgba(239, 68, 68, 0.06)',
+      padding: Spacing.md,
+      marginVertical: Spacing.sm,
+    },
+    failureHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      marginBottom: 6,
+    },
+    failureTitle: {
+      fontSize: Typography.fontSizes.base,
+      fontWeight: '700',
+      color: colors.red400,
+    },
+    failureDescription: {
+      fontSize: Typography.fontSizes.xs + 1,
+      color: colors.gray300,
+      lineHeight: 18,
+    },
+    placeholderNotice: {
+      fontSize: 10,
+      color: colors.gray500,
+      textAlign: 'center',
+      marginTop: 8,
+      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    },
+    actionButtonsRow: {
+      flexDirection: 'row',
+      gap: Spacing.sm,
+      marginVertical: Spacing.sm,
+    },
+    actionButton: {
+      flex: 1,
+    },
+    urlRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.sm,
+    },
+    urlRowPressed: {
+      opacity: 0.8,
+    },
+    urlText: {
+      fontSize: Typography.fontSizes.sm,
+      color: colors.blue400,
+      fontWeight: '600',
+      flex: 1,
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.gray800,
+      marginVertical: Spacing.sm + 2,
+    },
+    regionsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    regionsLabel: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray400,
+    },
+    regionsValue: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray300,
+      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    },
+    loadMoreButton: {
+      marginTop: Spacing.sm,
+    },
+    bottomSpacer: {
+      height: Spacing.xxl,
+    },
+  });

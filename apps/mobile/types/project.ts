@@ -7,7 +7,7 @@
 import { DeploymentStatus } from './deployment';
 
 export type ProjectFramework =
-  'Next.js' | 'React' | 'Remix' | 'Astro' | 'React Native' | 'Node.js' | 'Vite';
+  'Next.js' | 'React' | 'Remix' | 'Astro' | 'React Native' | 'Node.js' | 'Vite' | (string & {});
 
 export interface ProjectConfig {
   buildCommand: string;

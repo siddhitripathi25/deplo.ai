@@ -1,0 +1,64 @@
+/**
+ * src/routes/project.routes.ts
+ *
+ * Authenticated project-management routes mounted at /api/v1/projects.
+ * Nested deployment routes are included here because they validate the parent
+ * project ID and ownership before touching deployment records.
+ */
+
+import { Router } from 'express';
+
+import {
+  createProjectController,
+  deleteProjectController,
+  getProjectController,
+  listProjectsController,
+  updateProjectController,
+} from '../controllers/project.controller';
+import {
+  createDeploymentController,
+  listProjectDeploymentsController,
+} from '../controllers/deployment.controller';
+import { authenticate } from '../middleware';
+import { asyncHandler } from '../utils/asyncHandler';
+import {
+  createDeploymentValidator,
+  listDeploymentsValidator,
+} from '../validators/deployment.validators';
+import {
+  createProjectValidator,
+  listProjectsValidator,
+  projectIdValidator,
+  updateProjectValidator,
+} from '../validators/project.validators';
+
+const router = Router();
+
+router.use(authenticate);
+
+router.get('/', listProjectsValidator, asyncHandler(listProjectsController));
+router.post('/', ...createProjectValidator, asyncHandler(createProjectController));
+
+router.get(
+  '/:projectId/deployments',
+  projectIdValidator,
+  listDeploymentsValidator,
+  asyncHandler(listProjectDeploymentsController)
+);
+router.post(
+  '/:projectId/deployments',
+  projectIdValidator,
+  ...createDeploymentValidator,
+  asyncHandler(createDeploymentController)
+);
+
+router.get('/:projectId', projectIdValidator, asyncHandler(getProjectController));
+router.patch(
+  '/:projectId',
+  projectIdValidator,
+  ...updateProjectValidator,
+  asyncHandler(updateProjectController)
+);
+router.delete('/:projectId', projectIdValidator, asyncHandler(deleteProjectController));
+
+export default router;

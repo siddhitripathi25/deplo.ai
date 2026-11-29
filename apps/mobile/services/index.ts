@@ -5,4 +5,6 @@
  */
 
 export * from './apiClient';
+export * from './deploymentService';
 export * from './healthService';
+export * from './projectService';

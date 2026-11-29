@@ -33,17 +33,17 @@ public at `/welcome` and can be opened from the Profile or auth screens.
 
 | Route                | Purpose                                                        |
 | -------------------- | -------------------------------------------------------------- |
-| `/(tabs)`            | Home dashboard with derived metrics and recent deployments     |
-| `/(tabs)/projects`   | Searchable/filterable project directory                        |
+| `/(tabs)`            | Home dashboard with real project/deployment API metrics        |
+| `/(tabs)/projects`   | API-backed project directory with search, filters, and paging  |
 | `/(tabs)/monitoring` | Website uptime, latency, and incident monitoring               |
 | `/(tabs)/alerts`     | Shared unread alert feed with category filters                 |
 | `/(tabs)/profile`    | Authenticated profile, appearance, notifications, and app info |
 | `/login`             | Email/password sign-in                                         |
 | `/register`          | New account registration                                       |
 | `/change-password`   | Password change with token rotation                            |
-| `/deployments`       | Global deployment history                                      |
-| `/deployment/[id]`   | Deployment detail, timeline, metadata, and build logs          |
-| `/project/[id]`      | Project detail and per-project deployment history              |
+| `/deployments`       | API-backed deployment history with search, filters, and paging |
+| `/deployment/[id]`   | API-backed deployment detail, timeline, metadata, and logs     |
+| `/project/[id]`      | API-backed project detail, history, and delete confirmation    |
 | `/monitoring/[id]`   | Monitor detail, response chart, uptime timeline, and incidents |
 | `/welcome`           | Phase 1 API health/diagnostics screen                          |
 | `+not-found`         | Themed fallback for unmatched deep links/routes                |
@@ -74,8 +74,8 @@ Reusable settings UI lives in `components/profile/`:
 
 ## Local-State Limitations
 
-This phase intentionally does **not** add OAuth, push notifications, project
-CRUD, or live uptime workers:
+This phase intentionally does **not** add OAuth, push notifications, provider
+deployment triggering, or live uptime workers:
 
 - **Theme mode** is in memory and resets when the app process restarts.
 - **Notification preferences** are in-memory/session-only. No persistence
@@ -84,8 +84,12 @@ CRUD, or live uptime workers:
   session only. It never mutates the imported mock data.
 - **Connected accounts** are visual placeholders; pressing them shows an
   explanatory dialog and opens no browser or OAuth flow.
-- **Dashboard projects, deployments, monitoring, and alerts** remain mock data;
-  only identity and profile fields come from the API.
+- **Dashboard projects, deployments, project detail, deployment history, and
+  build logs** come from authenticated APIs. Monitoring and alerts screens
+  still use mock data; their APIs are outside this phase.
+- **Provider deployment actions** are not rendered. The mobile app never calls
+  the internal deployment/log-ingestion endpoints and never triggers Vercel or
+  any other provider.
 - On web, auth tokens are memory-only and a reload requires signing in again
   because SecureStore is native-only.
 
@@ -112,21 +116,18 @@ remain only in module memory for the current app session. `AuthProvider` is
 the only consumer: it restores the session, refreshes on a centralized 401
 retry, coalesces concurrent refreshes, and clears tokens on logout.
 
-## Mock Data Consistency
+## Data Sources
 
-Dashboard and monitoring summaries are derived from the same mock sources used
-by the individual screens:
+Project and deployment screens use `services/projectService.ts` and
+`services/deploymentService.ts`. Every call goes through `useAuth().requestWithAuth`,
+so the access token is attached centrally and a 401 triggers one coordinated
+refresh/retry. The services unwrap the standard API envelope and convert API
+DTOs into the existing `Project` and `Deployment` UI shapes; no project or
+deployment records are imported from mock files.
 
-- `mockDashboardMetrics` derives project/deployment/site counts from
-  `mockProjects`, `mockDeployments`, and `mockMonitoringSummary`.
-- `mockMonitoringSummary` derives status counts, uptime, and average latency
-  from `mockWebsites` (excluding failed zero-ms samples from the average).
-- Alert deployment/monitor references all point to real records.
-- Project uptime/domain values match their monitor records.
-- Active deployment counts match in-flight (`building`/`queued`) records, and
-  per-monitor averages are derived from response histories.
-
-All data remains mock; no live uptime checks are performed.
+Monitoring and alert screens still use their existing mock modules. Their data
+is internally consistent, but no live uptime checks are performed and no
+monitoring/alerts API is called in this phase.
 
 ## States and Feedback
 

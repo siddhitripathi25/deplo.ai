@@ -1,116 +1,139 @@
 /**
  * apps/mobile/app/deployments/index.tsx
  *
- * Dedicated Deployment History Screen.
- * Displays a comprehensive list of all deployments with status filtering,
- * chronological sorting (newest/oldest), search, and optional project filtering.
+ * Dedicated Deployment History Screen backed by the authenticated deployment
+ * API. Search, status filtering, sorting, project scoping, and pagination all
+ * run server-side; no mock deployment data is used.
  */
 import { useAppTheme } from '../../context/ThemeContext';
 
 import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   AppHeader,
+  Button,
   DeploymentCard,
   EmptyState,
+  ErrorState,
   FilterTabs,
   FilterTabOption,
+  LoadingState,
   ScreenContainer,
   SearchBar,
 } from '../../components';
 import { BorderRadius, Spacing, Typography, ThemePalette } from '../../constants/theme';
+import { useAuth } from '../../context/AuthContext';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
-import { mockDeployments } from '../../data/mockDeployments';
-import { mockProjects } from '../../data/mockProjects';
-import { Deployment } from '../../types/deployment';
+import { deploymentErrorMessage, deploymentService } from '../../services/deploymentService';
+import { projectService } from '../../services/projectService';
+import type { Deployment } from '../../types/deployment';
+import type {
+  ApiDeploymentStatus,
+  DeploymentStatusCounts,
+  PaginationMeta,
+} from '../../types/resources';
 
 type HistoryFilter = 'all' | 'ready' | 'failed' | 'building';
 type SortOrder = 'newest' | 'oldest';
+
+const EMPTY_COUNTS: DeploymentStatusCounts = {
+  ready: 0,
+  building: 0,
+  failed: 0,
+  queued: 0,
+  cancelled: 0,
+};
+
+const EMPTY_PAGINATION: PaginationMeta = { page: 1, limit: 10, total: 0, totalPages: 0 };
+
+function firstParam(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) {
+    return value[0];
+  }
+  return value;
+}
 
 export default function DeploymentHistoryScreen() {
   const styles = useThemedStyles(createStyles);
   const { colors } = useAppTheme();
   const router = useRouter();
-  const { projectId } = useLocalSearchParams<{ projectId?: string }>();
+  const { requestWithAuth } = useAuth();
+  const { projectId } = useLocalSearchParams<{ projectId?: string | string[] }>();
 
   const [selectedFilter, setSelectedFilter] = useState<HistoryFilter>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeProjectId, setActiveProjectId] = useState<string | undefined>(projectId);
+  const [activeProjectId, setActiveProjectId] = useState<string | undefined>(firstParam(projectId));
+  const [activeProjectName, setActiveProjectName] = useState<string | undefined>(undefined);
 
-  // Active project if filtered
-  const activeProject = useMemo(() => {
-    if (!activeProjectId) return undefined;
-    return mockProjects.find((p) => p.id === activeProjectId);
-  }, [activeProjectId]);
+  const [deployments, setDeployments] = useState<Deployment[]>([]);
+  const [pagination, setPagination] = useState<PaginationMeta>(EMPTY_PAGINATION);
+  const [statusCounts, setStatusCounts] = useState<DeploymentStatusCounts>(EMPTY_COUNTS);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // Base list of deployments (project scoped or global)
-  const baseDeployments = useMemo(() => {
-    if (activeProjectId) {
-      return mockDeployments.filter((d) => d.projectId === activeProjectId);
-    }
-    return mockDeployments;
-  }, [activeProjectId]);
-
-  // Summary counts for filter tabs
-  const totalCount = baseDeployments.length;
-  const readyCount = useMemo(
-    () => baseDeployments.filter((d) => d.status === 'ready').length,
-    [baseDeployments]
-  );
-  const failedCount = useMemo(
-    () => baseDeployments.filter((d) => d.status === 'failed').length,
-    [baseDeployments]
-  );
-  const buildingCount = useMemo(
-    () => baseDeployments.filter((d) => d.status === 'building').length,
-    [baseDeployments]
-  );
-
-  const filterOptions: FilterTabOption<HistoryFilter>[] = useMemo(
-    () => [
-      { id: 'all', label: 'All', count: totalCount },
-      { id: 'ready', label: 'Successful', count: readyCount },
-      { id: 'failed', label: 'Failed', count: failedCount },
-      { id: 'building', label: 'Building', count: buildingCount },
-    ],
-    [totalCount, readyCount, failedCount, buildingCount]
-  );
-
-  // Filtered & sorted deployment list
-  const displayDeployments = useMemo(() => {
-    let list = baseDeployments.filter((deployment: Deployment) => {
-      // Status filter
-      if (selectedFilter !== 'all' && deployment.status !== selectedFilter) {
-        return false;
+  const loadDeployments = useCallback(
+    async (page: number, append: boolean) => {
+      if (append) {
+        setIsLoadingMore(true);
+      } else if (page === 1) {
+        setIsLoading(true);
       }
+      setError(null);
 
-      // Search query filter
-      if (searchQuery.trim().length > 0) {
-        const query = searchQuery.toLowerCase().trim();
-        const matchesProject = deployment.projectName.toLowerCase().includes(query);
-        const matchesCommit = deployment.commitMessage.toLowerCase().includes(query);
-        const matchesSha = deployment.commitSha.toLowerCase().includes(query);
-        const matchesAuthor = deployment.author.toLowerCase().includes(query);
-        const matchesBranch = deployment.branch.toLowerCase().includes(query);
+      try {
+        const result = await requestWithAuth(async (accessToken) => {
+          const params = {
+            page,
+            limit: 10,
+            search: searchQuery.trim() || undefined,
+            status: selectedFilter === 'all' ? undefined : (selectedFilter as ApiDeploymentStatus),
+            sortBy: 'createdAt' as const,
+            sortOrder: sortOrder === 'newest' ? ('desc' as const) : ('asc' as const),
+          };
+          const [deploymentResult, projectResult] = await Promise.all([
+            activeProjectId
+              ? deploymentService.listForProject(accessToken, activeProjectId, params)
+              : deploymentService.list(accessToken, params),
+            activeProjectId ? projectService.getDetails(accessToken, activeProjectId) : null,
+          ]);
+          return { deploymentResult, projectResult };
+        });
 
-        return matchesProject || matchesCommit || matchesSha || matchesAuthor || matchesBranch;
+        setDeployments((current) =>
+          append
+            ? [...current, ...result.deploymentResult.deployments]
+            : result.deploymentResult.deployments
+        );
+        setPagination(result.deploymentResult.pagination);
+        setStatusCounts(result.deploymentResult.statusCounts);
+        setActiveProjectName(result.projectResult?.project.name);
+      } catch (loadError) {
+        setError(deploymentErrorMessage(loadError));
+      } finally {
+        setIsLoading(false);
+        setIsRefreshing(false);
+        setIsLoadingMore(false);
       }
+    },
+    [requestWithAuth, searchQuery, selectedFilter, sortOrder, activeProjectId]
+  );
 
-      return true;
-    });
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void loadDeployments(1, false);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [loadDeployments]);
 
-    // Sort order
-    list = [...list].sort((a, b) => {
-      const timeA = new Date(a.createdAt).getTime();
-      const timeB = new Date(b.createdAt).getTime();
-      return sortOrder === 'newest' ? timeB - timeA : timeA - timeB;
-    });
-
-    return list;
-  }, [baseDeployments, selectedFilter, searchQuery, sortOrder]);
+  const handleRefresh = useCallback(() => {
+    setIsRefreshing(true);
+    void loadDeployments(1, false);
+  }, [loadDeployments]);
 
   const handleResetFilters = () => {
     setSelectedFilter('all');
@@ -121,24 +144,31 @@ export default function DeploymentHistoryScreen() {
     setSortOrder((prev) => (prev === 'newest' ? 'oldest' : 'newest'));
   };
 
+  const allCount = Object.values(statusCounts).reduce((sum, count) => sum + count, 0);
+  const filterOptions: FilterTabOption<HistoryFilter>[] = [
+    { id: 'all', label: 'All', count: allCount },
+    { id: 'ready', label: 'Successful', count: statusCounts.ready },
+    { id: 'failed', label: 'Failed', count: statusCounts.failed },
+    { id: 'building', label: 'Building', count: statusCounts.building },
+  ];
+
   return (
-    <ScreenContainer>
+    <ScreenContainer refreshing={isRefreshing} onRefresh={handleRefresh}>
       <AppHeader
         title="Deployment History"
         subtitle={
-          activeProject
-            ? `Showing deployments for ${activeProject.name}`
+          activeProjectId
+            ? `Showing deployments for ${activeProjectName ?? activeProjectId}`
             : 'Global deployment activity across all projects'
         }
         showBack
       />
 
-      {/* Project Scope Pill (if scoped) */}
-      {activeProject && (
+      {activeProjectId ? (
         <View style={styles.projectPillContainer}>
           <View style={styles.projectPill}>
             <Feather name="folder" size={13} color={colors.blue400} />
-            <Text style={styles.projectPillText}>{activeProject.name}</Text>
+            <Text style={styles.projectPillText}>{activeProjectName ?? activeProjectId}</Text>
             <Pressable
               hitSlop={8}
               onPress={() => setActiveProjectId(undefined)}
@@ -148,19 +178,17 @@ export default function DeploymentHistoryScreen() {
             </Pressable>
           </View>
         </View>
-      )}
+      ) : null}
 
-      {/* Search Bar */}
       <View style={styles.searchSection}>
         <SearchBar
           value={searchQuery}
           onChangeText={setSearchQuery}
-          placeholder="Search by commit, project, or author..."
+          placeholder="Search by commit, project, branch, or SHA..."
           onClear={() => setSearchQuery('')}
         />
       </View>
 
-      {/* Filter Tabs & Sort Toggle Controls */}
       <View style={styles.controlsRow}>
         <View style={styles.filterTabsWrapper}>
           <FilterTabs
@@ -183,21 +211,40 @@ export default function DeploymentHistoryScreen() {
         </Pressable>
       </View>
 
-      {/* Deployment Card List */}
       <View style={styles.listSection}>
-        {displayDeployments.length > 0 ? (
-          displayDeployments.map((deployment) => (
-            <DeploymentCard
-              key={deployment.id}
-              deployment={deployment}
-              onPress={() =>
-                router.push({
-                  pathname: '/deployment/[id]',
-                  params: { id: deployment.id },
-                })
-              }
-            />
-          ))
+        {isLoading ? (
+          <LoadingState message="Loading deployment history…" />
+        ) : error ? (
+          <ErrorState
+            title="Unable to load deployments"
+            message={error}
+            onRetry={() => void loadDeployments(1, false)}
+          />
+        ) : deployments.length > 0 ? (
+          <>
+            {deployments.map((deployment) => (
+              <DeploymentCard
+                key={deployment.id}
+                deployment={deployment}
+                onPress={() =>
+                  router.push({
+                    pathname: '/deployment/[id]',
+                    params: { id: deployment.id },
+                  })
+                }
+              />
+            ))}
+            {pagination.page < pagination.totalPages ? (
+              <Button
+                title={isLoadingMore ? 'Loading…' : 'Load more'}
+                variant="outline"
+                size="md"
+                loading={isLoadingMore}
+                onPress={() => void loadDeployments(pagination.page + 1, true)}
+                style={styles.loadMoreButton}
+              />
+            ) : null}
+          </>
         ) : (
           <EmptyState
             icon="clock"
@@ -216,64 +263,68 @@ export default function DeploymentHistoryScreen() {
   );
 }
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  projectPillContainer: {
-    flexDirection: 'row',
-    marginBottom: Spacing.sm,
-  },
-  projectPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderRadius: BorderRadius.full,
-    borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.3)',
-  },
-  projectPillText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.blue400,
-    fontWeight: '600',
-  },
-  pillClearButton: {
-    padding: 2,
-    marginLeft: 2,
-  },
-  searchSection: {
-    marginBottom: Spacing.sm,
-  },
-  controlsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: Spacing.md,
-    gap: Spacing.sm,
-  },
-  filterTabsWrapper: {
-    flex: 1,
-  },
-  sortButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: colors.gray900,
-    paddingHorizontal: Spacing.sm + 2,
-    paddingVertical: Spacing.xs + 2,
-    borderRadius: BorderRadius.full,
-    borderWidth: 1,
-    borderColor: colors.gray800,
-  },
-  sortButtonPressed: {
-    backgroundColor: colors.gray800,
-  },
-  sortButtonText: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray300,
-    fontWeight: '600',
-  },
-  listSection: {
-    paddingBottom: Spacing.xxl,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    projectPillContainer: {
+      flexDirection: 'row',
+      marginBottom: Spacing.sm,
+    },
+    projectPill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: 'rgba(59, 130, 246, 0.12)',
+      paddingVertical: 5,
+      paddingHorizontal: 10,
+      borderRadius: BorderRadius.full,
+      borderWidth: 1,
+      borderColor: 'rgba(59, 130, 246, 0.3)',
+    },
+    projectPillText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.blue400,
+      fontWeight: '600',
+    },
+    pillClearButton: {
+      padding: 2,
+      marginLeft: 2,
+    },
+    searchSection: {
+      marginBottom: Spacing.sm,
+    },
+    controlsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: Spacing.md,
+      gap: Spacing.sm,
+    },
+    filterTabsWrapper: {
+      flex: 1,
+    },
+    sortButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      backgroundColor: colors.gray900,
+      paddingHorizontal: Spacing.sm + 2,
+      paddingVertical: Spacing.xs + 2,
+      borderRadius: BorderRadius.full,
+      borderWidth: 1,
+      borderColor: colors.gray800,
+    },
+    sortButtonPressed: {
+      backgroundColor: colors.gray800,
+    },
+    sortButtonText: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray300,
+      fontWeight: '600',
+    },
+    listSection: {
+      paddingBottom: Spacing.xxl,
+    },
+    loadMoreButton: {
+      marginTop: Spacing.sm,
+    },
+  });

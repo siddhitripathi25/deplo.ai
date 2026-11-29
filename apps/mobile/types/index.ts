@@ -10,6 +10,7 @@ export * from './deployment';
 export * from './monitoring';
 export * from './profile';
 export * from './project';
+export * from './resources';
 
 // API Response Wrappers
 export interface ApiResponse<T> {
