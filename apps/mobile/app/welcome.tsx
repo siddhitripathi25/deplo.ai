@@ -21,10 +21,12 @@ import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { DeploymentGraphic } from '../components/DeploymentGraphic';
 import { StatusIndicator } from '../components/StatusIndicator';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { useBackendHealth } from '../hooks/useBackendHealth';
 
 export default function WelcomeScreen() {
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { status, data, isLoading, checkHealth } = useBackendHealth();
   const [continuePressed, setContinuePressed] = useState(false);
@@ -178,10 +180,10 @@ export default function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Palette.gray900,
+    backgroundColor: colors.gray900,
   },
   scrollContent: {
     paddingHorizontal: Spacing.xl,
@@ -218,11 +220,11 @@ const styles = StyleSheet.create({
   brandTitle: {
     fontSize: Typography.fontSizes.xl,
     fontWeight: '800',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: Typography.letterSpacing.tight,
   },
   brandAi: {
-    color: Palette.blue500,
+    color: colors.blue500,
   },
   heroSection: {
     marginBottom: Spacing.sm,
@@ -230,23 +232,23 @@ const styles = StyleSheet.create({
   tagline: {
     fontSize: Typography.fontSizes.display - 6,
     fontWeight: '800',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: -1,
     lineHeight: 38,
     marginBottom: Spacing.md,
   },
   taglineHighlight: {
-    color: Palette.blue400,
+    color: colors.blue400,
   },
   subtitle: {
     fontSize: Typography.fontSizes.base,
-    color: Palette.gray300,
+    color: colors.gray300,
     lineHeight: 22,
     letterSpacing: 0.2,
   },
   telemetryCard: {
-    backgroundColor: Palette.gray850,
-    borderColor: Palette.gray800,
+    backgroundColor: colors.gray850,
+    borderColor: colors.gray800,
     marginBottom: Spacing.xl,
   },
   telemetryHeader: {
@@ -262,23 +264,23 @@ const styles = StyleSheet.create({
   telemetryTitle: {
     fontSize: Typography.fontSizes.sm + 1,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
   },
   latencyText: {
     fontSize: Typography.fontSizes.xs,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    color: Palette.emerald400,
+    color: colors.emerald400,
     fontWeight: '600',
   },
   connectionDetails: {
     marginTop: Spacing.sm,
     paddingTop: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: Palette.gray800,
+    borderTopColor: colors.gray800,
   },
   connectionMessage: {
     fontSize: Typography.fontSizes.sm,
-    color: Palette.gray300,
+    color: colors.gray300,
     marginBottom: 4,
   },
   detailsRow: {
@@ -288,20 +290,20 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray500 || '#6B7280',
+    color: colors.gray500 || '#6B7280',
   },
   detailValue: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.emerald400,
+    color: colors.emerald400,
     fontWeight: '600',
   },
   detailDivider: {
-    color: Palette.gray700,
+    color: colors.gray700,
     fontSize: Typography.fontSizes.xs,
   },
   checkingMessage: {
     fontSize: Typography.fontSizes.sm,
-    color: Palette.gray400 || '#9CA3AF',
+    color: colors.gray400 || '#9CA3AF',
     marginTop: Spacing.sm,
     fontStyle: 'italic',
   },
@@ -309,16 +311,16 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
     paddingTop: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: Palette.gray800,
+    borderTopColor: colors.gray800,
   },
   errorMessage: {
     fontSize: Typography.fontSizes.xs + 1,
-    color: Palette.red400,
+    color: colors.red400,
     marginBottom: 4,
   },
   diagnosticHint: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray500 || '#6B7280',
+    color: colors.gray500 || '#6B7280',
     lineHeight: 16,
     marginBottom: Spacing.md,
   },
@@ -335,7 +337,7 @@ const styles = StyleSheet.create({
   },
   footnote: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray500 || '#6B7280',
+    color: colors.gray500 || '#6B7280',
     textAlign: 'center',
     letterSpacing: 0.3,
   },

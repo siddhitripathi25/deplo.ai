@@ -8,7 +8,8 @@
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { Platform, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { MonitorStatus, WebsiteMonitor } from '../types/monitoring';
 import { CardContainer } from './CardContainer';
 import { UptimeBar } from './UptimeBar';
@@ -24,35 +25,35 @@ export function getMonitorStatusConfig(status: MonitorStatus) {
     case 'operational':
       return {
         label: 'Operational',
-        color: Palette.emerald400,
+        color: colors.emerald400,
         bg: 'rgba(16, 185, 129, 0.12)',
         border: 'rgba(16, 185, 129, 0.28)',
-        dotColor: Palette.emerald500,
+        dotColor: colors.emerald500,
       };
     case 'degraded':
       return {
         label: 'Degraded',
-        color: Palette.amber400,
+        color: colors.amber400,
         bg: 'rgba(245, 158, 11, 0.12)',
         border: 'rgba(245, 158, 11, 0.28)',
-        dotColor: Palette.amber500,
+        dotColor: colors.amber500,
       };
     case 'down':
       return {
         label: 'Down',
-        color: Palette.red400,
+        color: colors.red400,
         bg: 'rgba(239, 68, 68, 0.12)',
         border: 'rgba(239, 68, 68, 0.28)',
-        dotColor: Palette.red500,
+        dotColor: colors.red500,
       };
     case 'unknown':
     default:
       return {
         label: 'Unknown',
-        color: Palette.gray400,
+        color: colors.gray400,
         bg: 'rgba(107, 114, 128, 0.12)',
         border: 'rgba(107, 114, 128, 0.28)',
-        dotColor: Palette.gray500,
+        dotColor: colors.gray500,
       };
   }
 }
@@ -62,6 +63,7 @@ export const WebsiteMonitorCard: React.FC<WebsiteMonitorCardProps> = ({
   onPress,
   style,
 }) => {
+  const styles = useThemedStyles(createStyles);
   const statusCfg = getMonitorStatusConfig(monitor.status);
 
   return (
@@ -90,7 +92,7 @@ export const WebsiteMonitorCard: React.FC<WebsiteMonitorCardProps> = ({
 
       {/* Domain Link */}
       <View style={styles.domainRow}>
-        <Feather name="globe" size={12} color={Palette.blue400} />
+        <Feather name="globe" size={12} color={colors.blue400} />
         <Text style={styles.domainText} numberOfLines={1}>
           {monitor.url.replace(/^https?:\/\//, '')}
         </Text>
@@ -133,13 +135,13 @@ export const WebsiteMonitorCard: React.FC<WebsiteMonitorCardProps> = ({
       {/* Footer Details Link */}
       <View style={styles.footerRow}>
         <Text style={styles.viewTelemetryText}>View Latency & Incidents</Text>
-        <Feather name="chevron-right" size={13} color={Palette.gray400} />
+        <Feather name="chevron-right" size={13} color={colors.gray400} />
       </View>
     </CardContainer>
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   card: {
     padding: Spacing.md,
     marginBottom: Spacing.sm + 2,
@@ -165,7 +167,7 @@ const styles = StyleSheet.create({
   monitorName: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: -0.3,
   },
   statusPill: {
@@ -187,19 +189,19 @@ const styles = StyleSheet.create({
   },
   domainText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.blue400,
+    color: colors.blue400,
     fontWeight: '500',
   },
   metricsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Palette.gray900,
+    backgroundColor: colors.gray900,
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: Palette.gray800,
+    borderColor: colors.gray800,
     marginBottom: Spacing.sm,
   },
   metricItem: {
@@ -208,29 +210,29 @@ const styles = StyleSheet.create({
   metricLabel: {
     fontSize: 9,
     fontWeight: '700',
-    color: Palette.gray500,
+    color: colors.gray500,
     letterSpacing: 0.6,
     marginBottom: 2,
   },
   metricValue: {
     fontSize: Typography.fontSizes.sm,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
   metricValueMuted: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     fontWeight: '500',
   },
   textEmerald: {
-    color: Palette.emerald400,
+    color: colors.emerald400,
   },
   textAmber: {
-    color: Palette.amber400,
+    color: colors.amber400,
   },
   textRed: {
-    color: Palette.red400,
+    color: colors.red400,
   },
   uptimeBarWrapper: {
     marginVertical: Spacing.xs,
@@ -246,7 +248,7 @@ const styles = StyleSheet.create({
   },
   viewTelemetryText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     fontWeight: '600',
   },
 });

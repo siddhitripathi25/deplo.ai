@@ -10,7 +10,8 @@
 
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { BorderRadius, Palette, Shadows, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Shadows, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Badge } from './Badge';
 
 export const DeploymentGraphic: React.FC = () => {
@@ -35,7 +36,7 @@ export const DeploymentGraphic: React.FC = () => {
         <View style={styles.pipeline}>
           {/* Step 1: Commit */}
           <View style={styles.step}>
-            <View style={[styles.stepDot, { backgroundColor: Palette.blue500 }]} />
+            <View style={[styles.stepDot, { backgroundColor: colors.blue500 }]} />
             <View style={styles.stepContent}>
               <Text style={styles.stepTitle}>git push origin main</Text>
               <Text style={styles.stepMeta}>commit 8a4c1f · 2m ago</Text>
@@ -47,7 +48,7 @@ export const DeploymentGraphic: React.FC = () => {
 
           {/* Step 2: Build */}
           <View style={styles.step}>
-            <View style={[styles.stepDot, { backgroundColor: Palette.violet500 }]} />
+            <View style={[styles.stepDot, { backgroundColor: colors.violet500 }]} />
             <View style={styles.stepContent}>
               <Text style={styles.stepTitle}>Edge Build & Optimization</Text>
               <Text style={styles.stepMeta}>4.2s · 0 errors</Text>
@@ -59,7 +60,7 @@ export const DeploymentGraphic: React.FC = () => {
 
           {/* Step 3: Deployed */}
           <View style={styles.step}>
-            <View style={[styles.stepDot, { backgroundColor: Palette.emerald500 }]} />
+            <View style={[styles.stepDot, { backgroundColor: colors.emerald500 }]} />
             <View style={styles.stepContent}>
               <Text style={styles.stepTitle}>Deployed to 38 Global Regions</Text>
               <Text style={styles.stepMeta}>Latency: 18ms · SSL Verified</Text>
@@ -71,17 +72,17 @@ export const DeploymentGraphic: React.FC = () => {
         <View style={styles.metricsRow}>
           <View style={styles.metricItem}>
             <Text style={styles.metricLabel}>UPTIME</Text>
-            <Text style={[styles.metricValue, { color: Palette.emerald400 }]}>99.99%</Text>
+            <Text style={[styles.metricValue, { color: colors.emerald400 }]}>99.99%</Text>
           </View>
           <View style={styles.metricDivider} />
           <View style={styles.metricItem}>
             <Text style={styles.metricLabel}>EDGE CACHE</Text>
-            <Text style={[styles.metricValue, { color: Palette.blue400 }]}>98.4%</Text>
+            <Text style={[styles.metricValue, { color: colors.blue400 }]}>98.4%</Text>
           </View>
           <View style={styles.metricDivider} />
           <View style={styles.metricItem}>
             <Text style={styles.metricLabel}>RESPONSE</Text>
-            <Text style={[styles.metricValue, { color: Palette.violet500 }]}>18ms</Text>
+            <Text style={[styles.metricValue, { color: colors.violet500 }]}>18ms</Text>
           </View>
         </View>
       </View>
@@ -89,13 +90,13 @@ export const DeploymentGraphic: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   container: {
     width: '100%',
     marginVertical: Spacing.lg,
   },
   mainCard: {
-    backgroundColor: Palette.gray850,
+    backgroundColor: colors.gray850,
     borderRadius: BorderRadius.xl,
     borderWidth: 1,
     borderColor: 'rgba(55, 65, 81, 0.6)',
@@ -108,7 +109,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: Palette.gray800,
+    borderBottomColor: colors.gray800,
   },
   windowControls: {
     flexDirection: 'row',
@@ -123,7 +124,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.sm,
   },
   headerTitle: {
-    color: Palette.gray300,
+    color: colors.gray300,
     fontSize: Typography.fontSizes.xs,
     fontFamily: 'Courier',
     fontWeight: '600',
@@ -145,19 +146,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   stepTitle: {
-    color: Palette.gray100,
+    color: colors.gray100,
     fontSize: Typography.fontSizes.sm,
     fontWeight: '600',
   },
   stepMeta: {
-    color: Palette.gray500 || '#6B7280',
+    color: colors.gray500 || '#6B7280',
     fontSize: Typography.fontSizes.xs,
     marginTop: 2,
   },
   connector: {
     width: 2,
     height: 14,
-    backgroundColor: Palette.gray700,
+    backgroundColor: colors.gray700,
     marginLeft: 4,
     marginVertical: 2,
   },
@@ -167,7 +168,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.md,
     padding: Spacing.sm + 2,
     borderWidth: 1,
-    borderColor: Palette.gray800,
+    borderColor: colors.gray800,
     alignItems: 'center',
     justifyContent: 'space-around',
   },
@@ -177,7 +178,7 @@ const styles = StyleSheet.create({
   metricLabel: {
     fontSize: 9,
     fontWeight: '700',
-    color: Palette.gray400 || '#9CA3AF',
+    color: colors.gray400 || '#9CA3AF',
     letterSpacing: 0.8,
   },
   metricValue: {
@@ -188,6 +189,6 @@ const styles = StyleSheet.create({
   metricDivider: {
     width: 1,
     height: 20,
-    backgroundColor: Palette.gray700,
+    backgroundColor: colors.gray700,
   },
 });

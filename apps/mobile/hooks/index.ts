@@ -1,7 +1,8 @@
 /**
  * apps/mobile/hooks/index.ts
  *
- * Custom React hooks for deplo.ai.
+ * Shared React hooks for deplo.ai Mobile.
  */
 
 export * from './useBackendHealth';
+export * from './useThemedStyles';

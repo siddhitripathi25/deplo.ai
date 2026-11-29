@@ -7,7 +7,8 @@
 
 import React from 'react';
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Shadows, Spacing } from '../constants/theme';
+import { BorderRadius, Shadows, Spacing, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 
 interface CardContainerProps {
   children: React.ReactNode;
@@ -22,22 +23,23 @@ export const CardContainer: React.FC<CardContainerProps> = ({
   style,
   variant = 'default',
 }) => {
+  const styles = useThemedStyles(createStyles);
   const getVariantStyle = (): ViewStyle => {
     switch (variant) {
       case 'elevated':
         return {
-          backgroundColor: Palette.gray800,
-          borderColor: Palette.gray700,
+          backgroundColor: colors.gray800,
+          borderColor: colors.gray700,
         };
       case 'accent':
         return {
-          backgroundColor: Palette.gray850,
+          backgroundColor: colors.gray850,
           borderColor: 'rgba(59, 130, 246, 0.35)',
         };
       default:
         return {
-          backgroundColor: Palette.gray850,
-          borderColor: Palette.gray750,
+          backgroundColor: colors.gray850,
+          borderColor: colors.gray750,
         };
     }
   };
@@ -62,7 +64,7 @@ export const CardContainer: React.FC<CardContainerProps> = ({
   return <View style={[styles.card, getVariantStyle(), Shadows.subtle, style]}>{children}</View>;
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   card: {
     borderRadius: BorderRadius.lg,
     borderWidth: 1,

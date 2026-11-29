@@ -6,7 +6,8 @@
 
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { Palette, Spacing, Typography } from '../constants/theme';
+import { Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 
 interface LoadingStateProps {
   message?: string;
@@ -17,15 +18,16 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
   message = 'Loading telemetry...',
   style,
 }) => {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={[styles.container, style]}>
-      <ActivityIndicator size="small" color={Palette.blue500} />
+      <ActivityIndicator size="small" color={colors.blue500} />
       <Text style={styles.message}>{message}</Text>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -34,7 +36,7 @@ const styles = StyleSheet.create({
   },
   message: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     fontWeight: '500',
   },
 });

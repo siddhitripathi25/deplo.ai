@@ -7,7 +7,8 @@
 
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
-import { Palette } from '../constants/theme';
+import { ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 
 export type StatusType = 'connected' | 'checking' | 'unavailable' | 'error' | 'idle';
 
@@ -17,6 +18,7 @@ interface StatusIndicatorProps {
 }
 
 export const StatusIndicator: React.FC<StatusIndicatorProps> = ({ status, size = 10 }) => {
+  const styles = useThemedStyles(createStyles);
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -45,14 +47,14 @@ export const StatusIndicator: React.FC<StatusIndicatorProps> = ({ status, size =
   const getColor = () => {
     switch (status) {
       case 'connected':
-        return Palette.emerald500;
+        return colors.emerald500;
       case 'checking':
-        return Palette.blue400;
+        return colors.blue400;
       case 'unavailable':
       case 'error':
-        return Palette.red500;
+        return colors.red500;
       default:
-        return Palette.gray600;
+        return colors.gray600;
     }
   };
 
@@ -90,7 +92,7 @@ export const StatusIndicator: React.FC<StatusIndicatorProps> = ({ status, size =
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',

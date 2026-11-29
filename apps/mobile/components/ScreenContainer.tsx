@@ -8,7 +8,8 @@
 import React from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Palette, Spacing } from '../constants/theme';
+import { Spacing, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 
 interface ScreenContainerProps {
   children: React.ReactNode;
@@ -27,6 +28,7 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
   style,
   contentContainerStyle,
 }) => {
+  const styles = useThemedStyles(createStyles);
   return (
     <SafeAreaView style={[styles.safeArea, style]} edges={['top', 'left', 'right']}>
       {scrollable ? (
@@ -39,8 +41,8 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={onRefresh}
-                tintColor={Palette.blue400}
-                colors={[Palette.blue500]}
+                tintColor={colors.blue400}
+                colors={[colors.blue500]}
               />
             ) : undefined
           }
@@ -54,10 +56,10 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Palette.gray900,
+    backgroundColor: colors.gray900,
   },
   scrollView: {
     flex: 1,

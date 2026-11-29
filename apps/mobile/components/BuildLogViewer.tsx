@@ -8,13 +8,15 @@
 import { Feather } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { BorderRadius, Palette, Spacing } from '../constants/theme';
+import { BorderRadius, Spacing, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 
 interface BuildLogViewerProps {
   logs: string[];
 }
 
 export const BuildLogViewer: React.FC<BuildLogViewerProps> = ({ logs }) => {
+  const styles = useThemedStyles(createStyles);
   const [copied, setCopied] = useState(false);
 
   const handleCopyLogs = () => {
@@ -44,9 +46,9 @@ export const BuildLogViewer: React.FC<BuildLogViewerProps> = ({ logs }) => {
           <Feather
             name={copied ? 'check' : 'copy'}
             size={12}
-            color={copied ? Palette.emerald400 : Palette.gray400}
+            color={copied ? colors.emerald400 : colors.gray400}
           />
-          <Text style={[styles.copyText, copied && { color: Palette.emerald400 }]}>
+          <Text style={[styles.copyText, copied && { color: colors.emerald400 }]}>
             {copied ? 'Copied' : 'Copy'}
           </Text>
         </Pressable>
@@ -87,12 +89,12 @@ export const BuildLogViewer: React.FC<BuildLogViewerProps> = ({ logs }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   terminalContainer: {
-    backgroundColor: Palette.gray950,
+    backgroundColor: colors.gray950,
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
-    borderColor: Palette.gray800,
+    borderColor: colors.gray800,
     overflow: 'hidden',
     marginVertical: Spacing.sm,
   },
@@ -100,11 +102,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Palette.gray900,
+    backgroundColor: colors.gray900,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: Palette.gray800,
+    borderBottomColor: colors.gray800,
   },
   windowDots: {
     flexDirection: 'row',
@@ -117,7 +119,7 @@ const styles = StyleSheet.create({
   },
   terminalTitle: {
     fontSize: 11,
-    color: Palette.gray400,
+    color: colors.gray400,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     fontWeight: '500',
   },
@@ -127,17 +129,17 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    backgroundColor: Palette.gray800,
+    backgroundColor: colors.gray800,
     borderRadius: BorderRadius.xs,
     borderWidth: 1,
-    borderColor: Palette.gray700,
+    borderColor: colors.gray700,
   },
   copyBtnPressed: {
-    backgroundColor: Palette.gray700,
+    backgroundColor: colors.gray700,
   },
   copyText: {
     fontSize: 10,
-    color: Palette.gray300,
+    color: colors.gray300,
     fontWeight: '600',
   },
   logsScroll: {
@@ -154,26 +156,26 @@ const styles = StyleSheet.create({
   },
   lineNumber: {
     fontSize: 11,
-    color: Palette.gray600,
+    color: colors.gray600,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     width: 20,
     textAlign: 'right',
   },
   logText: {
     fontSize: 11,
-    color: Palette.gray300,
+    color: colors.gray300,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     lineHeight: 16,
     flex: 1,
   },
   errorText: {
-    color: Palette.red400,
+    color: colors.red400,
     fontWeight: '600',
   },
   warnText: {
-    color: Palette.amber400,
+    color: colors.amber400,
   },
   infoText: {
-    color: Palette.gray300,
+    color: colors.gray300,
   },
 });

@@ -8,7 +8,8 @@
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { Platform, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Deployment } from '../types/deployment';
 import { timeAgo } from '../utils';
 import { Badge } from './Badge';
@@ -28,6 +29,7 @@ export const DeploymentCard: React.FC<DeploymentCardProps> = ({
   showProjectName = true,
   style,
 }) => {
+  const styles = useThemedStyles(createStyles);
   return (
     <CardContainer onPress={onPress} style={[styles.card, style]}>
       {/* Top Header Row */}
@@ -54,7 +56,7 @@ export const DeploymentCard: React.FC<DeploymentCardProps> = ({
       {/* Meta Bar: Branch, Commit SHA, Duration, Timestamp */}
       <View style={styles.metaRow}>
         <View style={styles.branchGroup}>
-          <Feather name="git-branch" size={12} color={Palette.gray400} />
+          <Feather name="git-branch" size={12} color={colors.gray400} />
           <Text style={styles.branchText} numberOfLines={1}>
             {deployment.branch}
           </Text>
@@ -64,7 +66,7 @@ export const DeploymentCard: React.FC<DeploymentCardProps> = ({
         <View style={styles.timingGroup}>
           {deployment.duration && (
             <View style={styles.durationRow}>
-              <Feather name="clock" size={11} color={Palette.gray500} />
+              <Feather name="clock" size={11} color={colors.gray500} />
               <Text style={styles.durationText}>{deployment.duration}</Text>
               <Text style={styles.dotDivider}>•</Text>
             </View>
@@ -76,7 +78,7 @@ export const DeploymentCard: React.FC<DeploymentCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   card: {
     padding: Spacing.md + 2,
     marginBottom: Spacing.sm + 2,
@@ -97,7 +99,7 @@ const styles = StyleSheet.create({
   projectName: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: -0.3,
   },
   triggerChip: {
@@ -109,12 +111,12 @@ const styles = StyleSheet.create({
   triggerText: {
     fontSize: 9,
     fontWeight: '600',
-    color: Palette.gray400,
+    color: colors.gray400,
     textTransform: 'uppercase',
   },
   commitMessage: {
     fontSize: Typography.fontSizes.sm,
-    color: Palette.gray200,
+    color: colors.gray200,
     lineHeight: 20,
     marginBottom: Spacing.sm,
   },
@@ -132,13 +134,13 @@ const styles = StyleSheet.create({
   },
   branchText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray300,
+    color: colors.gray300,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     maxWidth: 120,
   },
   shaText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray500,
+    color: colors.gray500,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
   timingGroup: {
@@ -152,16 +154,16 @@ const styles = StyleSheet.create({
   },
   durationText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
   dotDivider: {
-    color: Palette.gray700,
+    color: colors.gray700,
     marginHorizontal: 4,
     fontSize: 10,
   },
   timeText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray500,
+    color: colors.gray500,
   },
 });

@@ -8,7 +8,8 @@
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { IncidentStatus, MonitoringIncident } from '../types/monitoring';
 import { CardContainer } from './CardContainer';
 
@@ -21,21 +22,21 @@ function getIncidentStatusConfig(status: IncidentStatus) {
     case 'resolved':
       return {
         label: 'Resolved',
-        color: Palette.emerald400,
+        color: colors.emerald400,
         bg: 'rgba(16, 185, 129, 0.12)',
         border: 'rgba(16, 185, 129, 0.28)',
       };
     case 'investigating':
       return {
         label: 'Investigating',
-        color: Palette.red400,
+        color: colors.red400,
         bg: 'rgba(239, 68, 68, 0.12)',
         border: 'rgba(239, 68, 68, 0.28)',
       };
     case 'identified':
       return {
         label: 'Identified',
-        color: Palette.amber400,
+        color: colors.amber400,
         bg: 'rgba(245, 158, 11, 0.12)',
         border: 'rgba(245, 158, 11, 0.28)',
       };
@@ -43,7 +44,7 @@ function getIncidentStatusConfig(status: IncidentStatus) {
     default:
       return {
         label: 'Monitoring',
-        color: Palette.blue400,
+        color: colors.blue400,
         bg: 'rgba(59, 130, 246, 0.12)',
         border: 'rgba(59, 130, 246, 0.28)',
       };
@@ -51,6 +52,7 @@ function getIncidentStatusConfig(status: IncidentStatus) {
 }
 
 export const IncidentCard: React.FC<IncidentCardProps> = ({ incident }) => {
+  const styles = useThemedStyles(createStyles);
   const statusCfg = getIncidentStatusConfig(incident.status);
 
   return (
@@ -81,7 +83,7 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({ incident }) => {
         <View style={styles.metaItem}>
           <Text style={styles.metaLabel}>DURATION</Text>
           <View style={styles.metaRow}>
-            <Feather name="clock" size={11} color={Palette.gray400} />
+            <Feather name="clock" size={11} color={colors.gray400} />
             <Text style={styles.metaValue}>{incident.duration || 'Ongoing'}</Text>
           </View>
         </View>
@@ -89,7 +91,7 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({ incident }) => {
         <View style={styles.metaItem}>
           <Text style={styles.metaLabel}>AFFECTED COMPONENT</Text>
           <View style={styles.metaRow}>
-            <Feather name="server" size={11} color={Palette.gray400} />
+            <Feather name="server" size={11} color={colors.gray400} />
             <Text style={styles.metaValue} numberOfLines={1}>
               {incident.affectedComponent}
             </Text>
@@ -100,7 +102,7 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({ incident }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   card: {
     padding: Spacing.md,
     marginBottom: Spacing.sm,
@@ -115,7 +117,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: Typography.fontSizes.sm,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     flex: 1,
   },
   badge: {
@@ -131,7 +133,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray300,
+    color: colors.gray300,
     lineHeight: 18,
     marginBottom: Spacing.sm,
   },
@@ -148,7 +150,7 @@ const styles = StyleSheet.create({
   metaLabel: {
     fontSize: 9,
     fontWeight: '700',
-    color: Palette.gray500,
+    color: colors.gray500,
     letterSpacing: 0.6,
     marginBottom: 2,
   },
@@ -159,7 +161,7 @@ const styles = StyleSheet.create({
   },
   metaValue: {
     fontSize: 11,
-    color: Palette.gray300,
+    color: colors.gray300,
     fontWeight: '500',
   },
 });

@@ -28,7 +28,8 @@ import {
   StatusBadge,
   StatusIndicator,
 } from '../../components';
-import { BorderRadius, Palette, Spacing, Typography } from '../../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../../constants/theme';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { mockDashboardMetrics, mockDeployments, mockProjects, mockSystemHealth } from '../../data';
 import { timeAgo } from '../../utils';
 
@@ -40,6 +41,7 @@ function getGreeting(): string {
 }
 
 export default function HomeDashboardScreen() {
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -72,7 +74,7 @@ export default function HomeDashboardScreen() {
           <CardContainer style={styles.metricCard}>
             <View style={styles.metricTopRow}>
               <View style={[styles.metricIconBox, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}>
-                <Feather name="folder" size={16} color={Palette.blue400} />
+                <Feather name="folder" size={16} color={colors.blue400} />
               </View>
               <Text style={styles.metricTrend}>Active</Text>
             </View>
@@ -86,9 +88,9 @@ export default function HomeDashboardScreen() {
           <CardContainer style={styles.metricCard}>
             <View style={styles.metricTopRow}>
               <View style={[styles.metricIconBox, { backgroundColor: 'rgba(16, 185, 129, 0.12)' }]}>
-                <Feather name="check-circle" size={16} color={Palette.emerald400} />
+                <Feather name="check-circle" size={16} color={colors.emerald400} />
               </View>
-              <Text style={[styles.metricTrend, { color: Palette.emerald400 }]}>97.6%</Text>
+              <Text style={[styles.metricTrend, { color: colors.emerald400 }]}>97.6%</Text>
             </View>
             <Text style={styles.metricValue}>{mockDashboardMetrics.successfulDeployments}</Text>
             <Text style={styles.metricLabel}>Successful</Text>
@@ -100,9 +102,9 @@ export default function HomeDashboardScreen() {
           <CardContainer style={styles.metricCard}>
             <View style={styles.metricTopRow}>
               <View style={[styles.metricIconBox, { backgroundColor: 'rgba(239, 68, 68, 0.12)' }]}>
-                <Feather name="alert-circle" size={16} color={Palette.red400} />
+                <Feather name="alert-circle" size={16} color={colors.red400} />
               </View>
-              <Text style={[styles.metricTrend, { color: Palette.red400 }]}>Last 30d</Text>
+              <Text style={[styles.metricTrend, { color: colors.red400 }]}>Last 30d</Text>
             </View>
             <Text style={styles.metricValue}>{mockDashboardMetrics.failedDeployments}</Text>
             <Text style={styles.metricLabel}>Failed Builds</Text>
@@ -114,9 +116,9 @@ export default function HomeDashboardScreen() {
           <CardContainer style={styles.metricCard}>
             <View style={styles.metricTopRow}>
               <View style={[styles.metricIconBox, { backgroundColor: 'rgba(139, 92, 246, 0.12)' }]}>
-                <Feather name="globe" size={16} color={Palette.violet500} />
+                <Feather name="globe" size={16} color={colors.violet500} />
               </View>
-              <Text style={[styles.metricTrend, { color: Palette.violet500 }]}>Live</Text>
+              <Text style={[styles.metricTrend, { color: colors.violet500 }]}>Live</Text>
             </View>
             <Text style={styles.metricValue}>{mockDashboardMetrics.websitesOnline}</Text>
             <Text style={styles.metricLabel}>Sites Online</Text>
@@ -141,19 +143,19 @@ export default function HomeDashboardScreen() {
 
         <View style={styles.healthStatsRow}>
           <View style={styles.healthStatItem}>
-            <View style={[styles.healthDot, { backgroundColor: Palette.emerald500 }]} />
+            <View style={[styles.healthDot, { backgroundColor: colors.emerald500 }]} />
             <Text style={styles.healthStatText}>
               <Text style={styles.healthStatBold}>{mockSystemHealth.websitesOnline}</Text> Online
             </Text>
           </View>
           <View style={styles.healthStatItem}>
-            <View style={[styles.healthDot, { backgroundColor: Palette.gray600 }]} />
+            <View style={[styles.healthDot, { backgroundColor: colors.gray600 }]} />
             <Text style={styles.healthStatText}>
               <Text style={styles.healthStatBold}>{mockSystemHealth.websitesDown}</Text> Down
             </Text>
           </View>
           <View style={styles.healthStatItem}>
-            <Feather name="shield" size={12} color={Palette.blue400} />
+            <Feather name="shield" size={12} color={colors.blue400} />
             <Text style={styles.healthStatText}>Edge Protected</Text>
           </View>
         </View>
@@ -167,7 +169,7 @@ export default function HomeDashboardScreen() {
           style={({ pressed }) => [styles.quickActionBtn, pressed && styles.quickActionPressed]}
         >
           <View style={[styles.quickIcon, { backgroundColor: 'rgba(59, 130, 246, 0.14)' }]}>
-            <Feather name="folder" size={16} color={Palette.blue400} />
+            <Feather name="folder" size={16} color={colors.blue400} />
           </View>
           <Text style={styles.quickActionLabel}>Projects</Text>
         </Pressable>
@@ -177,7 +179,7 @@ export default function HomeDashboardScreen() {
           style={({ pressed }) => [styles.quickActionBtn, pressed && styles.quickActionPressed]}
         >
           <View style={[styles.quickIcon, { backgroundColor: 'rgba(16, 185, 129, 0.14)' }]}>
-            <Feather name="activity" size={16} color={Palette.emerald400} />
+            <Feather name="activity" size={16} color={colors.emerald400} />
           </View>
           <Text style={styles.quickActionLabel}>Monitoring</Text>
         </Pressable>
@@ -187,7 +189,7 @@ export default function HomeDashboardScreen() {
           style={({ pressed }) => [styles.quickActionBtn, pressed && styles.quickActionPressed]}
         >
           <View style={[styles.quickIcon, { backgroundColor: 'rgba(139, 92, 246, 0.14)' }]}>
-            <Feather name="bell" size={16} color={Palette.violet500} />
+            <Feather name="bell" size={16} color={colors.violet500} />
           </View>
           <Text style={styles.quickActionLabel}>Alerts</Text>
         </Pressable>
@@ -223,7 +225,7 @@ export default function HomeDashboardScreen() {
 
           <View style={styles.deploymentMetaRow}>
             <View style={styles.branchGroup}>
-              <Feather name="git-branch" size={12} color={Palette.gray400} />
+              <Feather name="git-branch" size={12} color={colors.gray400} />
               <Text style={styles.branchText}>{deployment.branch}</Text>
               <Text style={styles.shaText}>({deployment.commitSha})</Text>
             </View>
@@ -259,7 +261,7 @@ export default function HomeDashboardScreen() {
 
           <View style={styles.projectBottomRow}>
             <View style={styles.domainRow}>
-              <Feather name="globe" size={12} color={Palette.blue400} />
+              <Feather name="globe" size={12} color={colors.blue400} />
               <Text style={styles.domainText}>{project.productionDomain}</Text>
             </View>
             <Text style={styles.timeText}>{project.lastDeploymentTime}</Text>
@@ -270,19 +272,19 @@ export default function HomeDashboardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   greetingContainer: {
     marginBottom: Spacing.lg,
   },
   greetingText: {
     fontSize: Typography.fontSizes.xl,
     fontWeight: '800',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: -0.6,
   },
   greetingSubtitle: {
     fontSize: Typography.fontSizes.sm,
-    color: Palette.gray400,
+    color: colors.gray400,
     marginTop: 4,
   },
   metricsGrid: {
@@ -315,17 +317,17 @@ const styles = StyleSheet.create({
   metricTrend: {
     fontSize: Typography.fontSizes.xs - 1,
     fontWeight: '600',
-    color: Palette.gray400,
+    color: colors.gray400,
   },
   metricValue: {
     fontSize: Typography.fontSizes.xl,
     fontWeight: '800',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: -0.5,
   },
   metricLabel: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     marginTop: 2,
     fontWeight: '500',
   },
@@ -346,11 +348,11 @@ const styles = StyleSheet.create({
   healthStatusTitle: {
     fontSize: Typography.fontSizes.sm + 1,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
   },
   healthDivider: {
     height: 1,
-    backgroundColor: Palette.gray800,
+    backgroundColor: colors.gray800,
     marginVertical: Spacing.sm + 2,
   },
   healthStatsRow: {
@@ -370,10 +372,10 @@ const styles = StyleSheet.create({
   },
   healthStatText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
   },
   healthStatBold: {
-    color: Palette.white,
+    color: colors.white,
     fontWeight: '700',
   },
   quickActionsRow: {
@@ -383,9 +385,9 @@ const styles = StyleSheet.create({
   },
   quickActionBtn: {
     flex: 1,
-    backgroundColor: Palette.gray850,
+    backgroundColor: colors.gray850,
     borderWidth: 1,
-    borderColor: Palette.gray750,
+    borderColor: colors.gray750,
     borderRadius: BorderRadius.md,
     paddingVertical: Spacing.md,
     alignItems: 'center',
@@ -393,7 +395,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   quickActionPressed: {
-    backgroundColor: Palette.gray800,
+    backgroundColor: colors.gray800,
     transform: [{ scale: 0.98 }],
   },
   quickIcon: {
@@ -406,7 +408,7 @@ const styles = StyleSheet.create({
   quickActionLabel: {
     fontSize: Typography.fontSizes.xs,
     fontWeight: '600',
-    color: Palette.gray200,
+    color: colors.gray200,
   },
   deploymentCard: {
     padding: Spacing.md + 2,
@@ -427,11 +429,11 @@ const styles = StyleSheet.create({
   deploymentProjectName: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
   },
   commitMessage: {
     fontSize: Typography.fontSizes.sm,
-    color: Palette.gray300,
+    color: colors.gray300,
     marginBottom: Spacing.sm,
   },
   deploymentMetaRow: {
@@ -446,17 +448,17 @@ const styles = StyleSheet.create({
   },
   branchText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
   shaText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray500,
+    color: colors.gray500,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
   timeText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray500,
+    color: colors.gray500,
   },
   projectCard: {
     padding: Spacing.md + 2,
@@ -475,11 +477,11 @@ const styles = StyleSheet.create({
   projectName: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
   },
   projectFramework: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     fontWeight: '500',
   },
   projectBottomRow: {
@@ -494,6 +496,6 @@ const styles = StyleSheet.create({
   },
   domainText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.blue400,
+    color: colors.blue400,
   },
 });

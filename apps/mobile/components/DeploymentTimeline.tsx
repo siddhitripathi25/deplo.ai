@@ -8,7 +8,8 @@
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { DeploymentStatus } from '../types/deployment';
 
 interface DeploymentTimelineProps {
@@ -17,6 +18,7 @@ interface DeploymentTimelineProps {
 }
 
 export const DeploymentTimeline: React.FC<DeploymentTimelineProps> = ({ status, duration }) => {
+  const styles = useThemedStyles(createStyles);
   const isFailed = status === 'failed';
   const isCancelled = status === 'cancelled';
   const isBuilding = status === 'building';
@@ -31,7 +33,7 @@ export const DeploymentTimeline: React.FC<DeploymentTimelineProps> = ({ status, 
         {/* Step 1: Queued */}
         <View style={styles.step}>
           <View style={[styles.stepIconBox, styles.stepCompleted]}>
-            <Feather name="check" size={12} color={Palette.emerald400} />
+            <Feather name="check" size={12} color={colors.emerald400} />
           </View>
           <Text style={styles.stepLabel}>Queued</Text>
         </View>
@@ -53,13 +55,13 @@ export const DeploymentTimeline: React.FC<DeploymentTimelineProps> = ({ status, 
             ]}
           >
             {isReady ? (
-              <Feather name="check" size={12} color={Palette.emerald400} />
+              <Feather name="check" size={12} color={colors.emerald400} />
             ) : isBuilding ? (
-              <Feather name="loader" size={12} color={Palette.blue400} />
+              <Feather name="loader" size={12} color={colors.blue400} />
             ) : isFailed ? (
-              <Feather name="x" size={12} color={Palette.red400} />
+              <Feather name="x" size={12} color={colors.red400} />
             ) : (
-              <Feather name="circle" size={8} color={Palette.gray600} />
+              <Feather name="circle" size={8} color={colors.gray600} />
             )}
           </View>
           <Text
@@ -93,13 +95,13 @@ export const DeploymentTimeline: React.FC<DeploymentTimelineProps> = ({ status, 
             ]}
           >
             {isReady ? (
-              <Feather name="globe" size={12} color={Palette.emerald400} />
+              <Feather name="globe" size={12} color={colors.emerald400} />
             ) : isFailed ? (
-              <Feather name="alert-triangle" size={12} color={Palette.red400} />
+              <Feather name="alert-triangle" size={12} color={colors.red400} />
             ) : isCancelled ? (
-              <Feather name="slash" size={12} color={Palette.gray500} />
+              <Feather name="slash" size={12} color={colors.gray500} />
             ) : (
-              <Feather name="circle" size={8} color={Palette.gray600} />
+              <Feather name="circle" size={8} color={colors.gray600} />
             )}
           </View>
           <Text
@@ -116,7 +118,7 @@ export const DeploymentTimeline: React.FC<DeploymentTimelineProps> = ({ status, 
 
       {duration && (
         <View style={styles.durationBanner}>
-          <Feather name="clock" size={12} color={Palette.gray400} />
+          <Feather name="clock" size={12} color={colors.gray400} />
           <Text style={styles.durationText}>Total Pipeline Duration: {duration}</Text>
         </View>
       )}
@@ -124,19 +126,19 @@ export const DeploymentTimeline: React.FC<DeploymentTimelineProps> = ({ status, 
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   container: {
-    backgroundColor: Palette.gray850,
+    backgroundColor: colors.gray850,
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
-    borderColor: Palette.gray750,
+    borderColor: colors.gray750,
     padding: Spacing.base,
     marginVertical: Spacing.sm,
   },
   title: {
     fontSize: 10,
     fontWeight: '700',
-    color: Palette.gray500,
+    color: colors.gray500,
     letterSpacing: 0.8,
     marginBottom: Spacing.md,
   },
@@ -161,50 +163,50 @@ const styles = StyleSheet.create({
   },
   stepCompleted: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderColor: Palette.emerald500,
+    borderColor: colors.emerald500,
   },
   stepActive: {
     backgroundColor: 'rgba(59, 130, 246, 0.2)',
-    borderColor: Palette.blue500,
+    borderColor: colors.blue500,
   },
   stepFailed: {
     backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    borderColor: Palette.red500,
+    borderColor: colors.red500,
   },
   stepPending: {
-    backgroundColor: Palette.gray900,
-    borderColor: Palette.gray700,
+    backgroundColor: colors.gray900,
+    borderColor: colors.gray700,
   },
   stepLabel: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     fontWeight: '500',
     textAlign: 'center',
   },
   stepLabelActive: {
-    color: Palette.blue400,
+    color: colors.blue400,
     fontWeight: '700',
   },
   stepLabelSuccess: {
-    color: Palette.emerald400,
+    color: colors.emerald400,
     fontWeight: '700',
   },
   stepLabelFailed: {
-    color: Palette.red400,
+    color: colors.red400,
     fontWeight: '700',
   },
   connector: {
     flex: 1,
     height: 2,
-    backgroundColor: Palette.gray800,
+    backgroundColor: colors.gray800,
     marginBottom: 20,
     marginHorizontal: 4,
   },
   connectorActive: {
-    backgroundColor: Palette.blue500,
+    backgroundColor: colors.blue500,
   },
   connectorFailed: {
-    backgroundColor: Palette.red500,
+    backgroundColor: colors.red500,
   },
   durationBanner: {
     flexDirection: 'row',
@@ -214,11 +216,11 @@ const styles = StyleSheet.create({
     marginTop: Spacing.md,
     paddingTop: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: Palette.gray800,
+    borderTopColor: colors.gray800,
   },
   durationText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     fontWeight: '500',
   },
 });

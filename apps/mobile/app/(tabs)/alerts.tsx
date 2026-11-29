@@ -18,13 +18,15 @@ import {
   FilterTabOption,
   ScreenContainer,
 } from '../../components';
-import { BorderRadius, Palette, Spacing } from '../../constants/theme';
+import { BorderRadius, Spacing, ThemePalette } from '../../constants/theme';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { mockAlerts } from '../../data/mockAlerts';
 import { AlertItem } from '../../types/alerts';
 
 type AlertFilter = 'all' | 'unread' | 'deployments' | 'monitoring';
 
 export default function AlertsScreen() {
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const [alerts, setAlerts] = useState<AlertItem[]>(mockAlerts);
   const [selectedFilter, setSelectedFilter] = useState<AlertFilter>('all');
@@ -118,7 +120,7 @@ export default function AlertsScreen() {
         hitSlop={8}
         style={({ pressed }) => [styles.markAllBtn, pressed && styles.markAllBtnPressed]}
       >
-        <Feather name="check-square" size={13} color={Palette.blue400} />
+        <Feather name="check-square" size={13} color={colors.blue400} />
         <Text style={styles.markAllText}>Mark all read</Text>
       </Pressable>
     ) : null;
@@ -177,7 +179,7 @@ export default function AlertsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   markAllBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -195,7 +197,7 @@ const styles = StyleSheet.create({
   markAllText: {
     fontSize: 11,
     fontWeight: '600',
-    color: Palette.blue400,
+    color: colors.blue400,
   },
   filterSection: {
     marginBottom: Spacing.md,

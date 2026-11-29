@@ -8,7 +8,8 @@
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { AlertItem, AlertSeverity } from '../types/alerts';
 import { timeAgo } from '../utils';
 import { CardContainer } from './CardContainer';
@@ -25,21 +26,21 @@ function getSeverityConfig(severity: AlertSeverity) {
     case 'critical':
       return {
         icon: 'alert-octagon' as const,
-        color: Palette.red400,
+        color: colors.red400,
         bg: 'rgba(239, 68, 68, 0.12)',
         border: 'rgba(239, 68, 68, 0.25)',
       };
     case 'warning':
       return {
         icon: 'alert-triangle' as const,
-        color: Palette.amber400,
+        color: colors.amber400,
         bg: 'rgba(245, 158, 11, 0.12)',
         border: 'rgba(245, 158, 11, 0.25)',
       };
     case 'success':
       return {
         icon: 'check-circle' as const,
-        color: Palette.emerald400,
+        color: colors.emerald400,
         bg: 'rgba(16, 185, 129, 0.12)',
         border: 'rgba(16, 185, 129, 0.25)',
       };
@@ -47,7 +48,7 @@ function getSeverityConfig(severity: AlertSeverity) {
     default:
       return {
         icon: 'info' as const,
-        color: Palette.blue400,
+        color: colors.blue400,
         bg: 'rgba(59, 130, 246, 0.12)',
         border: 'rgba(59, 130, 246, 0.25)',
       };
@@ -55,6 +56,7 @@ function getSeverityConfig(severity: AlertSeverity) {
 }
 
 export const AlertCard: React.FC<AlertCardProps> = ({ alert, onPress, onMarkAsRead, style }) => {
+  const styles = useThemedStyles(createStyles);
   const sevCfg = getSeverityConfig(alert.severity);
 
   return (
@@ -97,7 +99,7 @@ export const AlertCard: React.FC<AlertCardProps> = ({ alert, onPress, onMarkAsRe
               <Feather
                 name={alert.category === 'monitoring' ? 'activity' : 'layers'}
                 size={11}
-                color={Palette.gray400}
+                color={colors.gray400}
               />
               <Text style={styles.projectName}>{alert.projectName}</Text>
             </View>
@@ -118,7 +120,7 @@ export const AlertCard: React.FC<AlertCardProps> = ({ alert, onPress, onMarkAsRe
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   card: {
     padding: Spacing.md,
     marginBottom: Spacing.sm + 2,
@@ -153,7 +155,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: Typography.fontSizes.sm,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     flex: 1,
     marginRight: Spacing.sm,
   },
@@ -166,15 +168,15 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: Palette.blue500,
+    backgroundColor: colors.blue500,
   },
   timeText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray500,
+    color: colors.gray500,
   },
   description: {
     fontSize: Typography.fontSizes.xs + 1,
-    color: Palette.gray300,
+    color: colors.gray300,
     lineHeight: 18,
     marginBottom: Spacing.sm,
   },
@@ -193,7 +195,7 @@ const styles = StyleSheet.create({
   },
   projectName: {
     fontSize: 11,
-    color: Palette.gray300,
+    color: colors.gray300,
     fontWeight: '600',
   },
   categoryPill: {
@@ -205,7 +207,7 @@ const styles = StyleSheet.create({
   categoryText: {
     fontSize: 9,
     fontWeight: '700',
-    color: Palette.gray400,
+    color: colors.gray400,
     letterSpacing: 0.5,
   },
   markReadBtn: {
@@ -215,6 +217,6 @@ const styles = StyleSheet.create({
   markReadText: {
     fontSize: 10,
     fontWeight: '600',
-    color: Palette.blue400,
+    color: colors.blue400,
   },
 });

@@ -180,3 +180,89 @@ export const Shadows = {
     elevation: 6,
   },
 } as const;
+
+/**
+ * Runtime theme palette.
+ *
+ * Palette keys mirror the static brand palette so existing screens can read
+ * theme-aware colors without changing their visual language. Semantic keys
+ * (text, surface, border, ...) are added for new components.
+ */
+export type ThemeMode = 'dark' | 'light';
+type PaletteKey = keyof typeof Palette;
+
+export type ThemePalette = Record<PaletteKey, string> & {
+  text: string;
+  textSecondary: string;
+  textMuted: string;
+  surface: string;
+  surfaceAlt: string;
+  background: string;
+  border: string;
+  borderSubtle: string;
+  onAccent: string;
+};
+
+const darkSemantic = {
+  text: Palette.white,
+  textSecondary: Palette.gray300,
+  textMuted: Palette.gray400,
+  surface: Palette.gray850,
+  surfaceAlt: Palette.gray900,
+  background: Palette.gray900,
+  border: Palette.gray700,
+  borderSubtle: Palette.gray800,
+  onAccent: Palette.white,
+};
+
+const lightSemantic = {
+  text: '#111827',
+  textSecondary: '#374151',
+  textMuted: '#6B7280',
+  surface: Palette.white,
+  surfaceAlt: Palette.gray50,
+  background: Palette.gray50,
+  border: Palette.gray300,
+  borderSubtle: Palette.gray200,
+  onAccent: Palette.white,
+};
+
+/** Light-mode overrides. Brand hues are darkened slightly for contrast on light surfaces. */
+const lightBrand: Record<PaletteKey, string> = {
+  ...Palette,
+  gray950: Palette.white,
+  gray900: Palette.gray50,
+  gray850: Palette.white,
+  gray800: Palette.gray100,
+  gray750: Palette.gray200,
+  gray700: Palette.gray300,
+  gray600: Palette.gray400,
+  gray500: Palette.gray500,
+  gray400: Palette.gray600,
+  gray300: Palette.gray700,
+  gray200: Palette.gray800,
+  gray100: Palette.gray900,
+  gray50: Palette.gray50,
+  white: '#111827',
+  blue500: Palette.blue600,
+  blue600: '#1D4ED8',
+  blue400: '#1D4ED8',
+  violet500: Palette.violet600,
+  violet600: '#6D28D9',
+  indigo500: Palette.indigo500,
+  emerald500: '#059669',
+  emerald400: '#059669',
+  amber500: '#D97706',
+  amber400: '#B45309',
+  red500: '#DC2626',
+  red400: '#DC2626',
+  cyan500: '#0891B2',
+};
+
+export const darkPalette: ThemePalette = { ...Palette, ...darkSemantic };
+
+export const lightPalette: ThemePalette = { ...lightBrand, ...lightSemantic };
+
+export function getThemePalette(mode: ThemeMode): ThemePalette {
+  return mode === 'light' ? lightPalette : darkPalette;
+}

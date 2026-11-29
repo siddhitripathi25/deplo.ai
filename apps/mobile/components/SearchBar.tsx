@@ -8,7 +8,8 @@
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, StyleSheet, TextInput, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 
 interface SearchBarProps {
   value: string;
@@ -25,6 +26,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   onClear,
   style,
 }) => {
+  const styles = useThemedStyles(createStyles);
   const [isFocused, setIsFocused] = React.useState(false);
 
   const handleClear = () => {
@@ -37,7 +39,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       <Feather
         name="search"
         size={16}
-        color={isFocused ? Palette.blue400 : Palette.gray400}
+        color={isFocused ? colors.blue400 : colors.gray400}
         style={styles.searchIcon}
       />
 
@@ -45,7 +47,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={Palette.gray500}
+        placeholderTextColor={colors.gray500}
         style={styles.input}
         autoCapitalize="none"
         autoCorrect={false}
@@ -60,35 +62,35 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           hitSlop={8}
           style={({ pressed }) => [styles.clearButton, pressed && styles.clearButtonPressed]}
         >
-          <Feather name="x" size={14} color={Palette.gray300} />
+          <Feather name="x" size={14} color={colors.gray300} />
         </Pressable>
       )}
     </View>
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.gray850,
+    backgroundColor: colors.gray850,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: Palette.gray750,
+    borderColor: colors.gray750,
     paddingHorizontal: Spacing.md,
     height: 42,
     marginBottom: Spacing.sm,
   },
   containerFocused: {
-    borderColor: Palette.blue500,
-    backgroundColor: Palette.gray900,
+    borderColor: colors.blue500,
+    backgroundColor: colors.gray900,
   },
   searchIcon: {
     marginRight: Spacing.sm,
   },
   input: {
     flex: 1,
-    color: Palette.white,
+    color: colors.white,
     fontSize: Typography.fontSizes.sm,
     paddingVertical: 0,
   },
@@ -96,12 +98,12 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: Palette.gray700,
+    backgroundColor: colors.gray700,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: Spacing.xs,
   },
   clearButtonPressed: {
-    backgroundColor: Palette.gray600,
+    backgroundColor: colors.gray600,
   },
 });

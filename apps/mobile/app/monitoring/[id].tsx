@@ -23,10 +23,12 @@ import {
   UptimeBar,
 } from '../../components';
 import { getMonitorStatusConfig } from '../../components/WebsiteMonitorCard';
-import { BorderRadius, Palette, Spacing, Typography } from '../../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../../constants/theme';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { mockWebsites } from '../../data/mockMonitoring';
 
 export default function WebsiteMonitoringDetailScreen() {
+  const styles = useThemedStyles(createStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
@@ -112,10 +114,10 @@ export default function WebsiteMonitoringDetailScreen() {
           onPress={handleOpenUrl}
         >
           <View style={styles.urlContent}>
-            <Feather name="globe" size={14} color={Palette.blue400} />
+            <Feather name="globe" size={14} color={colors.blue400} />
             <Text style={styles.urlText}>{monitor.url}</Text>
           </View>
-          <Feather name="external-link" size={14} color={Palette.gray400} />
+          <Feather name="external-link" size={14} color={colors.gray400} />
         </Pressable>
 
         {/* Metrics Grid */}
@@ -147,7 +149,7 @@ export default function WebsiteMonitoringDetailScreen() {
           <View style={styles.metricItem}>
             <Text style={styles.metricLabel}>SSL STATUS</Text>
             <View style={styles.sslRow}>
-              <Feather name="shield" size={12} color={Palette.emerald400} />
+              <Feather name="shield" size={12} color={colors.emerald400} />
               <Text style={styles.sslText}>Valid ({monitor.sslExpiresInDays}d)</Text>
             </View>
           </View>
@@ -158,7 +160,7 @@ export default function WebsiteMonitoringDetailScreen() {
       <View style={styles.actionButtonsRow}>
         <Button
           title="Visit Website"
-          icon={<Feather name="external-link" size={14} color={Palette.gray200} />}
+          icon={<Feather name="external-link" size={14} color={colors.gray200} />}
           variant="secondary"
           size="sm"
           onPress={handleOpenUrl}
@@ -166,7 +168,7 @@ export default function WebsiteMonitoringDetailScreen() {
         />
         <Button
           title="View Project"
-          icon={<Feather name="folder" size={14} color={Palette.gray200} />}
+          icon={<Feather name="folder" size={14} color={colors.gray200} />}
           variant="secondary"
           size="sm"
           onPress={handleViewProject}
@@ -198,11 +200,11 @@ export default function WebsiteMonitoringDetailScreen() {
 
         <View style={styles.uptimeMeta}>
           <View style={styles.uptimeMetaItem}>
-            <Feather name="clock" size={11} color={Palette.gray500} />
+            <Feather name="clock" size={11} color={colors.gray500} />
             <Text style={styles.uptimeMetaText}>Checked {monitor.lastChecked}</Text>
           </View>
           <View style={styles.uptimeMetaItem}>
-            <Feather name="map-pin" size={11} color={Palette.gray500} />
+            <Feather name="map-pin" size={11} color={colors.gray500} />
             <Text style={styles.uptimeMetaText}>Edge Node: us-east-1</Text>
           </View>
         </View>
@@ -228,7 +230,7 @@ export default function WebsiteMonitoringDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   overviewCard: {
     padding: Spacing.md,
     marginTop: Spacing.xs,
@@ -253,7 +255,7 @@ const styles = StyleSheet.create({
   monitorTitle: {
     fontSize: Typography.fontSizes.lg,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: -0.3,
   },
   statusPill: {
@@ -285,16 +287,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Palette.gray900,
+    backgroundColor: colors.gray900,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm + 2,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: Palette.gray800,
+    borderColor: colors.gray800,
     marginBottom: Spacing.md,
   },
   urlRowPressed: {
-    backgroundColor: Palette.gray800,
+    backgroundColor: colors.gray800,
   },
   urlContent: {
     flexDirection: 'row',
@@ -304,7 +306,7 @@ const styles = StyleSheet.create({
   },
   urlText: {
     fontSize: Typography.fontSizes.sm,
-    color: Palette.blue400,
+    color: colors.blue400,
     fontWeight: '600',
   },
   metricsGrid: {
@@ -313,7 +315,7 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     paddingTop: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: Palette.gray800,
+    borderTopColor: colors.gray800,
   },
   metricItem: {
     width: '45%',
@@ -321,13 +323,13 @@ const styles = StyleSheet.create({
   metricLabel: {
     fontSize: 9,
     fontWeight: '700',
-    color: Palette.gray500,
+    color: colors.gray500,
     letterSpacing: 0.6,
     marginBottom: 2,
   },
   metricValue: {
     fontSize: Typography.fontSizes.sm,
-    color: Palette.gray200,
+    color: colors.gray200,
     fontWeight: '700',
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
@@ -338,14 +340,14 @@ const styles = StyleSheet.create({
   },
   sslText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.emerald400,
+    color: colors.emerald400,
     fontWeight: '600',
   },
   textEmerald: {
-    color: Palette.emerald400,
+    color: colors.emerald400,
   },
   textRed: {
-    color: Palette.red400,
+    color: colors.red400,
   },
   actionButtonsRow: {
     flexDirection: 'row',
@@ -375,7 +377,7 @@ const styles = StyleSheet.create({
   },
   uptimeMetaText: {
     fontSize: 10,
-    color: Palette.gray500,
+    color: colors.gray500,
   },
   bottomSpacer: {
     height: Spacing.xxl,

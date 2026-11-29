@@ -8,7 +8,8 @@
 import { Feather } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { ResponseTimePoint } from '../types/monitoring';
 
 interface ResponseTimeChartProps {
@@ -18,6 +19,7 @@ interface ResponseTimeChartProps {
 }
 
 export const ResponseTimeChart: React.FC<ResponseTimeChartProps> = ({ data, averageMs, style }) => {
+  const styles = useThemedStyles(createStyles);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const maxMs = Math.max(...data.map((d) => d.responseTimeMs), 100);
@@ -43,7 +45,7 @@ export const ResponseTimeChart: React.FC<ResponseTimeChartProps> = ({ data, aver
         </View>
 
         <View style={styles.avgBadge}>
-          <Feather name="activity" size={11} color={Palette.blue400} />
+          <Feather name="activity" size={11} color={colors.blue400} />
           <Text style={styles.avgBadgeText}>Avg: {averageMs}ms</Text>
         </View>
       </View>
@@ -102,15 +104,15 @@ export const ResponseTimeChart: React.FC<ResponseTimeChartProps> = ({ data, aver
       {/* Footer Legend */}
       <View style={styles.footerLegend}>
         <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: Palette.blue500 }]} />
+          <View style={[styles.legendDot, { backgroundColor: colors.blue500 }]} />
           <Text style={styles.legendText}>Normal (&lt;250ms)</Text>
         </View>
         <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: Palette.amber500 }]} />
+          <View style={[styles.legendDot, { backgroundColor: colors.amber500 }]} />
           <Text style={styles.legendText}>Degraded (&gt;250ms)</Text>
         </View>
         <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: Palette.red500 }]} />
+          <View style={[styles.legendDot, { backgroundColor: colors.red500 }]} />
           <Text style={styles.legendText}>Timeout</Text>
         </View>
       </View>
@@ -118,12 +120,12 @@ export const ResponseTimeChart: React.FC<ResponseTimeChartProps> = ({ data, aver
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   container: {
-    backgroundColor: Palette.gray900,
+    backgroundColor: colors.gray900,
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
-    borderColor: Palette.gray800,
+    borderColor: colors.gray800,
     padding: Spacing.md,
     marginVertical: Spacing.sm,
   },
@@ -136,7 +138,7 @@ const styles = StyleSheet.create({
   metricLabel: {
     fontSize: 10,
     fontWeight: '700',
-    color: Palette.gray500,
+    color: colors.gray500,
     letterSpacing: 0.6,
     marginBottom: 4,
   },
@@ -148,13 +150,13 @@ const styles = StyleSheet.create({
   primaryValue: {
     fontSize: Typography.fontSizes.xl,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     letterSpacing: -0.5,
   },
   timeLabel: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
   },
   avgBadge: {
     flexDirection: 'row',
@@ -170,7 +172,7 @@ const styles = StyleSheet.create({
   avgBadgeText: {
     fontSize: 11,
     fontWeight: '600',
-    color: Palette.blue400,
+    color: colors.blue400,
   },
   chartArea: {
     height: 140,
@@ -218,17 +220,17 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.xs,
   },
   barNormal: {
-    backgroundColor: Palette.blue500,
+    backgroundColor: colors.blue500,
   },
   barDegraded: {
-    backgroundColor: Palette.amber500,
+    backgroundColor: colors.amber500,
   },
   barTimeout: {
-    backgroundColor: Palette.red500,
+    backgroundColor: colors.red500,
   },
   barSelected: {
-    backgroundColor: Palette.white,
-    shadowColor: Palette.blue400,
+    backgroundColor: colors.white,
+    shadowColor: colors.blue400,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: 6,
@@ -236,12 +238,12 @@ const styles = StyleSheet.create({
   },
   xLabel: {
     fontSize: 9,
-    color: Palette.gray500,
+    color: colors.gray500,
     marginTop: 4,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
   xLabelSelected: {
-    color: Palette.white,
+    color: colors.white,
     fontWeight: '700',
   },
   footerLegend: {
@@ -251,7 +253,7 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     paddingTop: Spacing.xs,
     borderTopWidth: 1,
-    borderTopColor: Palette.gray800,
+    borderTopColor: colors.gray800,
   },
   legendItem: {
     flexDirection: 'row',
@@ -265,6 +267,6 @@ const styles = StyleSheet.create({
   },
   legendText: {
     fontSize: 10,
-    color: Palette.gray400,
+    color: colors.gray400,
   },
 });

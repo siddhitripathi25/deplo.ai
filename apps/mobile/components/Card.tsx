@@ -7,7 +7,8 @@
 
 import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Shadows, Spacing } from '../constants/theme';
+import { BorderRadius, Shadows, Spacing, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 
 interface CardProps {
   children: React.ReactNode;
@@ -16,12 +17,13 @@ interface CardProps {
 }
 
 export const Card: React.FC<CardProps> = ({ children, style, variant = 'surface' }) => {
+  const styles = useThemedStyles(createStyles);
   const getVariantStyle = (): ViewStyle => {
     switch (variant) {
       case 'elevated':
         return {
-          backgroundColor: Palette.gray800,
-          borderColor: Palette.gray700,
+          backgroundColor: colors.gray800,
+          borderColor: colors.gray700,
         };
       case 'glass':
         return {
@@ -30,8 +32,8 @@ export const Card: React.FC<CardProps> = ({ children, style, variant = 'surface'
         };
       default:
         return {
-          backgroundColor: Palette.gray850,
-          borderColor: Palette.gray750,
+          backgroundColor: colors.gray850,
+          borderColor: colors.gray750,
         };
     }
   };
@@ -39,7 +41,7 @@ export const Card: React.FC<CardProps> = ({ children, style, variant = 'surface'
   return <View style={[styles.card, getVariantStyle(), Shadows.subtle, style]}>{children}</View>;
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   card: {
     borderRadius: BorderRadius.lg,
     borderWidth: 1,

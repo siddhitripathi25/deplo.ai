@@ -7,7 +7,8 @@
 
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { DeploymentStatus } from '../types/deployment';
 
 interface StatusBadgeProps {
@@ -16,37 +17,38 @@ interface StatusBadgeProps {
 }
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, style }) => {
+  const styles = useThemedStyles(createStyles);
   const getStatusConfig = () => {
     switch (status) {
       case 'ready':
         return {
           label: 'Ready',
-          dotColor: Palette.emerald500,
-          textColor: Palette.emerald400,
+          dotColor: colors.emerald500,
+          textColor: colors.emerald400,
           bg: 'rgba(16, 185, 129, 0.12)',
           border: 'rgba(16, 185, 129, 0.3)',
         };
       case 'building':
         return {
           label: 'Building',
-          dotColor: Palette.blue400,
-          textColor: Palette.blue400,
+          dotColor: colors.blue400,
+          textColor: colors.blue400,
           bg: 'rgba(59, 130, 246, 0.12)',
           border: 'rgba(59, 130, 246, 0.3)',
         };
       case 'failed':
         return {
           label: 'Failed',
-          dotColor: Palette.red500,
-          textColor: Palette.red400,
+          dotColor: colors.red500,
+          textColor: colors.red400,
           bg: 'rgba(239, 68, 68, 0.12)',
           border: 'rgba(239, 68, 68, 0.3)',
         };
       case 'queued':
         return {
           label: 'Queued',
-          dotColor: Palette.amber500,
-          textColor: Palette.amber400,
+          dotColor: colors.amber500,
+          textColor: colors.amber400,
           bg: 'rgba(245, 158, 11, 0.12)',
           border: 'rgba(245, 158, 11, 0.3)',
         };
@@ -54,8 +56,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, style }) => {
       default:
         return {
           label: 'Cancelled',
-          dotColor: Palette.gray500,
-          textColor: Palette.gray400,
+          dotColor: colors.gray500,
+          textColor: colors.gray400,
           bg: 'rgba(75, 85, 99, 0.15)',
           border: 'rgba(75, 85, 99, 0.3)',
         };
@@ -81,7 +83,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, style }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',

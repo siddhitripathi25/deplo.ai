@@ -6,7 +6,8 @@
 
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 
 export interface FilterTabOption<T extends string = string> {
   id: T;
@@ -27,6 +28,7 @@ export function FilterTabs<T extends string = string>({
   onSelect,
   style,
 }: FilterTabsProps<T>) {
+  const styles = useThemedStyles(createStyles);
   return (
     <ScrollView
       horizontal
@@ -74,7 +76,7 @@ export function FilterTabs<T extends string = string>({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   scrollContent: {
     flexDirection: 'row',
     gap: Spacing.xs + 2,
@@ -92,11 +94,11 @@ const styles = StyleSheet.create({
   },
   pillSelected: {
     backgroundColor: 'rgba(59, 130, 246, 0.15)',
-    borderColor: Palette.blue500,
+    borderColor: colors.blue500,
   },
   pillUnselected: {
-    backgroundColor: Palette.gray850,
-    borderColor: Palette.gray750,
+    backgroundColor: colors.gray850,
+    borderColor: colors.gray750,
   },
   pillPressed: {
     opacity: 0.8,
@@ -106,10 +108,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   labelSelected: {
-    color: Palette.blue400,
+    color: colors.blue400,
   },
   labelUnselected: {
-    color: Palette.gray300,
+    color: colors.gray300,
   },
   countBadge: {
     paddingHorizontal: 5,
@@ -117,19 +119,19 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.full,
   },
   countBadgeSelected: {
-    backgroundColor: Palette.blue500,
+    backgroundColor: colors.blue500,
   },
   countBadgeUnselected: {
-    backgroundColor: Palette.gray750,
+    backgroundColor: colors.gray750,
   },
   countText: {
     fontSize: 10,
     fontWeight: '700',
   },
   countTextSelected: {
-    color: Palette.white,
+    color: colors.white,
   },
   countTextUnselected: {
-    color: Palette.gray400,
+    color: colors.gray400,
   },
 });

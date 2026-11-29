@@ -7,7 +7,8 @@
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { Palette, Spacing, Typography } from '../constants/theme';
+import { Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 
 interface SectionHeaderProps {
   title: string;
@@ -24,6 +25,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   onActionPress,
   style,
 }) => {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={[styles.container, style]}>
       <View style={styles.textGroup}>
@@ -38,14 +40,14 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           style={({ pressed }) => [styles.actionButton, pressed && styles.actionPressed]}
         >
           <Text style={styles.actionText}>{actionText}</Text>
-          <Feather name="chevron-right" size={14} color={Palette.blue400} />
+          <Feather name="chevron-right" size={14} color={colors.blue400} />
         </Pressable>
       )}
     </View>
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -59,12 +61,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: Typography.fontSizes.md,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: -0.3,
   },
   subtitle: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     marginTop: 2,
   },
   actionButton: {
@@ -80,6 +82,6 @@ const styles = StyleSheet.create({
   actionText: {
     fontSize: Typography.fontSizes.xs,
     fontWeight: '600',
-    color: Palette.blue400,
+    color: colors.blue400,
   },
 });

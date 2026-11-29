@@ -7,7 +7,8 @@
 
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Typography } from '../constants/theme';
+import { BorderRadius, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { MonitorStatus, UptimeCheckPoint } from '../types/monitoring';
 
 interface UptimeBarProps {
@@ -20,14 +21,14 @@ interface UptimeBarProps {
 function getStatusColor(status: MonitorStatus): string {
   switch (status) {
     case 'operational':
-      return Palette.emerald500;
+      return colors.emerald500;
     case 'degraded':
-      return Palette.amber500;
+      return colors.amber500;
     case 'down':
-      return Palette.red500;
+      return colors.red500;
     case 'unknown':
     default:
-      return Palette.gray600;
+      return colors.gray600;
   }
 }
 
@@ -37,6 +38,7 @@ export const UptimeBar: React.FC<UptimeBarProps> = ({
   uptimePercentage,
   style,
 }) => {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={[styles.container, style]}>
       {/* Bars Row */}
@@ -68,7 +70,7 @@ export const UptimeBar: React.FC<UptimeBarProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   container: {
     width: '100%',
   },
@@ -93,12 +95,12 @@ const styles = StyleSheet.create({
   },
   labelText: {
     fontSize: 10,
-    color: Palette.gray500,
+    color: colors.gray500,
     fontWeight: '500',
   },
   uptimeText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.emerald400,
+    color: colors.emerald400,
     fontWeight: '600',
   },
 });

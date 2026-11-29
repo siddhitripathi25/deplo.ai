@@ -20,13 +20,15 @@ import {
   SearchBar,
   WebsiteMonitorCard,
 } from '../../components';
-import { BorderRadius, Palette, Spacing, Typography } from '../../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../../constants/theme';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { mockMonitoringSummary, mockWebsites } from '../../data/mockMonitoring';
 import { WebsiteMonitor } from '../../types/monitoring';
 
 type MonitorFilter = 'all' | 'operational' | 'degraded' | 'down';
 
 export default function MonitoringScreen() {
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -124,7 +126,7 @@ export default function MonitoringScreen() {
                 <Feather
                   name={hasIssues ? 'alert-triangle' : 'check'}
                   size={11}
-                  color={hasIssues ? Palette.amber400 : Palette.emerald400}
+                  color={hasIssues ? colors.amber400 : colors.emerald400}
                 />
                 <Text
                   style={[
@@ -155,7 +157,7 @@ export default function MonitoringScreen() {
               styles.distSegment,
               {
                 flex: summary.onlineWebsites,
-                backgroundColor: Palette.emerald500,
+                backgroundColor: colors.emerald500,
               },
             ]}
           />
@@ -165,7 +167,7 @@ export default function MonitoringScreen() {
                 styles.distSegment,
                 {
                   flex: summary.degradedWebsites,
-                  backgroundColor: Palette.amber500,
+                  backgroundColor: colors.amber500,
                 },
               ]}
             />
@@ -176,7 +178,7 @@ export default function MonitoringScreen() {
                 styles.distSegment,
                 {
                   flex: summary.downWebsites,
-                  backgroundColor: Palette.red500,
+                  backgroundColor: colors.red500,
                 },
               ]}
             />
@@ -186,21 +188,21 @@ export default function MonitoringScreen() {
         {/* Metrics Row */}
         <View style={styles.metricCountsRow}>
           <View style={styles.metricCountItem}>
-            <View style={[styles.dot, { backgroundColor: Palette.blue400 }]} />
+            <View style={[styles.dot, { backgroundColor: colors.blue400 }]} />
             <Text style={styles.metricCountText}>
               <Text style={styles.boldWhite}>{summary.totalWebsites}</Text> Monitored
             </Text>
           </View>
 
           <View style={styles.metricCountItem}>
-            <View style={[styles.dot, { backgroundColor: Palette.emerald400 }]} />
+            <View style={[styles.dot, { backgroundColor: colors.emerald400 }]} />
             <Text style={styles.metricCountText}>
               <Text style={styles.boldWhite}>{summary.onlineWebsites}</Text> Online
             </Text>
           </View>
 
           <View style={styles.metricCountItem}>
-            <View style={[styles.dot, { backgroundColor: Palette.amber400 }]} />
+            <View style={[styles.dot, { backgroundColor: colors.amber400 }]} />
             <Text style={styles.metricCountText}>
               <Text style={styles.boldWhite}>{summary.degradedWebsites}</Text> Degraded
             </Text>
@@ -208,7 +210,7 @@ export default function MonitoringScreen() {
 
           {summary.downWebsites > 0 && (
             <View style={styles.metricCountItem}>
-              <View style={[styles.dot, { backgroundColor: Palette.red400 }]} />
+              <View style={[styles.dot, { backgroundColor: colors.red400 }]} />
               <Text style={styles.metricCountText}>
                 <Text style={styles.boldWhite}>{summary.downWebsites}</Text> Down
               </Text>
@@ -264,7 +266,7 @@ export default function MonitoringScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   summaryCard: {
     padding: Spacing.md,
     marginBottom: Spacing.md,
@@ -278,7 +280,7 @@ const styles = StyleSheet.create({
   summaryTitle: {
     fontSize: 10,
     fontWeight: '700',
-    color: Palette.gray500,
+    color: colors.gray500,
     letterSpacing: 0.6,
     marginBottom: 4,
   },
@@ -290,7 +292,7 @@ const styles = StyleSheet.create({
   uptimeBig: {
     fontSize: Typography.fontSizes.xxl,
     fontWeight: '800',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: -0.5,
   },
   overallStatusChip: {
@@ -316,10 +318,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   statusTextGood: {
-    color: Palette.emerald400,
+    color: colors.emerald400,
   },
   statusTextWarning: {
-    color: Palette.amber400,
+    color: colors.amber400,
   },
   avgLatencyBox: {
     alignItems: 'flex-end',
@@ -327,14 +329,14 @@ const styles = StyleSheet.create({
   avgLatencyLabel: {
     fontSize: 9,
     fontWeight: '700',
-    color: Palette.gray500,
+    color: colors.gray500,
     letterSpacing: 0.6,
     marginBottom: 2,
   },
   avgLatencyVal: {
     fontSize: Typography.fontSizes.lg,
     fontWeight: '700',
-    color: Palette.blue400,
+    color: colors.blue400,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
   distributionBar: {
@@ -342,7 +344,7 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: BorderRadius.full,
     overflow: 'hidden',
-    backgroundColor: Palette.gray800,
+    backgroundColor: colors.gray800,
     marginBottom: Spacing.md,
     gap: 2,
   },
@@ -372,10 +374,10 @@ const styles = StyleSheet.create({
   },
   metricCountText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
   },
   boldWhite: {
-    color: Palette.white,
+    color: colors.white,
     fontWeight: '700',
   },
   searchSection: {

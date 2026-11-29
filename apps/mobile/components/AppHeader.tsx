@@ -9,7 +9,8 @@ import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 
 interface AppHeaderProps {
   title?: string;
@@ -30,6 +31,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   rightAction,
   style,
 }) => {
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
 
   const handleBack = () => {
@@ -49,7 +51,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             hitSlop={8}
             style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
           >
-            <Feather name="chevron-left" size={22} color={Palette.white} />
+            <Feather name="chevron-left" size={22} color={colors.white} />
           </Pressable>
         )}
 
@@ -81,7 +83,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               hitSlop={8}
               style={({ pressed }) => [styles.iconButton, pressed && styles.iconButtonPressed]}
             >
-              <Feather name="bell" size={18} color={Palette.gray300} />
+              <Feather name="bell" size={18} color={colors.gray300} />
               <View style={styles.unreadDot} />
             </Pressable>
 
@@ -99,7 +101,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -116,15 +118,15 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: BorderRadius.md,
-    backgroundColor: Palette.gray800,
+    backgroundColor: colors.gray800,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: Spacing.sm,
     borderWidth: 1,
-    borderColor: Palette.gray700,
+    borderColor: colors.gray700,
   },
   backButtonPressed: {
-    backgroundColor: Palette.gray700,
+    backgroundColor: colors.gray700,
   },
   brandRow: {
     flexDirection: 'row',
@@ -147,21 +149,21 @@ const styles = StyleSheet.create({
   brandText: {
     fontSize: Typography.fontSizes.lg,
     fontWeight: '800',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: Typography.letterSpacing.tight,
   },
   brandAi: {
-    color: Palette.blue500,
+    color: colors.blue500,
   },
   titleText: {
     fontSize: Typography.fontSizes.lg,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: -0.5,
   },
   subtitleText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     marginTop: 2,
   },
   rightGroup: {
@@ -177,15 +179,15 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: BorderRadius.md,
-    backgroundColor: Palette.gray850,
+    backgroundColor: colors.gray850,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: Palette.gray750,
+    borderColor: colors.gray750,
     position: 'relative',
   },
   iconButtonPressed: {
-    backgroundColor: Palette.gray750,
+    backgroundColor: colors.gray750,
   },
   unreadDot: {
     position: 'absolute',
@@ -194,20 +196,20 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: Palette.blue500,
+    backgroundColor: colors.blue500,
   },
   avatarButton: {
     width: 36,
     height: 36,
     borderRadius: BorderRadius.full,
-    backgroundColor: Palette.violet600,
+    backgroundColor: colors.violet600,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: 'rgba(139, 92, 246, 0.4)',
   },
   avatarInitials: {
-    color: Palette.white,
+    color: colors.white,
     fontSize: Typography.fontSizes.xs,
     fontWeight: '700',
   },

@@ -7,7 +7,8 @@
 
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextStyle, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Shadows, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Shadows, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -35,6 +36,7 @@ export const Button: React.FC<ButtonProps> = ({
   textStyle,
   icon,
 }) => {
+  const styles = useThemedStyles(createStyles);
   const sizeContainerStyle =
     size === 'sm'
       ? styles.sizeSmContainer
@@ -86,7 +88,7 @@ export const Button: React.FC<ButtonProps> = ({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={variant === 'primary' ? Palette.white : Palette.blue400}
+          color={variant === 'primary' ? colors.white : colors.blue400}
         />
       ) : (
         <>
@@ -108,7 +110,7 @@ export const Button: React.FC<ButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   baseContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -128,31 +130,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xl,
   },
   variantPrimary: {
-    backgroundColor: Palette.blue500,
+    backgroundColor: colors.blue500,
     ...Shadows.glowBlue,
   },
   variantPrimaryPressed: {
-    backgroundColor: Palette.blue600,
+    backgroundColor: colors.blue600,
   },
   variantSecondary: {
-    backgroundColor: Palette.gray800,
+    backgroundColor: colors.gray800,
     borderWidth: 1,
-    borderColor: Palette.gray700,
+    borderColor: colors.gray700,
   },
   variantSecondaryPressed: {
-    backgroundColor: Palette.gray700,
+    backgroundColor: colors.gray700,
     borderWidth: 1,
-    borderColor: Palette.gray700,
+    borderColor: colors.gray700,
   },
   variantOutline: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: Palette.blue500,
+    borderColor: colors.blue500,
   },
   variantOutlinePressed: {
     backgroundColor: 'rgba(59, 130, 246, 0.08)',
     borderWidth: 1,
-    borderColor: Palette.blue500,
+    borderColor: colors.blue500,
   },
   variantGhost: {
     backgroundColor: 'transparent',
@@ -177,16 +179,16 @@ const styles = StyleSheet.create({
     fontSize: Typography.fontSizes.md,
   },
   variantPrimaryText: {
-    color: Palette.white,
+    color: colors.white,
   },
   variantSecondaryText: {
-    color: Palette.gray200,
+    color: colors.gray200,
   },
   variantOutlineText: {
-    color: Palette.blue400,
+    color: colors.blue400,
   },
   variantGhostText: {
-    color: Palette.gray300,
+    color: colors.gray300,
   },
   textWithIcon: {
     marginLeft: Spacing.sm,

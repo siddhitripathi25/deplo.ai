@@ -7,7 +7,8 @@
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import { Palette, Spacing, Typography } from '../constants/theme';
+import { Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Deployment } from '../types/deployment';
 
 interface DeploymentMetadataProps {
@@ -15,6 +16,7 @@ interface DeploymentMetadataProps {
 }
 
 export const DeploymentMetadata: React.FC<DeploymentMetadataProps> = ({ deployment }) => {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.grid}>
       <View style={styles.item}>
@@ -30,7 +32,7 @@ export const DeploymentMetadata: React.FC<DeploymentMetadataProps> = ({ deployme
       <View style={styles.item}>
         <Text style={styles.label}>BRANCH</Text>
         <View style={styles.iconValRow}>
-          <Feather name="git-branch" size={11} color={Palette.blue400} />
+          <Feather name="git-branch" size={11} color={colors.blue400} />
           <Text style={styles.monoValue}>{deployment.branch}</Text>
         </View>
       </View>
@@ -53,7 +55,7 @@ export const DeploymentMetadata: React.FC<DeploymentMetadataProps> = ({ deployme
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -66,13 +68,13 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 10,
     fontWeight: '700',
-    color: Palette.gray500,
+    color: colors.gray500,
     letterSpacing: 0.6,
     marginBottom: 4,
   },
   value: {
     fontSize: Typography.fontSizes.sm,
-    color: Palette.gray200,
+    color: colors.gray200,
     fontWeight: '600',
   },
   iconValRow: {
@@ -82,7 +84,7 @@ const styles = StyleSheet.create({
   },
   monoValue: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray200,
+    color: colors.gray200,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     fontWeight: '600',
   },

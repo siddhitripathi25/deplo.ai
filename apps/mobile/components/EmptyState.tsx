@@ -7,7 +7,8 @@
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Button } from './Button';
 
 interface EmptyStateProps {
@@ -27,10 +28,11 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   onActionPress,
   style,
 }) => {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={[styles.container, style]}>
       <View style={styles.iconCircle}>
-        <Feather name={icon} size={24} color={Palette.blue400} />
+        <Feather name={icon} size={24} color={colors.blue400} />
       </View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.description}>{description}</Text>
@@ -47,16 +49,16 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: Spacing.xxxl,
     paddingHorizontal: Spacing.lg,
-    backgroundColor: Palette.gray850,
+    backgroundColor: colors.gray850,
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
-    borderColor: Palette.gray750,
+    borderColor: colors.gray750,
     marginVertical: Spacing.md,
   },
   iconCircle: {
@@ -73,13 +75,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     marginBottom: 6,
     textAlign: 'center',
   },
   description: {
     fontSize: Typography.fontSizes.sm,
-    color: Palette.gray400,
+    color: colors.gray400,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: Spacing.md,

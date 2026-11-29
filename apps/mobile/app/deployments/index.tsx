@@ -19,7 +19,8 @@ import {
   ScreenContainer,
   SearchBar,
 } from '../../components';
-import { BorderRadius, Palette, Spacing, Typography } from '../../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../../constants/theme';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { mockDeployments } from '../../data/mockDeployments';
 import { mockProjects } from '../../data/mockProjects';
 import { Deployment } from '../../types/deployment';
@@ -28,6 +29,7 @@ type HistoryFilter = 'all' | 'ready' | 'failed' | 'building';
 type SortOrder = 'newest' | 'oldest';
 
 export default function DeploymentHistoryScreen() {
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId?: string }>();
 
@@ -133,14 +135,14 @@ export default function DeploymentHistoryScreen() {
       {activeProject && (
         <View style={styles.projectPillContainer}>
           <View style={styles.projectPill}>
-            <Feather name="folder" size={13} color={Palette.blue400} />
+            <Feather name="folder" size={13} color={colors.blue400} />
             <Text style={styles.projectPillText}>{activeProject.name}</Text>
             <Pressable
               hitSlop={8}
               onPress={() => setActiveProjectId(undefined)}
               style={styles.pillClearButton}
             >
-              <Feather name="x" size={13} color={Palette.gray400} />
+              <Feather name="x" size={13} color={colors.gray400} />
             </Pressable>
           </View>
         </View>
@@ -173,7 +175,7 @@ export default function DeploymentHistoryScreen() {
           <Feather
             name={sortOrder === 'newest' ? 'arrow-down' : 'arrow-up'}
             size={13}
-            color={Palette.gray300}
+            color={colors.gray300}
           />
           <Text style={styles.sortButtonText}>{sortOrder === 'newest' ? 'Newest' : 'Oldest'}</Text>
         </Pressable>
@@ -212,7 +214,7 @@ export default function DeploymentHistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   projectPillContainer: {
     flexDirection: 'row',
     marginBottom: Spacing.sm,
@@ -230,7 +232,7 @@ const styles = StyleSheet.create({
   },
   projectPillText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.blue400,
+    color: colors.blue400,
     fontWeight: '600',
   },
   pillClearButton: {
@@ -254,19 +256,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: Palette.gray900,
+    backgroundColor: colors.gray900,
     paddingHorizontal: Spacing.sm + 2,
     paddingVertical: Spacing.xs + 2,
     borderRadius: BorderRadius.full,
     borderWidth: 1,
-    borderColor: Palette.gray800,
+    borderColor: colors.gray800,
   },
   sortButtonPressed: {
-    backgroundColor: Palette.gray800,
+    backgroundColor: colors.gray800,
   },
   sortButtonText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray300,
+    color: colors.gray300,
     fontWeight: '600',
   },
   listSection: {

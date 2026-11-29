@@ -7,7 +7,8 @@
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Button } from './Button';
 
 interface ErrorStateProps {
@@ -23,10 +24,11 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   onRetry,
   style,
 }) => {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={[styles.container, style]}>
       <View style={styles.iconCircle}>
-        <Feather name="alert-triangle" size={20} color={Palette.red400} />
+        <Feather name="alert-triangle" size={20} color={colors.red400} />
       </View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
@@ -43,12 +45,12 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
     padding: Spacing.xl,
-    backgroundColor: Palette.gray850,
+    backgroundColor: colors.gray850,
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
     borderColor: 'rgba(239, 68, 68, 0.3)',
@@ -66,17 +68,17 @@ const styles = StyleSheet.create({
   title: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     marginBottom: 4,
   },
   message: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     textAlign: 'center',
     lineHeight: 18,
     marginBottom: Spacing.md,
   },
   retryBtn: {
-    borderColor: Palette.red400,
+    borderColor: colors.red400,
   },
 });

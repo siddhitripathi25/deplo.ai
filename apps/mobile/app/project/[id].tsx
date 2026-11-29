@@ -21,12 +21,14 @@ import {
   SectionHeader,
   StatusBadge,
 } from '../../components';
-import { BorderRadius, Palette, Spacing, Typography } from '../../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../../constants/theme';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { mockDeployments } from '../../data/mockDeployments';
 import { mockWebsites } from '../../data/mockMonitoring';
 import { mockProjects } from '../../data/mockProjects';
 
 export default function ProjectDetailScreen() {
+  const styles = useThemedStyles(createStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
 
@@ -99,10 +101,10 @@ export default function ProjectDetailScreen() {
           onPress={handleOpenDomain}
         >
           <View style={styles.domainContent}>
-            <Feather name="globe" size={14} color={Palette.blue400} />
+            <Feather name="globe" size={14} color={colors.blue400} />
             <Text style={styles.domainText}>{project.productionDomain}</Text>
           </View>
-          <Feather name="external-link" size={14} color={Palette.gray400} />
+          <Feather name="external-link" size={14} color={colors.gray400} />
         </Pressable>
 
         {/* Quick Stats Grid */}
@@ -133,7 +135,7 @@ export default function ProjectDetailScreen() {
       <View style={styles.actionButtonsRow}>
         <Button
           title="Open Live Site"
-          icon={<Feather name="external-link" size={14} color={Palette.gray200} />}
+          icon={<Feather name="external-link" size={14} color={colors.gray200} />}
           variant="secondary"
           size="sm"
           onPress={handleOpenDomain}
@@ -141,7 +143,7 @@ export default function ProjectDetailScreen() {
         />
         <Button
           title="View Telemetry"
-          icon={<Feather name="activity" size={14} color={Palette.gray200} />}
+          icon={<Feather name="activity" size={14} color={colors.gray200} />}
           variant="secondary"
           size="sm"
           onPress={handleViewMonitoring}
@@ -224,7 +226,7 @@ export default function ProjectDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   overviewCard: {
     marginTop: Spacing.xs,
   },
@@ -244,7 +246,7 @@ const styles = StyleSheet.create({
   projectName: {
     fontSize: Typography.fontSizes.lg,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: -0.3,
   },
   frameworkChip: {
@@ -253,16 +255,16 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: BorderRadius.xs,
     borderWidth: 1,
-    borderColor: Palette.gray700,
+    borderColor: colors.gray700,
   },
   frameworkText: {
     fontSize: 11,
     fontWeight: '600',
-    color: Palette.gray300,
+    color: colors.gray300,
   },
   description: {
     fontSize: Typography.fontSizes.sm,
-    color: Palette.gray300,
+    color: colors.gray300,
     lineHeight: 20,
     marginBottom: Spacing.md,
   },
@@ -270,16 +272,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Palette.gray900,
+    backgroundColor: colors.gray900,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm + 2,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: Palette.gray800,
+    borderColor: colors.gray800,
     marginBottom: Spacing.md,
   },
   domainRowPressed: {
-    backgroundColor: Palette.gray800,
+    backgroundColor: colors.gray800,
   },
   domainContent: {
     flexDirection: 'row',
@@ -289,7 +291,7 @@ const styles = StyleSheet.create({
   },
   domainText: {
     fontSize: Typography.fontSizes.sm,
-    color: Palette.blue400,
+    color: colors.blue400,
     fontWeight: '600',
   },
   statsGrid: {
@@ -298,7 +300,7 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     paddingTop: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: Palette.gray800,
+    borderTopColor: colors.gray800,
   },
   statItem: {
     width: '45%',
@@ -306,17 +308,17 @@ const styles = StyleSheet.create({
   statLabel: {
     fontSize: 10,
     fontWeight: '700',
-    color: Palette.gray500,
+    color: colors.gray500,
     letterSpacing: 0.6,
     marginBottom: 2,
   },
   statValue: {
     fontSize: Typography.fontSizes.sm,
-    color: Palette.gray200,
+    color: colors.gray200,
     fontWeight: '600',
   },
   uptimeText: {
-    color: Palette.emerald400,
+    color: colors.emerald400,
   },
   actionButtonsRow: {
     flexDirection: 'row',
@@ -341,18 +343,18 @@ const styles = StyleSheet.create({
   configLabel: {
     fontSize: 10,
     fontWeight: '700',
-    color: Palette.gray500,
+    color: colors.gray500,
     letterSpacing: 0.6,
     marginBottom: 4,
   },
   configValue: {
     fontSize: Typography.fontSizes.xs + 1,
-    color: Palette.gray200,
+    color: colors.gray200,
     fontWeight: '500',
   },
   configMono: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.blue400,
+    color: colors.blue400,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     fontWeight: '600',
   },

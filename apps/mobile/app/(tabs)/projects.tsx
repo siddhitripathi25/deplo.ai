@@ -18,13 +18,15 @@ import {
   ScreenContainer,
   SearchBar,
 } from '../../components';
-import { BorderRadius, Palette, Spacing, Typography } from '../../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../../constants/theme';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { mockProjects } from '../../data/mockProjects';
 import { Project } from '../../types/project';
 
 type ProjectFilter = 'all' | 'ready' | 'failed' | 'building';
 
 export default function ProjectsScreen() {
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState<ProjectFilter>('all');
@@ -152,7 +154,7 @@ export default function ProjectsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   metricsRow: {
     flexDirection: 'row',
     gap: Spacing.sm,
@@ -160,13 +162,13 @@ const styles = StyleSheet.create({
   },
   metricCard: {
     flex: 1,
-    backgroundColor: Palette.gray900,
+    backgroundColor: colors.gray900,
     borderRadius: BorderRadius.md,
     paddingVertical: Spacing.sm + 2,
     paddingHorizontal: Spacing.sm,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: Palette.gray800,
+    borderColor: colors.gray800,
   },
   metricCardHealthy: {
     borderColor: 'rgba(16, 185, 129, 0.25)',
@@ -179,18 +181,18 @@ const styles = StyleSheet.create({
   metricValue: {
     fontSize: Typography.fontSizes.xl,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: -0.5,
   },
   healthyText: {
-    color: Palette.emerald400,
+    color: colors.emerald400,
   },
   failedText: {
-    color: Palette.red400,
+    color: colors.red400,
   },
   metricLabel: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     fontWeight: '500',
     marginTop: 2,
     textTransform: 'uppercase',

@@ -23,10 +23,12 @@ import {
   SectionHeader,
   StatusBadge,
 } from '../../components';
-import { BorderRadius, Palette, Spacing, Typography } from '../../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../../constants/theme';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { mockDeployments } from '../../data/mockDeployments';
 
 export default function DeploymentDetailScreen() {
+  const styles = useThemedStyles(createStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [retrying, setRetrying] = useState(false);
@@ -112,7 +114,7 @@ export default function DeploymentDetailScreen() {
       {isFailed && (
         <CardContainer style={styles.failureCard}>
           <View style={styles.failureHeader}>
-            <Feather name="alert-triangle" size={18} color={Palette.red400} />
+            <Feather name="alert-triangle" size={18} color={colors.red400} />
             <Text style={styles.failureTitle}>Build Failed</Text>
           </View>
           <Text style={styles.failureDescription}>
@@ -122,7 +124,7 @@ export default function DeploymentDetailScreen() {
 
           <Button
             title={retrying ? 'Triggering...' : 'Retry Deployment'}
-            icon={<Feather name="rotate-cw" size={14} color={Palette.white} />}
+            icon={<Feather name="rotate-cw" size={14} color={colors.white} />}
             variant="primary"
             size="md"
             onPress={handleRetry}
@@ -138,7 +140,7 @@ export default function DeploymentDetailScreen() {
         {isReady && deployment.url && (
           <Button
             title="Open Live Site"
-            icon={<Feather name="external-link" size={14} color={Palette.gray200} />}
+            icon={<Feather name="external-link" size={14} color={colors.gray200} />}
             variant="secondary"
             size="sm"
             onPress={handleOpenUrl}
@@ -147,7 +149,7 @@ export default function DeploymentDetailScreen() {
         )}
         <Button
           title="View Project"
-          icon={<Feather name="folder" size={14} color={Palette.gray200} />}
+          icon={<Feather name="folder" size={14} color={colors.gray200} />}
           variant="secondary"
           size="sm"
           onPress={handleViewProject}
@@ -163,11 +165,11 @@ export default function DeploymentDetailScreen() {
           onPress={handleOpenUrl}
           disabled={!deployment.url}
         >
-          <Feather name="globe" size={14} color={Palette.blue400} />
+          <Feather name="globe" size={14} color={colors.blue400} />
           <Text style={styles.urlText} numberOfLines={1}>
             {deployment.url || 'No active URL assigned'}
           </Text>
-          {deployment.url && <Feather name="external-link" size={13} color={Palette.gray400} />}
+          {deployment.url && <Feather name="external-link" size={13} color={colors.gray400} />}
         </Pressable>
 
         <View style={styles.divider} />
@@ -196,7 +198,7 @@ export default function DeploymentDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   summaryCard: {
     marginTop: Spacing.xs,
   },
@@ -209,7 +211,7 @@ const styles = StyleSheet.create({
   commitMessage: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     lineHeight: 22,
     marginBottom: Spacing.xs,
   },
@@ -228,11 +230,11 @@ const styles = StyleSheet.create({
   failureTitle: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: Palette.red400,
+    color: colors.red400,
   },
   failureDescription: {
     fontSize: Typography.fontSizes.xs + 1,
-    color: Palette.gray300,
+    color: colors.gray300,
     lineHeight: 18,
     marginBottom: Spacing.md,
   },
@@ -241,7 +243,7 @@ const styles = StyleSheet.create({
   },
   placeholderNotice: {
     fontSize: 10,
-    color: Palette.gray500,
+    color: colors.gray500,
     textAlign: 'center',
     marginTop: 6,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
@@ -264,13 +266,13 @@ const styles = StyleSheet.create({
   },
   urlText: {
     fontSize: Typography.fontSizes.sm,
-    color: Palette.blue400,
+    color: colors.blue400,
     fontWeight: '600',
     flex: 1,
   },
   divider: {
     height: 1,
-    backgroundColor: Palette.gray800,
+    backgroundColor: colors.gray800,
     marginVertical: Spacing.sm + 2,
   },
   regionsRow: {
@@ -280,23 +282,23 @@ const styles = StyleSheet.create({
   },
   regionsLabel: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
   },
   regionsBadges: {
     flexDirection: 'row',
     gap: 6,
   },
   regionChip: {
-    backgroundColor: Palette.gray800,
+    backgroundColor: colors.gray800,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: BorderRadius.xs,
     borderWidth: 1,
-    borderColor: Palette.gray700,
+    borderColor: colors.gray700,
   },
   regionText: {
     fontSize: 10,
-    color: Palette.gray300,
+    color: colors.gray300,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     fontWeight: '600',
   },

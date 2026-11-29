@@ -8,7 +8,8 @@
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Project } from '../types/project';
 import { CardContainer } from './CardContainer';
 import { StatusBadge } from './StatusBadge';
@@ -20,6 +21,7 @@ interface ProjectCardProps {
 }
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onPress, style }) => {
+  const styles = useThemedStyles(createStyles);
   return (
     <CardContainer onPress={onPress} style={[styles.card, style]}>
       {/* Top Row: Name, Framework, Status */}
@@ -43,14 +45,14 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onPress, styl
       {/* Repository & Domain Row */}
       <View style={styles.detailsBlock}>
         <View style={styles.detailRow}>
-          <Feather name="git-branch" size={13} color={Palette.gray400} />
+          <Feather name="git-branch" size={13} color={colors.gray400} />
           <Text style={styles.repoText} numberOfLines={1}>
             {project.repository}
           </Text>
         </View>
 
         <View style={styles.detailRow}>
-          <Feather name="globe" size={13} color={Palette.blue400} />
+          <Feather name="globe" size={13} color={colors.blue400} />
           <Text style={styles.domainText} numberOfLines={1}>
             {project.productionDomain}
           </Text>
@@ -68,14 +70,14 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onPress, styl
 
         <View style={styles.arrowGroup}>
           <Text style={styles.viewDetailsText}>Details</Text>
-          <Feather name="chevron-right" size={14} color={Palette.gray400} />
+          <Feather name="chevron-right" size={14} color={colors.gray400} />
         </View>
       </View>
     </CardContainer>
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
   card: {
     padding: Spacing.md + 2,
     marginBottom: Spacing.sm + 2,
@@ -96,7 +98,7 @@ const styles = StyleSheet.create({
   projectName: {
     fontSize: Typography.fontSizes.base,
     fontWeight: '700',
-    color: Palette.white,
+    color: colors.white,
     letterSpacing: -0.3,
   },
   frameworkChip: {
@@ -105,16 +107,16 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: BorderRadius.xs,
     borderWidth: 1,
-    borderColor: Palette.gray700,
+    borderColor: colors.gray700,
   },
   frameworkText: {
     fontSize: 10,
     fontWeight: '600',
-    color: Palette.gray300,
+    color: colors.gray300,
   },
   description: {
     fontSize: Typography.fontSizes.xs + 1,
-    color: Palette.gray400,
+    color: colors.gray400,
     lineHeight: 18,
     marginBottom: Spacing.sm,
   },
@@ -132,12 +134,12 @@ const styles = StyleSheet.create({
   },
   repoText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray300,
+    color: colors.gray300,
     flex: 1,
   },
   domainText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.blue400,
+    color: colors.blue400,
     fontWeight: '500',
     flex: 1,
   },
@@ -156,20 +158,20 @@ const styles = StyleSheet.create({
   },
   uptimeLabel: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray500,
+    color: colors.gray500,
   },
   uptimeValue: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.emerald400,
+    color: colors.emerald400,
     fontWeight: '600',
   },
   dotDivider: {
-    color: Palette.gray700,
+    color: colors.gray700,
     fontSize: 10,
   },
   timeText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray500,
+    color: colors.gray500,
   },
   arrowGroup: {
     flexDirection: 'row',
@@ -178,7 +180,7 @@ const styles = StyleSheet.create({
   },
   viewDetailsText: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.gray400,
+    color: colors.gray400,
     fontWeight: '600',
   },
 });
