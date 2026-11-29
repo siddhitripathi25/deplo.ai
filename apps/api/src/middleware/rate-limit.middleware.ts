@@ -37,9 +37,7 @@ export function createRateLimit({ windowMs, max, name }: RateLimitOptions): Requ
     const key = `${name}:${clientKey}`;
     const existing = entries.get(key);
     const entry =
-      existing && existing.resetAt > now
-        ? existing
-        : { count: 0, resetAt: now + windowMs };
+      existing && existing.resetAt > now ? existing : { count: 0, resetAt: now + windowMs };
 
     entry.count += 1;
     entries.set(key, entry);
@@ -53,7 +51,12 @@ export function createRateLimit({ windowMs, max, name }: RateLimitOptions): Requ
 
     if (entry.count > max) {
       res.setHeader('Retry-After', String(retryAfter));
-      sendError(res, 429, 'Too many authentication attempts. Please try again shortly.', 'RATE_LIMITED');
+      sendError(
+        res,
+        429,
+        'Too many authentication attempts. Please try again shortly.',
+        'RATE_LIMITED'
+      );
       return;
     }
 

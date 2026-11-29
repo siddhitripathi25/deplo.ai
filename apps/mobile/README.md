@@ -27,36 +27,42 @@ npm run web       # Browser
 
 ## Screens and Navigation
 
-The app opens on the bottom-tab experience at `/`. The Phase 1 diagnostics
-screen remains available at `/welcome` and can be opened from the Profile tab.
+The root route redirects signed-in users to the bottom-tab experience and
+unauthenticated users to `/login`. The Phase 1 diagnostics screen remains
+public at `/welcome` and can be opened from the Profile or auth screens.
 
-| Route                 | Purpose                                                        |
-| --------------------- | -------------------------------------------------------------- |
-| `/(tabs)`             | Home dashboard with derived metrics and recent deployments      |
-| `/(tabs)/projects`    | Searchable/filterable project directory                        |
-| `/(tabs)/monitoring`  | Website uptime, latency, and incident monitoring                |
-| `/(tabs)/alerts`      | Shared unread alert feed with category filters                  |
-| `/(tabs)/profile`     | Local profile, appearance, notifications, and app info          |
-| `/deployments`        | Global deployment history                                      |
-| `/deployment/[id]`    | Deployment detail, timeline, metadata, and build logs           |
-| `/project/[id]`       | Project detail and per-project deployment history               |
-| `/monitoring/[id]`    | Monitor detail, response chart, uptime timeline, and incidents  |
-| `/welcome`            | Phase 1 API health/diagnostics screen                           |
-| `+not-found`          | Themed fallback for unmatched deep links/routes            |
-| `loading`             | Themed route-level loading fallback                        |
+| Route                | Purpose                                                        |
+| -------------------- | -------------------------------------------------------------- |
+| `/(tabs)`            | Home dashboard with derived metrics and recent deployments     |
+| `/(tabs)/projects`   | Searchable/filterable project directory                        |
+| `/(tabs)/monitoring` | Website uptime, latency, and incident monitoring               |
+| `/(tabs)/alerts`     | Shared unread alert feed with category filters                 |
+| `/(tabs)/profile`    | Authenticated profile, appearance, notifications, and app info |
+| `/login`             | Email/password sign-in                                         |
+| `/register`          | New account registration                                       |
+| `/change-password`   | Password change with token rotation                            |
+| `/deployments`       | Global deployment history                                      |
+| `/deployment/[id]`   | Deployment detail, timeline, metadata, and build logs          |
+| `/project/[id]`      | Project detail and per-project deployment history              |
+| `/monitoring/[id]`   | Monitor detail, response chart, uptime timeline, and incidents |
+| `/welcome`           | Phase 1 API health/diagnostics screen                          |
+| `+not-found`         | Themed fallback for unmatched deep links/routes                |
+| `loading`            | Themed route-level loading fallback                            |
 
-## Phase 2 Profile and Settings
+## Profile, Settings, and Authentication
 
-The Profile screen is a polished local preview. It provides:
+The Profile screen loads the current user from `GET /api/v1/users/me` and
+provides:
 
-- Placeholder identity card (name, email, plan, role, member since, location).
+- Real identity card (name, email, initials, and member-since date).
 - Working **dark/light appearance toggle** that updates every themed screen.
 - Local notification preference toggles with a master switch and disabled
   sub-switches when notifications are off.
 - Placeholder GitHub and Vercel connection cards.
-- Placeholder account, billing, and security rows.
+- A real account details dialog, password-change shortcut, and
+  log-out-everywhere action.
 - App/version information and the preserved `/welcome` diagnostics shortcut.
-- A logout confirmation dialog that explicitly does **not** clear any session.
+- Logout that revokes the refresh session and clears stored tokens.
 
 Reusable settings UI lives in `components/profile/`:
 
@@ -68,8 +74,8 @@ Reusable settings UI lives in `components/profile/`:
 
 ## Local-State Limitations
 
-This phase intentionally does **not** add authentication, OAuth, push
-notifications, persistence, or backend writes:
+This phase intentionally does **not** add OAuth, push notifications, project
+CRUD, or live uptime workers:
 
 - **Theme mode** is in memory and resets when the app process restarts.
 - **Notification preferences** are in-memory/session-only. No persistence
@@ -78,19 +84,33 @@ notifications, persistence, or backend writes:
   session only. It never mutates the imported mock data.
 - **Connected accounts** are visual placeholders; pressing them shows an
   explanatory dialog and opens no browser or OAuth flow.
-- **Logout** is a confirmation dialog only; no account state is changed.
+- **Dashboard projects, deployments, monitoring, and alerts** remain mock data;
+  only identity and profile fields come from the API.
+- On web, auth tokens are memory-only and a reload requires signing in again
+  because SecureStore is native-only.
 
 ## Shared State
 
 `context/` contains app-wide providers mounted in `app/_layout.tsx`:
 
 - `ThemeProvider` / `useAppTheme` — runtime palette selection and status bar.
+- `AuthProvider` / `useAuth` — session state, SecureStore token access,
+  single-flight refresh, protected navigation, and current-user profile.
 - `AlertsProvider` / `useAlerts` — live unread count for the tab badge, header
   dot, and Alerts screen.
 - `PreferencesProvider` / `usePreferences` — local notification flags.
 
 `hooks/useThemedStyles.ts` creates memoized styles from the active palette, so
 components stay consistent across dark and light mode.
+
+## Token Storage
+
+`services/secureTokenStorage.ts` writes access and refresh tokens to Expo
+SecureStore on Android/iOS. Nothing is written to AsyncStorage, localStorage,
+or `EXPO_PUBLIC_*` env values. On web, SecureStore is unavailable, so tokens
+remain only in module memory for the current app session. `AuthProvider` is
+the only consumer: it restores the session, refreshes on a centralized 401
+retry, coalesces concurrent refreshes, and clears tokens on logout.
 
 ## Mock Data Consistency
 

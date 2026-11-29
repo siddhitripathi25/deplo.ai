@@ -81,17 +81,18 @@ The API now follows a layered structure inside `apps/api/src`:
 
 `app.ts` only constructs the Express application. `server.ts` initializes Prisma, starts the listener, and registers graceful shutdown. A temporary database outage is reported by health endpoints and logs without stopping the API process.
 
-## Development Status (Phase 3 — Prompt 1)
+## Development Status (Phase 3 — Prompt 2)
 
-| Area         | Component               | Status             | Notes                                                                 |
-| ------------ | ----------------------- | ------------------ | --------------------------------------------------------------------- |
-| **Mobile**   | Expo / React Native App | ✅ Complete        | Expo SDK 58, Expo Router, TypeScript strict mode                      |
-| **Mobile**   | UI Dashboard            | ✅ Complete        | Still backed by local mock data; API replacement is a later phase     |
-| **Backend**  | Express Server          | ✅ Complete        | Layered architecture, body limits, CORS allow-list, security headers  |
-| **Backend**  | Health Check API        | ✅ Complete        | `GET /api/health` and `GET /api/v1/health`; DB outage reported safely |
-| **Database** | PostgreSQL & Prisma     | ✅ Complete        | Full Phase 3 schema, indexes, enums, relationships, migration applied |
-| **Config**   | Environment & Scripts   | ✅ Complete        | Validated env, CORS_ORIGIN, reserved secrets, root scripts            |
-| **Auth**     | Authentication / JWT    | ⏳ Not Implemented | Reserved env vars only; no auth middleware or routes                  |
-| **Provider** | GitHub / Vercel OAuth   | ⏳ Not Implemented | `ConnectedAccount` storage reserved; tokens require encryption later  |
-| **Monitor**  | Uptime & Log Streaming  | ⏳ Not Implemented | Database models exist; no workers or delivery services                |
-| **CRUD**     | Project/Deployment APIs | ⏳ Not Implemented | Only health endpoints are exposed in this phase                       |
+| Area         | Component               | Status             | Notes                                                                                   |
+| ------------ | ----------------------- | ------------------ | --------------------------------------------------------------------------------------- |
+| **Mobile**   | Expo / React Native App | ✅ Complete        | Expo SDK 58, Expo Router, TypeScript strict mode                                        |
+| **Mobile**   | UI Dashboard            | ✅ Complete        | Project/deployment/monitoring screens still use local mock data                         |
+| **Mobile**   | Authentication Flow     | ✅ Complete        | Login/register, SecureStore tokens, protected routes, real Profile user, logout         |
+| **Backend**  | Express Server          | ✅ Complete        | Layered architecture, body limits, CORS allow-list, security headers                    |
+| **Backend**  | Health Check API        | ✅ Complete        | `GET /api/health` and `GET /api/v1/health`; DB outage reported safely                   |
+| **Database** | PostgreSQL & Prisma     | ✅ Complete        | Full Phase 3 schema, indexes, enums, relationships, additive auth-session migration     |
+| **Config**   | Environment & Scripts   | ✅ Complete        | Validated env, CORS, JWT secrets/expiry, production secret enforcement, root scripts    |
+| **Auth**     | Authentication / JWT    | ✅ Complete        | bcrypt, JWT access/refresh, hashed rotating sessions, rate limits, protected middleware |
+| **Provider** | GitHub / Vercel OAuth   | ⏳ Not Implemented | `ConnectedAccount` storage reserved; tokens require encryption later                    |
+| **Monitor**  | Uptime & Log Streaming  | ⏳ Not Implemented | Database models exist; no workers or delivery services                                  |
+| **CRUD**     | Project/Deployment APIs | ⏳ Not Implemented | Only health, auth, and current-user endpoints are exposed in this phase                 |

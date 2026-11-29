@@ -59,14 +59,17 @@ const DEVELOPMENT_CORS_ORIGINS = [
 ];
 
 const MIN_JWT_SECRET_LENGTH = 32;
-const TOKEN_EXPIRY_PATTERN = /^\d+(?:[smhdwy])?$/i;
+const TOKEN_EXPIRY_PATTERN = /^\d+[smhdwy]$/i;
 
 /**
  * Production requires explicitly configured, strong, distinct secrets. In
  * development/test, missing secrets are generated in memory so no secret is
  * hardcoded and a restart simply rotates the local signing keys.
  */
-function resolveJwtSecrets(isProduction: boolean, errors: string[]): { access: string; refresh: string } {
+function resolveJwtSecrets(
+  isProduction: boolean,
+  errors: string[]
+): { access: string; refresh: string } {
   const configuredAccess = process.env.JWT_SECRET?.trim();
   const configuredRefresh = process.env.JWT_REFRESH_SECRET?.trim();
 
@@ -96,7 +99,9 @@ function resolveJwtSecrets(isProduction: boolean, errors: string[]): { access: s
 
   const access = configuredAccess || generatedAccess;
   const refresh =
-    configuredRefresh && configuredRefresh !== configuredAccess ? configuredRefresh : generatedRefresh;
+    configuredRefresh && configuredRefresh !== configuredAccess
+      ? configuredRefresh
+      : generatedRefresh;
 
   return { access, refresh };
 }

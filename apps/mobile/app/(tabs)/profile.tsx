@@ -3,10 +3,9 @@
  *
  * Profile and application settings screen.
  *
- * Everything on this screen is a local preview:
- * - user identity and connected accounts are placeholder data
- * - theme mode and notification flags are in-memory only
- * - logout shows a confirmation dialog but never clears a real session
+ * User identity is loaded from GET /api/v1/users/me. Connected accounts,
+ * billing, theme, and notification previews remain local-only placeholders.
+ * Logout clears the real encrypted session and revokes the refresh token.
  *
  * The Phase 1 "Open Welcome & Diagnostics" shortcut is preserved.
  */
@@ -18,6 +17,7 @@ import { Alert as NativeAlert, StyleSheet, Text, View } from 'react-native';
 import {
   AppHeader,
   Button,
+  Card,
   CardContainer,
   ConnectedAccountCard,
   ProfileHeaderCard,
@@ -28,38 +28,81 @@ import {
 } from '../../components';
 import { Spacing, ThemePalette, Typography } from '../../constants/theme';
 import { useAppTheme } from '../../context/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
 import { usePreferences } from '../../context/PreferencesContext';
-import { mockAppInfo, mockConnectedAccounts, mockProfileUser } from '../../data';
+import { mockAppInfo, mockConnectedAccounts } from '../../data';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { AuthUser } from '../../types/auth';
+import { ProfileUser } from '../../types/profile';
+
+/** Maps the authenticated API user into the existing Profile card shape. */
+function toProfileUser(user: AuthUser): ProfileUser {
+  const displayName = user.name.trim() || user.email.split('@')[0];
+  const parts = displayName.split(/\s+/).filter(Boolean);
+  const initials = (
+    parts.length > 1 ? parts[0][0] + parts[1][0] : displayName.slice(0, 2)
+  ).toUpperCase();
+  const memberSince = Number.isNaN(new Date(user.createdAt).getTime())
+    ? 'Recently'
+    : new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  return {
+    id: user.id,
+    name: displayName,
+    email: user.email,
+    initials,
+    plan: 'ACTIVE ACCOUNT',
+    role: 'Authenticated developer',
+    memberSince,
+    location: 'Not provided',
+  };
+}
 
 export default function ProfileScreen() {
   const styles = useThemedStyles(createStyles);
   const { colors, isDark, setMode } = useAppTheme();
   const { preferences, setPreference, resetPreferences, persistenceAvailable } = usePreferences();
+  const { user, signOut, refreshProfile, storageAvailable, isLoading, error } = useAuth();
   const router = useRouter();
+
+  if (!user) {
+    return null;
+  }
+
+  const profileUser = toProfileUser(user);
 
   const handlePlaceholderPress = (title: string, message: string) => {
     NativeAlert.alert(title, message, [{ text: 'Got it' }]);
   };
 
-  const handleLogoutPress = () => {
+  const confirmLogout = (everywhere: boolean) => {
     NativeAlert.alert(
-      'Log out of deplo.ai?',
-      'Authentication is planned for a later phase. This preview has no active session to clear, and your local mock data will remain available.',
+      everywhere ? 'Log out everywhere?' : 'Log out of deplo.ai?',
+      everywhere
+        ? 'All refresh sessions will be revoked and existing access tokens invalidated.'
+        : 'This device will be signed out and its refresh token revoked.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Continue anyway',
+          text: everywhere ? 'Log out everywhere' : 'Log out',
           style: 'destructive',
-          onPress: () =>
-            NativeAlert.alert(
-              'Preview only',
-              'No account was signed out. Nothing was deleted or reset.',
-              [{ text: 'OK' }]
-            ),
+          onPress: () => void performLogout(everywhere),
         },
       ],
       { cancelable: true }
+    );
+  };
+
+  const performLogout = async (everywhere: boolean) => {
+    await signOut({ everywhere });
+    router.replace('/login');
+  };
+
+  const handleAccountDetails = () => {
+    NativeAlert.alert(
+      'Account details',
+      `Name: ${profileUser.name}\nEmail: ${profileUser.email}\nMember since: ${profileUser.memberSince}`,
+      [{ text: 'OK' }]
     );
   };
 
@@ -71,10 +114,20 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ScreenContainer>
-      <AppHeader title="Profile" subtitle="Developer account & preferences" />
+    <ScreenContainer
+      refreshing={isLoading}
+      onRefresh={() => void refreshProfile()}
+      contentContainerStyle={styles.screenContent}
+    >
+      <AppHeader title="Profile" subtitle={`Signed in as ${user.email}`} />
 
-      <ProfileHeaderCard user={mockProfileUser} />
+      {error ? (
+        <Card style={styles.errorCard} variant="glass">
+          <Text style={styles.errorText}>{error}</Text>
+        </Card>
+      ) : null}
+
+      <ProfileHeaderCard user={profileUser} />
 
       <SettingsSection
         title="Appearance"
@@ -151,18 +204,13 @@ export default function ProfileScreen() {
         ))}
       </SettingsSection>
 
-      <SettingsSection title="Account" subtitle="Placeholder entries for future account management.">
+      <SettingsSection title="Account" subtitle="Identity loaded from the authenticated API.">
         <SettingsRow
           icon="user"
           title="Account details"
-          subtitle="Name, email, and workspace role"
-          value="Local preview"
-          onPress={() =>
-            handlePlaceholderPress(
-              'Account details',
-              'Profile information is hard-coded for this UI preview and is not editable yet.'
-            )
-          }
+          subtitle="Name, email, and member since"
+          value={user.email}
+          onPress={handleAccountDetails}
         />
         <SettingsRow
           icon="credit-card"
@@ -172,21 +220,22 @@ export default function ProfileScreen() {
           onPress={() =>
             handlePlaceholderPress(
               'Billing & plan',
-              'Billing is a placeholder. The PRO PLAN badge is only sample data.'
+              'Billing is a placeholder. The active-account badge reflects authentication only.'
             )
           }
         />
         <SettingsRow
           icon="lock"
           title="Security & sessions"
-          subtitle="Password, 2FA, and device management"
-          value="Planned"
-          onPress={() =>
-            handlePlaceholderPress(
-              'Security & sessions',
-              'Authentication and session management are not implemented in this phase.'
-            )
-          }
+          subtitle="Password, token rotation, and device sessions"
+          value="Active"
+          onPress={() => router.push('/change-password')}
+        />
+        <SettingsRow
+          icon="log-out"
+          title="Log out everywhere"
+          subtitle="Revoke all refresh sessions and invalidate access tokens"
+          onPress={() => confirmLogout(true)}
         />
         <SettingsRow
           icon="rotate-ccw"
@@ -225,15 +274,19 @@ export default function ProfileScreen() {
           title="Log out"
           variant="outline"
           size="md"
-          onPress={handleLogoutPress}
+          onPress={() => confirmLogout(false)}
           style={styles.logoutButton}
           textStyle={{ color: colors.red400 }}
         />
-        <Text style={styles.logoutHint}>Demo only — no session is cleared.</Text>
+        <Text style={styles.logoutHint}>
+          {storageAvailable
+            ? 'Encrypted tokens are cleared from this device.'
+            : 'This platform keeps the session in memory only.'}
+        </Text>
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.footerText}>deplo.ai mobile · Preview build</Text>
+        <Text style={styles.footerText}>deplo.ai mobile · {user.email}</Text>
       </View>
     </ScreenContainer>
   );
@@ -241,6 +294,20 @@ export default function ProfileScreen() {
 
 const createStyles = (colors: ThemePalette) =>
   StyleSheet.create({
+    screenContent: {
+      paddingBottom: Spacing.xxxl + 20,
+    },
+    errorCard: {
+      marginBottom: Spacing.md,
+      padding: Spacing.md,
+      backgroundColor: 'rgba(239, 68, 68, 0.08)',
+      borderColor: 'rgba(239, 68, 68, 0.3)',
+    },
+    errorText: {
+      fontSize: Typography.fontSizes.sm,
+      color: colors.red400,
+      lineHeight: 19,
+    },
     diagnosticsCard: {
       marginBottom: Spacing.md,
     },

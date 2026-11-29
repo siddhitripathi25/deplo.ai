@@ -2,16 +2,19 @@
  * apps/mobile/app/_layout.tsx
  *
  * Root Stack Navigator for deplo.ai Mobile.
- * Coordinates the main (tabs) interface, deployment detail stack, and /welcome diagnostics.
- * App-wide in-memory providers are mounted here so every route can read theme,
- * alert, and preference state.
+ * Coordinates the protected (tabs) interface, detail screens, authentication
+ * screens, and the public /welcome diagnostics screen. App-wide providers are
+ * mounted here so every route shares one authenticated session.
  */
 
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, usePathname, useRouter, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { AppHeader, ErrorState, ScreenContainer } from '../components';
-import { AppProviders, useAppTheme } from '../context';
+import { Spacing, ThemePalette } from '../constants/theme';
+import { AppProviders, useAppTheme, useAuth } from '../context';
+import { useThemedStyles } from '../hooks/useThemedStyles';
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   return (
@@ -28,6 +31,42 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   );
 }
 
+/** Redirects unauthenticated users away from protected routes. */
+function useProtectedRouting() {
+  const { user, isLoading } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (isLoading) {
+      return;
+    }
+
+    const isAuthScreen = pathname === '/login' || pathname === '/register';
+    const isPublicScreen = isAuthScreen || pathname === '/welcome';
+
+    if (!user && !isPublicScreen) {
+      router.replace('/login');
+      return;
+    }
+    if (user && isAuthScreen) {
+      router.replace('/(tabs)');
+    }
+  }, [isLoading, pathname, router, user]);
+}
+
+function SessionLoading() {
+  const styles = useThemedStyles(createLoadingStyles);
+  const { colors } = useAppTheme();
+
+  return (
+    <View style={styles.container}>
+      <ActivityIndicator size="large" color={colors.blue500} />
+      <Text style={styles.text}>Restoring your secure session…</Text>
+    </View>
+  );
+}
+
 export default function RootLayout() {
   return (
     <AppProviders>
@@ -38,6 +77,12 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { colors, isDark } = useAppTheme();
+  const { isLoading } = useAuth();
+  useProtectedRouting();
+
+  if (isLoading) {
+    return <SessionLoading />;
+  }
 
   return (
     <>
@@ -52,6 +97,12 @@ function RootNavigator() {
         }}
       >
         <Stack.Screen name="index" />
+        <Stack.Screen name="login" options={{ animation: 'fade' }} />
+        <Stack.Screen name="register" options={{ animation: 'fade' }} />
+        <Stack.Screen
+          name="change-password"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen
           name="welcome"
@@ -88,3 +139,18 @@ function RootNavigator() {
     </>
   );
 }
+
+const createLoadingStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: Spacing.base,
+      backgroundColor: colors.gray900,
+    },
+    text: {
+      fontSize: 13,
+      color: colors.gray400,
+    },
+  });

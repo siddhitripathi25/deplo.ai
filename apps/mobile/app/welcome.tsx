@@ -22,6 +22,7 @@ import { Card } from '../components/Card';
 import { DeploymentGraphic } from '../components/DeploymentGraphic';
 import { StatusIndicator } from '../components/StatusIndicator';
 import { BorderRadius, Spacing, Typography, ThemePalette } from '../constants/theme';
+import { useAuth } from '../context/AuthContext';
 import { useThemedStyles } from '../hooks/useThemedStyles';
 import { useBackendHealth } from '../hooks/useBackendHealth';
 
@@ -29,6 +30,7 @@ export default function WelcomeScreen() {
   const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { status, data, isLoading, checkHealth } = useBackendHealth();
+  const { user } = useAuth();
   const [continuePressed, setContinuePressed] = useState(false);
 
   // Entrance animations
@@ -52,7 +54,7 @@ export default function WelcomeScreen() {
 
   const handleContinue = () => {
     setContinuePressed(true);
-    router.replace('/(tabs)');
+    router.replace(user ? '/(tabs)' : '/login');
   };
 
   return (
@@ -180,165 +182,166 @@ export default function WelcomeScreen() {
   );
 }
 
-const createStyles = (colors: ThemePalette) => StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.gray900,
-  },
-  scrollContent: {
-    paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.xxxl,
-  },
-  animatedContainer: {
-    width: '100%',
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: Spacing.xl,
-  },
-  brandGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  logoIconContainer: {
-    width: 32,
-    height: 32,
-    borderRadius: BorderRadius.md,
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.3)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: Spacing.sm + 2,
-  },
-  logoSymbol: {
-    fontSize: 16,
-  },
-  brandTitle: {
-    fontSize: Typography.fontSizes.xl,
-    fontWeight: '800',
-    color: colors.text,
-    letterSpacing: Typography.letterSpacing.tight,
-  },
-  brandAi: {
-    color: colors.blue500,
-  },
-  heroSection: {
-    marginBottom: Spacing.sm,
-  },
-  tagline: {
-    fontSize: Typography.fontSizes.display - 6,
-    fontWeight: '800',
-    color: colors.text,
-    letterSpacing: -1,
-    lineHeight: 38,
-    marginBottom: Spacing.md,
-  },
-  taglineHighlight: {
-    color: colors.blue400,
-  },
-  subtitle: {
-    fontSize: Typography.fontSizes.base,
-    color: colors.gray300,
-    lineHeight: 22,
-    letterSpacing: 0.2,
-  },
-  telemetryCard: {
-    backgroundColor: colors.gray850,
-    borderColor: colors.gray800,
-    marginBottom: Spacing.xl,
-  },
-  telemetryHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
-  telemetryTitle: {
-    fontSize: Typography.fontSizes.sm + 1,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  latencyText: {
-    fontSize: Typography.fontSizes.xs,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    color: colors.emerald400,
-    fontWeight: '600',
-  },
-  connectionDetails: {
-    marginTop: Spacing.sm,
-    paddingTop: Spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.gray800,
-  },
-  connectionMessage: {
-    fontSize: Typography.fontSizes.sm,
-    color: colors.gray300,
-    marginBottom: 4,
-  },
-  detailsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  detailLabel: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray500,
-  },
-  detailValue: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.emerald400,
-    fontWeight: '600',
-  },
-  detailDivider: {
-    color: colors.gray700,
-    fontSize: Typography.fontSizes.xs,
-  },
-  checkingMessage: {
-    fontSize: Typography.fontSizes.sm,
-    color: colors.gray400,
-    marginTop: Spacing.sm,
-    fontStyle: 'italic',
-  },
-  unavailableDetails: {
-    marginTop: Spacing.sm,
-    paddingTop: Spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.gray800,
-  },
-  errorMessage: {
-    fontSize: Typography.fontSizes.xs + 1,
-    color: colors.red400,
-    marginBottom: 4,
-  },
-  diagnosticHint: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray500,
-    lineHeight: 16,
-    marginBottom: Spacing.md,
-  },
-  retryButton: {
-    alignSelf: 'flex-start',
-  },
-  actionContainer: {
-    alignItems: 'center',
-    marginTop: Spacing.sm,
-  },
-  ctaButton: {
-    width: '100%',
-    marginBottom: Spacing.md,
-  },
-  footnote: {
-    fontSize: Typography.fontSizes.xs,
-    color: colors.gray500,
-    textAlign: 'center',
-    letterSpacing: 0.3,
-  },
-});
+const createStyles = (colors: ThemePalette) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.gray900,
+    },
+    scrollContent: {
+      paddingHorizontal: Spacing.xl,
+      paddingTop: Spacing.md,
+      paddingBottom: Spacing.xxxl,
+    },
+    animatedContainer: {
+      width: '100%',
+    },
+    topBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: Spacing.xl,
+    },
+    brandGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    logoIconContainer: {
+      width: 32,
+      height: 32,
+      borderRadius: BorderRadius.md,
+      backgroundColor: 'rgba(59, 130, 246, 0.15)',
+      borderWidth: 1,
+      borderColor: 'rgba(59, 130, 246, 0.3)',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: Spacing.sm + 2,
+    },
+    logoSymbol: {
+      fontSize: 16,
+    },
+    brandTitle: {
+      fontSize: Typography.fontSizes.xl,
+      fontWeight: '800',
+      color: colors.text,
+      letterSpacing: Typography.letterSpacing.tight,
+    },
+    brandAi: {
+      color: colors.blue500,
+    },
+    heroSection: {
+      marginBottom: Spacing.sm,
+    },
+    tagline: {
+      fontSize: Typography.fontSizes.display - 6,
+      fontWeight: '800',
+      color: colors.text,
+      letterSpacing: -1,
+      lineHeight: 38,
+      marginBottom: Spacing.md,
+    },
+    taglineHighlight: {
+      color: colors.blue400,
+    },
+    subtitle: {
+      fontSize: Typography.fontSizes.base,
+      color: colors.gray300,
+      lineHeight: 22,
+      letterSpacing: 0.2,
+    },
+    telemetryCard: {
+      backgroundColor: colors.gray850,
+      borderColor: colors.gray800,
+      marginBottom: Spacing.xl,
+    },
+    telemetryHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    statusRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.sm,
+    },
+    telemetryTitle: {
+      fontSize: Typography.fontSizes.sm + 1,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    latencyText: {
+      fontSize: Typography.fontSizes.xs,
+      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+      color: colors.emerald400,
+      fontWeight: '600',
+    },
+    connectionDetails: {
+      marginTop: Spacing.sm,
+      paddingTop: Spacing.sm,
+      borderTopWidth: 1,
+      borderTopColor: colors.gray800,
+    },
+    connectionMessage: {
+      fontSize: Typography.fontSizes.sm,
+      color: colors.gray300,
+      marginBottom: 4,
+    },
+    detailsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    detailLabel: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray500,
+    },
+    detailValue: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.emerald400,
+      fontWeight: '600',
+    },
+    detailDivider: {
+      color: colors.gray700,
+      fontSize: Typography.fontSizes.xs,
+    },
+    checkingMessage: {
+      fontSize: Typography.fontSizes.sm,
+      color: colors.gray400,
+      marginTop: Spacing.sm,
+      fontStyle: 'italic',
+    },
+    unavailableDetails: {
+      marginTop: Spacing.sm,
+      paddingTop: Spacing.sm,
+      borderTopWidth: 1,
+      borderTopColor: colors.gray800,
+    },
+    errorMessage: {
+      fontSize: Typography.fontSizes.xs + 1,
+      color: colors.red400,
+      marginBottom: 4,
+    },
+    diagnosticHint: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray500,
+      lineHeight: 16,
+      marginBottom: Spacing.md,
+    },
+    retryButton: {
+      alignSelf: 'flex-start',
+    },
+    actionContainer: {
+      alignItems: 'center',
+      marginTop: Spacing.sm,
+    },
+    ctaButton: {
+      width: '100%',
+      marginBottom: Spacing.md,
+    },
+    footnote: {
+      fontSize: Typography.fontSizes.xs,
+      color: colors.gray500,
+      textAlign: 'center',
+      letterSpacing: 0.3,
+    },
+  });

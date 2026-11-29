@@ -21,9 +21,14 @@ CORS_ORIGIN=http://localhost:3000,http://localhost:19006
 # Database
 DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/deplo_ai?schema=public"
 
-# Reserved for future phases (not required to start the API)
-# JWT_SECRET=""
-# JWT_REFRESH_SECRET=""
+# Authentication (required in production; ephemeral in development/test)
+# Generate two different values, e.g. `openssl rand -hex 32`
+# JWT_SECRET="<generate-a-unique-32-plus-character-secret>"
+# JWT_REFRESH_SECRET="<generate-a-different-32-plus-character-secret>"
+# JWT_ACCESS_EXPIRES_IN=15m
+# JWT_REFRESH_EXPIRES_IN=7d
+
+# Reserved for future provider integrations (not required to start the API)
 # GITHUB_CLIENT_ID=""
 # GITHUB_CLIENT_SECRET=""
 # VERCEL_CLIENT_ID=""
@@ -43,6 +48,8 @@ On macOS Monterey, Ventura, Sonoma, and Sequoia, port `5000` is used by default 
 - **`API_PORT`**: Must be a valid integer between `1` and `65535`. Defaults to `5000`.
 - **`DATABASE_URL`**: Must start with `postgresql://` or `postgres://`. In `production`, startup will fail immediately if this variable is missing.
 - **`CORS_ORIGIN`**: Optional in `development`/`test` (localhost web and Expo defaults apply). Required in `production`, comma-separated, and must contain explicit `http(s)` origins. Wildcards such as `*` are rejected in production.
+- **`JWT_SECRET` / `JWT_REFRESH_SECRET`**: Required in `production`, at least 32 characters each, and must be different values. In `development`/`test`, omitted secrets are generated in memory and rotate on restart; never use those ephemeral signing keys outside local development.
+- **`JWT_ACCESS_EXPIRES_IN` / `JWT_REFRESH_EXPIRES_IN`**: Optional `jsonwebtoken` durations. Defaults are `15m` and `7d`. Refresh expiry also controls the database session expiry.
 
 ---
 
@@ -55,6 +62,7 @@ React Native and Expo bundle all variables starting with `EXPO_PUBLIC_` directly
 - **NEVER** place database credentials, JWT secrets, private API keys, or OAuth client secrets in `apps/mobile/.env`.
 - Any value in `EXPO_PUBLIC_*` is completely public and can be viewed by anyone who downloads the app bundle.
 - Only the backend API base URL belongs here.
+- Auth tokens are never placed in `EXPO_PUBLIC_*`. On Android/iOS they are stored with Expo SecureStore (Keychain/Keystore); on web the session is memory-only and a reload requires signing in again.
 
 ### Mobile Networking Modes
 

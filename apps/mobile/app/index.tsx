@@ -1,12 +1,21 @@
 /**
  * apps/mobile/app/index.tsx
  *
- * Root index redirects directly to the main bottom-tab navigation experience.
- * The Welcome & Diagnostics screen remains accessible at /welcome.
+ * Auth-aware root entry. Authenticated users land on the tab control center;
+ * everyone else is sent to sign-in. The welcome diagnostics screen remains
+ * available at /welcome.
  */
 
 import { Redirect } from 'expo-router';
+import React from 'react';
+import { useAuth } from '../context';
 
 export default function Index() {
-  return <Redirect href="/(tabs)" />;
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return null;
+  }
+
+  return <Redirect href={user ? '/(tabs)' : '/login'} />;
 }

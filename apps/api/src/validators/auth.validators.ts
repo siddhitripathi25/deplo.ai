@@ -15,7 +15,8 @@ const HTTP_URL_PATTERN = /^https?:\/\/\S+$/i;
 const nameRule: ValidationRule = {
   field: 'name',
   message: 'Name must be between 2 and 80 characters',
-  validate: (value) => typeof value === 'string' && value.trim().length >= 2 && value.trim().length <= 80,
+  validate: (value) =>
+    typeof value === 'string' && value.trim().length >= 2 && value.trim().length <= 80,
 };
 
 const emailRule: ValidationRule = {

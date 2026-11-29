@@ -13,10 +13,7 @@ import {
 } from '../controllers/user.controller';
 import { authenticate } from '../middleware';
 import { asyncHandler } from '../utils/asyncHandler';
-import {
-  changePasswordValidator,
-  updateProfileValidator,
-} from '../validators/auth.validators';
+import { changePasswordValidator, updateProfileValidator } from '../validators/auth.validators';
 
 const router = Router();
 

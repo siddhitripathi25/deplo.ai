@@ -6,6 +6,7 @@
 
 export * from './AlertCard';
 export * from './AppHeader';
+export * from './auth';
 export * from './Badge';
 export * from './BuildLogViewer';
 export * from './Button';

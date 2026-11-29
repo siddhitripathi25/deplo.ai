@@ -7,11 +7,7 @@
 
 import { Request, Response } from 'express';
 
-import {
-  changeUserPassword,
-  getCurrentUser,
-  updateUserProfile,
-} from '../services/user.service';
+import { changeUserPassword, getCurrentUser, updateUserProfile } from '../services/user.service';
 import { sendSuccess } from '../utils/apiResponse';
 
 export async function getCurrentUserController(req: Request, res: Response): Promise<void> {

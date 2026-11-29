@@ -7,20 +7,10 @@
 
 import { Router } from 'express';
 
-import {
-  login,
-  logout,
-  logoutAll,
-  refresh,
-  register,
-} from '../controllers/auth.controller';
+import { login, logout, logoutAll, refresh, register } from '../controllers/auth.controller';
 import { authenticate, authRateLimiter } from '../middleware';
 import { asyncHandler } from '../utils/asyncHandler';
-import {
-  loginValidator,
-  refreshValidator,
-  registerValidator,
-} from '../validators/auth.validators';
+import { loginValidator, refreshValidator, registerValidator } from '../validators/auth.validators';
 
 const router = Router();
 

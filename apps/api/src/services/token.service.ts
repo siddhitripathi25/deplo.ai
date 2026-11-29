@@ -7,7 +7,12 @@
  */
 
 import { createHash, randomUUID } from 'crypto';
-import jwt, { JsonWebTokenError, NotBeforeError, SignOptions, TokenExpiredError } from 'jsonwebtoken';
+import jwt, {
+  JsonWebTokenError,
+  NotBeforeError,
+  SignOptions,
+  TokenExpiredError,
+} from 'jsonwebtoken';
 
 import { env } from '../config/env';
 import { AuthTokens } from '../types/api';
@@ -81,13 +86,7 @@ function verifyToken(token: string, secret: string, expectedType: TokenType): Ve
 }
 
 export function signAccessToken(userId: string, tokenVersion: number): string {
-  return signToken(
-    userId,
-    tokenVersion,
-    'access',
-    env.auth.jwtSecret,
-    env.auth.jwtAccessExpiresIn
-  );
+  return signToken(userId, tokenVersion, 'access', env.auth.jwtSecret, env.auth.jwtAccessExpiresIn);
 }
 
 export function signRefreshToken(userId: string, tokenVersion: number): string {
