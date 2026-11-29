@@ -77,7 +77,8 @@ export const mockProjects: Project[] = [
     repository: 'deplo-ai/core-api',
     uptime: '99.95%',
     activeDeploymentsCount: 2,
-    description: 'REST API service handling deployment pipelines, webhooks, and Prisma database sync.',
+    description:
+      'REST API service handling deployment pipelines, webhooks, and Prisma database sync.',
     configuration: {
       buildCommand: 'npm run build',
       outputDirectory: 'dist',

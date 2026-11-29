@@ -22,7 +22,7 @@ import {
 import { BorderRadius, Palette, Spacing, Typography } from '../../constants/theme';
 import { mockDeployments } from '../../data/mockDeployments';
 import { mockProjects } from '../../data/mockProjects';
-import { Deployment, DeploymentStatus } from '../../types/deployment';
+import { Deployment } from '../../types/deployment';
 
 type HistoryFilter = 'all' | 'ready' | 'failed' | 'building';
 type SortOrder = 'newest' | 'oldest';
@@ -127,7 +127,6 @@ export default function DeploymentHistoryScreen() {
             : 'Global deployment activity across all projects'
         }
         showBack
-        onBack={() => router.back()}
       />
 
       {/* Project Scope Pill (if scoped) */}
@@ -176,9 +175,7 @@ export default function DeploymentHistoryScreen() {
             size={13}
             color={Palette.gray300}
           />
-          <Text style={styles.sortButtonText}>
-            {sortOrder === 'newest' ? 'Newest' : 'Oldest'}
-          </Text>
+          <Text style={styles.sortButtonText}>{sortOrder === 'newest' ? 'Newest' : 'Oldest'}</Text>
         </Pressable>
       </View>
 
@@ -206,8 +203,8 @@ export default function DeploymentHistoryScreen() {
                 ? `No deployments matched "${searchQuery.trim()}". Try modifying your search or filter.`
                 : 'No deployments match the selected criteria.'
             }
-            actionLabel="Reset Filters"
-            onAction={handleResetFilters}
+            actionTitle="Reset Filters"
+            onActionPress={handleResetFilters}
           />
         )}
       </View>

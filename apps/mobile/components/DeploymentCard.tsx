@@ -7,13 +7,7 @@
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
-import {
-  Platform,
-  StyleSheet,
-  Text,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { Platform, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
 import { Deployment } from '../types/deployment';
 import { timeAgo } from '../utils';
@@ -25,7 +19,7 @@ interface DeploymentCardProps {
   deployment: Deployment;
   onPress: () => void;
   showProjectName?: boolean;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 export const DeploymentCard: React.FC<DeploymentCardProps> = ({
@@ -39,9 +33,7 @@ export const DeploymentCard: React.FC<DeploymentCardProps> = ({
       {/* Top Header Row */}
       <View style={styles.topRow}>
         <View style={styles.nameGroup}>
-          {showProjectName && (
-            <Text style={styles.projectName}>{deployment.projectName}</Text>
-          )}
+          {showProjectName && <Text style={styles.projectName}>{deployment.projectName}</Text>}
           <Badge
             label={deployment.environment}
             variant={deployment.environment === 'production' ? 'accent' : 'neutral'}

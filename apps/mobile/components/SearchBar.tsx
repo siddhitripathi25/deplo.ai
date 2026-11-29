@@ -7,13 +7,7 @@
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, ViewStyle } from 'react-native';
 import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
 
 interface SearchBarProps {
@@ -39,13 +33,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   };
 
   return (
-    <View
-      style={[
-        styles.container,
-        isFocused && styles.containerFocused,
-        style,
-      ]}
-    >
+    <View style={[styles.container, isFocused && styles.containerFocused, style]}>
       <Feather
         name="search"
         size={16}

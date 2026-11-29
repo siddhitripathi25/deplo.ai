@@ -16,10 +16,7 @@ interface DeploymentTimelineProps {
   duration?: string;
 }
 
-export const DeploymentTimeline: React.FC<DeploymentTimelineProps> = ({
-  status,
-  duration,
-}) => {
+export const DeploymentTimeline: React.FC<DeploymentTimelineProps> = ({ status, duration }) => {
   const isFailed = status === 'failed';
   const isCancelled = status === 'cancelled';
   const isBuilding = status === 'building';
@@ -41,10 +38,7 @@ export const DeploymentTimeline: React.FC<DeploymentTimelineProps> = ({
 
         {/* Connector Line 1 */}
         <View
-          style={[
-            styles.connector,
-            (isBuilding || isReady || isFailed) && styles.connectorActive,
-          ]}
+          style={[styles.connector, (isBuilding || isReady || isFailed) && styles.connectorActive]}
         />
 
         {/* Step 2: Building */}

@@ -33,6 +33,7 @@ export interface Deployment {
   authorAvatar?: string;
   regions: string[];
   triggerType: DeploymentTrigger;
+  errorSummary?: string;
   buildLogs: string[];
   structuredLogs?: DeploymentLogEntry[];
 }

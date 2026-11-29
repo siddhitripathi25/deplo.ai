@@ -5,14 +5,7 @@
  */
 
 import React from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
 
 export interface FilterTabOption<T extends string = string> {
@@ -53,10 +46,7 @@ export function FilterTabs<T extends string = string>({
             ]}
           >
             <Text
-              style={[
-                styles.label,
-                isSelected ? styles.labelSelected : styles.labelUnselected,
-              ]}
+              style={[styles.label, isSelected ? styles.labelSelected : styles.labelUnselected]}
             >
               {option.label}
             </Text>

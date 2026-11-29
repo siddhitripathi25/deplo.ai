@@ -7,14 +7,7 @@
 
 import { Feather } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BorderRadius, Palette, Spacing } from '../constants/theme';
 
 interface BuildLogViewerProps {

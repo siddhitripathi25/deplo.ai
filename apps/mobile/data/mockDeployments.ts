@@ -37,10 +37,18 @@ export const mockDeployments: Deployment[] = [
     ],
     structuredLogs: [
       { timestamp: '00:00:01', level: 'INFO', message: 'Initializing edge worker environment...' },
-      { timestamp: '00:00:04', level: 'INFO', message: 'Cloning repository deplo-ai/deplo-dashboard on branch main...' },
+      {
+        timestamp: '00:00:04',
+        level: 'INFO',
+        message: 'Cloning repository deplo-ai/deplo-dashboard on branch main...',
+      },
       { timestamp: '00:00:09', level: 'INFO', message: 'Resolved commit 8a4c1f9' },
       { timestamp: '00:00:15', level: 'INFO', message: 'Executing build command: next build' },
-      { timestamp: '00:00:29', level: 'INFO', message: 'Compiled successfully. Checking valid routes...' },
+      {
+        timestamp: '00:00:29',
+        level: 'INFO',
+        message: 'Compiled successfully. Checking valid routes...',
+      },
       { timestamp: '00:00:38', level: 'INFO', message: 'Deployment ready at https://app.deplo.ai' },
     ],
   },
@@ -72,7 +80,11 @@ export const mockDeployments: Deployment[] = [
       { timestamp: '00:00:01', level: 'INFO', message: 'Containerized build runner initiated...' },
       { timestamp: '00:00:06', level: 'INFO', message: 'Installing dependencies with npm ci...' },
       { timestamp: '00:00:24', level: 'INFO', message: 'Generating Prisma Client v6.19.3...' },
-      { timestamp: '00:00:32', level: 'INFO', message: 'Compiling TypeScript files (target: ES2022)...' },
+      {
+        timestamp: '00:00:32',
+        level: 'INFO',
+        message: 'Compiling TypeScript files (target: ES2022)...',
+      },
       { timestamp: '00:01:10', level: 'INFO', message: 'Passed 48 unit and integration tests' },
     ],
   },
@@ -92,22 +104,36 @@ export const mockDeployments: Deployment[] = [
     author: 'Marcus Lee',
     regions: ['iad1'],
     triggerType: 'manual',
+    errorSummary:
+      "Module not found: Can't resolve '@components/BannerCountdown'. Command failed with exit code 1.",
     buildLogs: [
       '[INFO] [00:00:01] Build worker assigned: runner-us-east-4a',
       '[INFO] [00:00:05] Running package installation with pnpm...',
       '[INFO] [00:00:19] Executing build command: `pnpm run build`',
       '[INFO] [00:00:28] Generating static pages for catalog items...',
       '[WARN] [00:00:36] Deprecated prop `legacyBehavior` passed to Next.js <Link />',
-      '[ERROR] [00:00:44] Module not found: Error: Can\'t resolve \'@components/BannerCountdown\' in \'/apps/store/pages/index.tsx\'',
-      '[ERROR] [00:00:46] Type error: Cannot find module \'@components/BannerCountdown\' or its corresponding type declarations.',
+      "[ERROR] [00:00:44] Module not found: Error: Can't resolve '@components/BannerCountdown' in '/apps/store/pages/index.tsx'",
+      "[ERROR] [00:00:46] Type error: Cannot find module '@components/BannerCountdown' or its corresponding type declarations.",
       '[ERROR] [00:00:48] Command failed with exit code 1. Build halted.',
     ],
     structuredLogs: [
       { timestamp: '00:00:01', level: 'INFO', message: 'Build worker assigned: runner-us-east-4a' },
       { timestamp: '00:00:19', level: 'INFO', message: 'Executing build command: pnpm run build' },
-      { timestamp: '00:00:36', level: 'WARN', message: 'Deprecated prop legacyBehavior passed to Next.js <Link />' },
-      { timestamp: '00:00:44', level: 'ERROR', message: 'Module not found: Can\'t resolve \'@components/BannerCountdown\'' },
-      { timestamp: '00:00:48', level: 'ERROR', message: 'Command failed with exit code 1. Build halted.' },
+      {
+        timestamp: '00:00:36',
+        level: 'WARN',
+        message: 'Deprecated prop legacyBehavior passed to Next.js <Link />',
+      },
+      {
+        timestamp: '00:00:44',
+        level: 'ERROR',
+        message: "Module not found: Can't resolve '@components/BannerCountdown'",
+      },
+      {
+        timestamp: '00:00:48',
+        level: 'ERROR',
+        message: 'Command failed with exit code 1. Build halted.',
+      },
     ],
   },
   {
@@ -131,7 +157,11 @@ export const mockDeployments: Deployment[] = [
     ],
     structuredLogs: [
       { timestamp: '00:00:00', level: 'INFO', message: 'Webhook trigger received from GitHub' },
-      { timestamp: '00:00:01', level: 'INFO', message: 'Deployment queued in global build queue (Position: #2)' },
+      {
+        timestamp: '00:00:01',
+        level: 'INFO',
+        message: 'Deployment queued in global build queue (Position: #2)',
+      },
     ],
   },
   {
@@ -158,8 +188,16 @@ export const mockDeployments: Deployment[] = [
     ],
     structuredLogs: [
       { timestamp: '00:00:01', level: 'INFO', message: 'Vite bundle build started...' },
-      { timestamp: '00:00:15', level: 'INFO', message: 'Uploading static assets to edge storage bucket...' },
-      { timestamp: '00:00:22', level: 'INFO', message: 'Deployed to 38 edge locations. SSL verified.' },
+      {
+        timestamp: '00:00:15',
+        level: 'INFO',
+        message: 'Uploading static assets to edge storage bucket...',
+      },
+      {
+        timestamp: '00:00:22',
+        level: 'INFO',
+        message: 'Deployed to 38 edge locations. SSL verified.',
+      },
     ],
   },
   {
@@ -186,8 +224,16 @@ export const mockDeployments: Deployment[] = [
     ],
     structuredLogs: [
       { timestamp: '00:00:01', level: 'INFO', message: 'Astro SSG builder initialized...' },
-      { timestamp: '00:00:25', level: 'INFO', message: 'Static HTML generated with zero hydration overhead' },
-      { timestamp: '00:00:31', level: 'INFO', message: 'Deployed successfully to global edge nodes.' },
+      {
+        timestamp: '00:00:25',
+        level: 'INFO',
+        message: 'Static HTML generated with zero hydration overhead',
+      },
+      {
+        timestamp: '00:00:31',
+        level: 'INFO',
+        message: 'Deployed successfully to global edge nodes.',
+      },
     ],
   },
   {
@@ -212,7 +258,11 @@ export const mockDeployments: Deployment[] = [
       '[WARN] [00:00:15] Build cancelled by user Marcus Lee',
     ],
     structuredLogs: [
-      { timestamp: '00:00:01', level: 'INFO', message: 'Build process initiated on preview runner...' },
+      {
+        timestamp: '00:00:01',
+        level: 'INFO',
+        message: 'Build process initiated on preview runner...',
+      },
       { timestamp: '00:00:15', level: 'WARN', message: 'Build cancelled by user Marcus Lee' },
     ],
   },

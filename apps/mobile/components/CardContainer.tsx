@@ -6,13 +6,13 @@
  */
 
 import React from 'react';
-import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { BorderRadius, Palette, Shadows, Spacing } from '../constants/theme';
 
 interface CardContainerProps {
   children: React.ReactNode;
   onPress?: () => void;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
   variant?: 'default' | 'elevated' | 'accent';
 }
 

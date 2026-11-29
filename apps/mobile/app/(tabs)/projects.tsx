@@ -31,14 +31,8 @@ export default function ProjectsScreen() {
 
   // Summary counts
   const totalCount = mockProjects.length;
-  const readyCount = useMemo(
-    () => mockProjects.filter((p) => p.status === 'ready').length,
-    []
-  );
-  const failedCount = useMemo(
-    () => mockProjects.filter((p) => p.status === 'failed').length,
-    []
-  );
+  const readyCount = useMemo(() => mockProjects.filter((p) => p.status === 'ready').length, []);
+  const failedCount = useMemo(() => mockProjects.filter((p) => p.status === 'failed').length, []);
   const buildingCount = useMemo(
     () => mockProjects.filter((p) => p.status === 'building').length,
     []
@@ -91,10 +85,7 @@ export default function ProjectsScreen() {
 
   return (
     <ScreenContainer>
-      <AppHeader
-        title="Projects"
-        subtitle="Manage all your deployments in one place."
-      />
+      <AppHeader title="Projects" subtitle="Manage all your deployments in one place." />
 
       {/* Quick Summary Metric Cards */}
       <View style={styles.metricsRow}>
@@ -152,8 +143,8 @@ export default function ProjectsScreen() {
                 ? `No projects matched "${searchQuery.trim()}". Try adjusting your search term or filter.`
                 : 'No projects match the selected status filter.'
             }
-            actionLabel="Reset Filters"
-            onAction={handleResetFilters}
+            actionTitle="Reset Filters"
+            onActionPress={handleResetFilters}
           />
         )}
       </View>

@@ -9,14 +9,7 @@
 import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
-import {
-  Linking,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   AppHeader,
   Button,
@@ -41,21 +34,18 @@ export default function ProjectDetailScreen() {
   if (!project) {
     return (
       <ScreenContainer>
-        <AppHeader title="Project Not Found" showBack onBack={() => router.back()} />
+        <AppHeader title="Project Not Found" showBack />
         <ErrorState
           title="Project Unavailable"
           message={`Could not locate project "${id ?? 'unknown'}" in your connected workspace.`}
-          actionLabel="Back to Projects"
-          onAction={() => router.back()}
+          onRetry={() => router.back()}
         />
       </ScreenContainer>
     );
   }
 
   // Get recent deployments for this project
-  const projectDeployments = mockDeployments
-    .filter((d) => d.projectId === project.id)
-    .slice(0, 5);
+  const projectDeployments = mockDeployments.filter((d) => d.projectId === project.id).slice(0, 5);
 
   const handleOpenDomain = async () => {
     const url = `https://${project.productionDomain}`;
@@ -78,12 +68,7 @@ export default function ProjectDetailScreen() {
 
   return (
     <ScreenContainer>
-      <AppHeader
-        title={project.name}
-        subtitle={project.repository}
-        showBack
-        onBack={() => router.back()}
-      />
+      <AppHeader title={project.name} subtitle={project.repository} showBack />
 
       {/* Project Overview Card */}
       <CardContainer variant="accent" style={styles.overviewCard}>
@@ -97,9 +82,7 @@ export default function ProjectDetailScreen() {
           <StatusBadge status={project.status} />
         </View>
 
-        {project.description ? (
-          <Text style={styles.description}>{project.description}</Text>
-        ) : null}
+        {project.description ? <Text style={styles.description}>{project.description}</Text> : null}
 
         {/* Live Domain Row */}
         <Pressable
@@ -140,16 +123,16 @@ export default function ProjectDetailScreen() {
       {/* Quick Action Buttons */}
       <View style={styles.actionButtonsRow}>
         <Button
-          label="Open Live Site"
-          icon="external-link"
+          title="Open Live Site"
+          icon={<Feather name="external-link" size={14} color={Palette.gray200} />}
           variant="secondary"
           size="sm"
           onPress={handleOpenDomain}
           style={styles.actionButton}
         />
         <Button
-          label="View Telemetry"
-          icon="activity"
+          title="View Telemetry"
+          icon={<Feather name="activity" size={14} color={Palette.gray200} />}
           variant="secondary"
           size="sm"
           onPress={handleViewMonitoring}
@@ -163,9 +146,7 @@ export default function ProjectDetailScreen() {
         <View style={styles.configGrid}>
           <View style={styles.configItem}>
             <Text style={styles.configLabel}>BUILD COMMAND</Text>
-            <Text style={styles.configMono}>
-              {project.configuration?.buildCommand || 'None'}
-            </Text>
+            <Text style={styles.configMono}>{project.configuration?.buildCommand || 'None'}</Text>
           </View>
 
           <View style={styles.configItem}>
@@ -184,16 +165,12 @@ export default function ProjectDetailScreen() {
 
           <View style={styles.configItem}>
             <Text style={styles.configLabel}>NODE.JS VERSION</Text>
-            <Text style={styles.configValue}>
-              {project.configuration?.nodeVersion || '20.x'}
-            </Text>
+            <Text style={styles.configValue}>{project.configuration?.nodeVersion || '20.x'}</Text>
           </View>
 
           <View style={styles.configItem}>
             <Text style={styles.configLabel}>ROOT DIRECTORY</Text>
-            <Text style={styles.configMono}>
-              {project.configuration?.rootDirectory || '/'}
-            </Text>
+            <Text style={styles.configMono}>{project.configuration?.rootDirectory || '/'}</Text>
           </View>
 
           <View style={styles.configItem}>
@@ -208,8 +185,8 @@ export default function ProjectDetailScreen() {
       {/* Recent Deployments Section */}
       <SectionHeader
         title="Recent Deployments"
-        actionLabel={projectDeployments.length > 0 ? 'View all' : undefined}
-        onAction={projectDeployments.length > 0 ? handleViewAllDeployments : undefined}
+        actionText={projectDeployments.length > 0 ? 'View all' : undefined}
+        onActionPress={projectDeployments.length > 0 ? handleViewAllDeployments : undefined}
       />
 
       <View style={styles.deploymentsList}>
@@ -366,7 +343,7 @@ const styles = StyleSheet.create({
   },
   configMono: {
     fontSize: Typography.fontSizes.xs,
-    color: Palette.blue300,
+    color: Palette.blue400,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     fontWeight: '600',
   },

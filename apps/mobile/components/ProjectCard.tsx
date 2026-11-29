@@ -7,12 +7,7 @@
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
 import { Project } from '../types/project';
 import { CardContainer } from './CardContainer';
@@ -21,14 +16,10 @@ import { StatusBadge } from './StatusBadge';
 interface ProjectCardProps {
   project: Project;
   onPress: () => void;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
-export const ProjectCard: React.FC<ProjectCardProps> = ({
-  project,
-  onPress,
-  style,
-}) => {
+export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onPress, style }) => {
   return (
     <CardContainer onPress={onPress} style={[styles.card, style]}>
       {/* Top Row: Name, Framework, Status */}

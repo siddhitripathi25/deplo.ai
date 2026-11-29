@@ -197,6 +197,8 @@ export default function HomeDashboardScreen() {
       <SectionHeader
         title="Recent Deployments"
         subtitle="Tap any build to inspect logs & telemetry"
+        actionText="View all"
+        onActionPress={() => router.push('/deployments')}
       />
       {recentDeployments.map((deployment) => (
         <CardContainer
@@ -239,7 +241,12 @@ export default function HomeDashboardScreen() {
       {featuredProjects.map((project) => (
         <CardContainer
           key={project.id}
-          onPress={() => router.push('/(tabs)/projects')}
+          onPress={() =>
+            router.push({
+              pathname: '/project/[id]',
+              params: { id: project.id },
+            })
+          }
           style={styles.projectCard}
         >
           <View style={styles.projectTopRow}>
