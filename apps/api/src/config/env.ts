@@ -11,6 +11,7 @@
  *  5. Safeguards against logging sensitive credentials (passwords, tokens).
  */
 
+import { randomBytes } from 'crypto';
 import dotenv from 'dotenv';
 
 // Load .env variables into process.env before validation
@@ -36,10 +37,12 @@ export interface AppConfig {
   /** Explicit browser origins allowed by CORS */
   readonly corsOrigin: readonly string[];
 
-  /** Optional future integration placeholders (authentication not implemented yet) */
+  /** JWT signing configuration. Secrets are never logged or returned by the API. */
   readonly auth: {
-    readonly jwtSecret?: string;
-    readonly jwtRefreshSecret?: string;
+    readonly jwtSecret: string;
+    readonly jwtRefreshSecret: string;
+    readonly jwtAccessExpiresIn: string;
+    readonly jwtRefreshExpiresIn: string;
   };
   readonly integrations: {
     readonly githubClientId?: string;
@@ -54,6 +57,49 @@ const DEVELOPMENT_CORS_ORIGINS = [
   'http://localhost:19006',
   'http://127.0.0.1:3000',
 ];
+
+const MIN_JWT_SECRET_LENGTH = 32;
+const TOKEN_EXPIRY_PATTERN = /^\d+(?:[smhdwy])?$/i;
+
+/**
+ * Production requires explicitly configured, strong, distinct secrets. In
+ * development/test, missing secrets are generated in memory so no secret is
+ * hardcoded and a restart simply rotates the local signing keys.
+ */
+function resolveJwtSecrets(isProduction: boolean, errors: string[]): { access: string; refresh: string } {
+  const configuredAccess = process.env.JWT_SECRET?.trim();
+  const configuredRefresh = process.env.JWT_REFRESH_SECRET?.trim();
+
+  if (isProduction) {
+    if (!configuredAccess || configuredAccess.length < MIN_JWT_SECRET_LENGTH) {
+      errors.push(
+        `JWT_SECRET is required in production and must be at least ${MIN_JWT_SECRET_LENGTH} characters.`
+      );
+    }
+    if (!configuredRefresh || configuredRefresh.length < MIN_JWT_SECRET_LENGTH) {
+      errors.push(
+        `JWT_REFRESH_SECRET is required in production and must be at least ${MIN_JWT_SECRET_LENGTH} characters.`
+      );
+    }
+    if (configuredAccess && configuredRefresh && configuredAccess === configuredRefresh) {
+      errors.push('JWT_SECRET and JWT_REFRESH_SECRET must be different values.');
+    }
+
+    return {
+      access: configuredAccess ?? '',
+      refresh: configuredRefresh ?? '',
+    };
+  }
+
+  const generatedAccess = randomBytes(32).toString('hex');
+  const generatedRefresh = randomBytes(32).toString('hex');
+
+  const access = configuredAccess || generatedAccess;
+  const refresh =
+    configuredRefresh && configuredRefresh !== configuredAccess ? configuredRefresh : generatedRefresh;
+
+  return { access, refresh };
+}
 
 /**
  * Parses CORS_ORIGIN into an explicit allow-list. Wildcards are never accepted
@@ -149,6 +195,22 @@ function validateAndLoadConfig(): AppConfig {
   // 4. Validate CORS_ORIGIN
   const corsOrigin = parseCorsOrigins(process.env.CORS_ORIGIN, isProduction, errors);
 
+  // 5. Validate JWT configuration
+  const jwtSecrets = resolveJwtSecrets(isProduction, errors);
+  const jwtAccessExpiresIn = process.env.JWT_ACCESS_EXPIRES_IN?.trim() || '15m';
+  const jwtRefreshExpiresIn = process.env.JWT_REFRESH_EXPIRES_IN?.trim() || '7d';
+
+  if (!TOKEN_EXPIRY_PATTERN.test(jwtAccessExpiresIn)) {
+    errors.push(
+      `Invalid JWT_ACCESS_EXPIRES_IN "${jwtAccessExpiresIn}". Use a value such as 15m, 1h, or 7d.`
+    );
+  }
+  if (!TOKEN_EXPIRY_PATTERN.test(jwtRefreshExpiresIn)) {
+    errors.push(
+      `Invalid JWT_REFRESH_EXPIRES_IN "${jwtRefreshExpiresIn}". Use a value such as 15m, 1h, or 7d.`
+    );
+  }
+
   // If validation errors occurred, fail fast with a clear message
   if (errors.length > 0) {
     const message = [
@@ -168,8 +230,10 @@ function validateAndLoadConfig(): AppConfig {
     databaseUrl,
     corsOrigin: Object.freeze(corsOrigin),
     auth: Object.freeze({
-      jwtSecret: process.env.JWT_SECRET,
-      jwtRefreshSecret: process.env.JWT_REFRESH_SECRET,
+      jwtSecret: jwtSecrets.access,
+      jwtRefreshSecret: jwtSecrets.refresh,
+      jwtAccessExpiresIn,
+      jwtRefreshExpiresIn,
     }),
     integrations: Object.freeze({
       githubClientId: process.env.GITHUB_CLIENT_ID,

@@ -95,9 +95,11 @@ model User {
   id           String   @id @default(cuid())
   name         String?
   email        String   @unique
-  /// Nullable until authentication is implemented. Never store a plain-text password here.
+  /// Salted bcrypt hash only. Never store a plain-text password here.
   passwordHash String?
   avatarUrl    String?
+  /// Incremented when every access token for this user must be invalidated.
+  tokenVersion Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -105,8 +107,27 @@ model User {
   projects               Project[]
   alerts                 Alert[]
   notificationPreference NotificationPreference?
+  refreshSessions        RefreshSession[]
 
   @@index([createdAt])
+}
+
+/// Persistent refresh-token session. Only a SHA-256 hash of the signed refresh
+/// JWT is stored; raw refresh tokens are never written to the database.
+model RefreshSession {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([userId, revokedAt])
 }
 
 /// OAuth connection placeholder. Access and refresh tokens must be encrypted
