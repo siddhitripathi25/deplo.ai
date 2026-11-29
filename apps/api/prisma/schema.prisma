@@ -1,5 +1,9 @@
 // apps/api/prisma/schema.prisma
-// Prisma schema for deplo.ai API
+// Prisma 6.19.3 schema for deplo.ai
+//
+// Prisma 6 uses the `prisma-client-js` generator with no driver adapter by
+// default. Keep this generator unless the project is deliberately upgraded to
+// Prisma 7, where adapter configuration is different.
 
 generator client {
   provider = "prisma-client-js"
@@ -10,11 +14,277 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/// Minimal User model for Phase 1 verification
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+// Enum values intentionally mirror the strings used by the mobile mock data
+// (lowercase with underscores where a JavaScript string contains a space).
+
+enum DeploymentStatus {
+  ready
+  building
+  failed
+  queued
+  cancelled
+}
+
+enum DeploymentEnvironment {
+  production
+  preview
+  staging
+}
+
+/// Mobile string "git push" is represented as `git_push` in PostgreSQL.
+enum DeploymentTrigger {
+  git_push
+  manual
+  rollback
+  hook
+}
+
+enum ProjectProvider {
+  vercel
+  github
+  netlify
+  cloudflare
+  manual
+}
+
+enum ConnectedAccountProvider {
+  github
+  vercel
+}
+
+enum BuildLogLevel {
+  INFO
+  WARN
+  ERROR
+}
+
+enum MonitoringStatus {
+  operational
+  degraded
+  down
+  unknown
+}
+
+enum IncidentStatus {
+  resolved
+  investigating
+  identified
+  monitoring
+}
+
+enum AlertCategory {
+  deployments
+  monitoring
+}
+
+enum AlertSeverity {
+  critical
+  warning
+  success
+  info
+}
+
+// ---------------------------------------------------------------------------
+// Models
+// ---------------------------------------------------------------------------
+
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String   @id @default(cuid())
+  name         String?
+  email        String   @unique
+  /// Nullable until authentication is implemented. Never store a plain-text password here.
+  passwordHash String?
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  connectedAccounts      ConnectedAccount[]
+  projects               Project[]
+  alerts                 Alert[]
+  notificationPreference NotificationPreference?
+
+  @@index([createdAt])
+}
+
+/// OAuth connection placeholder. Access and refresh tokens must be encrypted
+/// at rest in production; this schema only reserves storage for them.
+model ConnectedAccount {
+  id                String                   @id @default(cuid())
+  userId            String
+  provider          ConnectedAccountProvider
+  providerAccountId String
+  accessToken       String?
+  refreshToken      String?
+  tokenExpiresAt    DateTime?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@unique([userId, provider])
+  @@index([userId])
+}
+
+model Project {
+  id                String          @id @default(cuid())
+  userId            String
+  name              String
+  repositoryName    String
+  repositoryUrl     String
+  framework         String
+  productionDomain  String
+  provider          ProjectProvider
+  providerProjectId String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deployments       Deployment[]
+  monitoredWebsites MonitoredWebsite[]
+  alerts            Alert[]
+
+  @@unique([provider, providerProjectId])
+  @@index([userId])
+  @@index([provider])
+  @@index([productionDomain])
+}
+
+model Deployment {
+  id                   String                @id @default(cuid())
+  projectId            String
+  providerDeploymentId String?
+  status               DeploymentStatus
+  environment          DeploymentEnvironment
+  branch               String
+  commitMessage        String?
+  commitHash           String
+  triggerType          DeploymentTrigger
+  deploymentUrl        String?
+  startedAt            DateTime
+  completedAt          DateTime?
+  /// Duration in seconds. The mobile UI formats this as e.g. "38s".
+  duration             Int?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  buildLogs BuildLog[]
+  alerts    Alert[]
+
+  @@unique([projectId, providerDeploymentId])
+  @@index([projectId])
+  @@index([status])
+  @@index([environment])
+  @@index([createdAt])
+  @@index([projectId, status])
+}
+
+model BuildLog {
+  id           String        @id @default(cuid())
+  deploymentId String
+  level        BuildLogLevel @default(INFO)
+  message      String
+  timestamp    DateTime
+
+  deployment Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+
+  @@index([deploymentId])
+  @@index([timestamp])
+}
+
+model MonitoredWebsite {
+  id                  String           @id @default(cuid())
+  projectId           String
+  url                 String
+  status              MonitoringStatus @default(unknown)
+  /// Percentage with two decimal places, e.g. 99.95.
+  uptimePercentage    Decimal          @default(0) @db.Decimal(5, 2)
+  /// Average response time in milliseconds.
+  averageResponseTime Int              @default(0)
+  lastCheckedAt       DateTime?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  project   Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  checks    MonitoringCheck[]
+  incidents Incident[]
+
+  @@index([projectId])
+  @@index([status])
+  @@index([lastCheckedAt])
+}
+
+model MonitoringCheck {
+  id                 String           @id @default(cuid())
+  monitoredWebsiteId String
+  status             MonitoringStatus
+  /// Response time in milliseconds.
+  responseTime       Int?
+  statusCode         Int?
+  checkedAt          DateTime         @default(now())
+
+  monitoredWebsite MonitoredWebsite @relation(fields: [monitoredWebsiteId], references: [id], onDelete: Cascade)
+
+  @@index([monitoredWebsiteId, checkedAt])
+  @@index([status])
+}
+
+model Incident {
+  id                 String         @id @default(cuid())
+  monitoredWebsiteId String
+  title              String
+  description        String?
+  status             IncidentStatus @default(investigating)
+  startedAt          DateTime
+  resolvedAt         DateTime?
+  createdAt          DateTime       @default(now())
+
+  monitoredWebsite MonitoredWebsite @relation(fields: [monitoredWebsiteId], references: [id], onDelete: Cascade)
+  alerts           Alert[]
+
+  @@index([monitoredWebsiteId])
+  @@index([status])
+  @@index([startedAt])
+}
+
+model Alert {
+  id           String        @id @default(cuid())
+  userId       String
+  projectId    String?
+  deploymentId String?
+  incidentId   String?
+  title        String
+  message      String
+  category     AlertCategory
+  severity     AlertSeverity
+  isRead       Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project    Project?    @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  deployment Deployment? @relation(fields: [deploymentId], references: [id], onDelete: SetNull)
+  incident   Incident?   @relation(fields: [incidentId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+  @@index([category])
+  @@index([projectId])
+}
+
+model NotificationPreference {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  pushEnabled       Boolean  @default(true)
+  deploymentSuccess Boolean  @default(true)
+  deploymentFailure Boolean  @default(true)
+  websiteDown       Boolean  @default(true)
+  websiteRecovered  Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

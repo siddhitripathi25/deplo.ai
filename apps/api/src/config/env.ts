@@ -33,9 +33,13 @@ export interface AppConfig {
   /** PostgreSQL connection string for Prisma */
   readonly databaseUrl: string;
 
-  /** Optional future integration placeholders (Phase 2+) */
+  /** Explicit browser origins allowed by CORS */
+  readonly corsOrigin: readonly string[];
+
+  /** Optional future integration placeholders (authentication not implemented yet) */
   readonly auth: {
     readonly jwtSecret?: string;
+    readonly jwtRefreshSecret?: string;
   };
   readonly integrations: {
     readonly githubClientId?: string;
@@ -43,6 +47,64 @@ export interface AppConfig {
     readonly vercelClientId?: string;
     readonly vercelClientSecret?: string;
   };
+}
+
+const DEVELOPMENT_CORS_ORIGINS = [
+  'http://localhost:3000',
+  'http://localhost:19006',
+  'http://127.0.0.1:3000',
+];
+
+/**
+ * Parses CORS_ORIGIN into an explicit allow-list. Wildcards are never accepted
+ * in production, so production deployments must configure this variable.
+ */
+function parseCorsOrigins(
+  rawValue: string | undefined,
+  isProduction: boolean,
+  errors: string[]
+): string[] {
+  const value = rawValue?.trim();
+
+  if (!value) {
+    if (isProduction) {
+      errors.push('CORS_ORIGIN is required in production environment.');
+      return [];
+    }
+    return [...DEVELOPMENT_CORS_ORIGINS];
+  }
+
+  const origins = value
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  if (origins.length === 0) {
+    errors.push('CORS_ORIGIN must contain at least one origin.');
+    return [];
+  }
+
+  for (const origin of origins) {
+    if (origin === '*' || origin.includes('*')) {
+      if (isProduction) {
+        errors.push('CORS_ORIGIN cannot use wildcards in production. Provide explicit origins.');
+      }
+      continue;
+    }
+
+    try {
+      const parsed = new URL(origin);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        errors.push(`Invalid CORS_ORIGIN "${origin}". Only http(s) origins are supported.`);
+      }
+    } catch {
+      errors.push(
+        `Invalid CORS_ORIGIN "${origin}". Use a full origin such as https://app.example.com.`
+      );
+    }
+  }
+
+  return origins;
 }
 
 /**
@@ -84,6 +146,9 @@ function validateAndLoadConfig(): AppConfig {
     errors.push('Invalid DATABASE_URL format. Must begin with "postgresql://" or "postgres://".');
   }
 
+  // 4. Validate CORS_ORIGIN
+  const corsOrigin = parseCorsOrigins(process.env.CORS_ORIGIN, isProduction, errors);
+
   // If validation errors occurred, fail fast with a clear message
   if (errors.length > 0) {
     const message = [
@@ -101,15 +166,17 @@ function validateAndLoadConfig(): AppConfig {
     isProduction,
     isTest,
     databaseUrl,
-    auth: {
+    corsOrigin: Object.freeze(corsOrigin),
+    auth: Object.freeze({
       jwtSecret: process.env.JWT_SECRET,
-    },
-    integrations: {
+      jwtRefreshSecret: process.env.JWT_REFRESH_SECRET,
+    }),
+    integrations: Object.freeze({
       githubClientId: process.env.GITHUB_CLIENT_ID,
       githubClientSecret: process.env.GITHUB_CLIENT_SECRET,
       vercelClientId: process.env.VERCEL_CLIENT_ID,
       vercelClientSecret: process.env.VERCEL_CLIENT_SECRET,
-    },
+    }),
   });
 }
 

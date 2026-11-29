@@ -1,37 +1,49 @@
 /**
  * src/controllers/health.controller.ts
  *
- * Health-check controller.
- *
- * Returns HTTP 200 with JSON confirming the API is running, and includes
- * the status of the PostgreSQL database connection via Prisma.
+ * Health-check controllers for both the legacy mobile endpoint and the new
+ * versioned API. Database failures are reported as data, not thrown errors.
  */
 
 import { Request, Response } from 'express';
-import { prisma } from '../config/prisma';
+import { env } from '../config/env';
+import { checkDatabaseHealth } from '../services/database-health.service';
+import { HealthData } from '../types/api';
+import { sendSuccess } from '../utils/apiResponse';
+
+async function buildHealthData(): Promise<HealthData> {
+  const database = await checkDatabaseHealth();
+  return {
+    api: 'available',
+    environment: env.nodeEnv,
+    database,
+    timestamp: new Date().toISOString(),
+  };
+}
 
 /**
  * GET /api/health
  *
- * Checks server status and verifies database connectivity via Prisma.
- * Responds with HTTP 200 when healthy.
+ * Legacy shape preserved for the existing mobile health service: top-level
+ * `success`, `message`, and `database`. The versioned `data` envelope is also
+ * included for consistency.
  */
-export async function getHealth(req: Request, res: Response): Promise<void> {
-  let dbStatus = 'disconnected';
-
-  try {
-    // Perform a lightweight query to confirm database connectivity
-    await prisma.$queryRaw`SELECT 1`;
-    dbStatus = 'connected';
-  } catch (error) {
-    // Log the error server-side, but do not expose credentials or internal details
-    console.error('[HealthCheck] Database connection check failed:', (error as Error).message);
-    dbStatus = 'error';
-  }
-
+export async function getHealth(_req: Request, res: Response): Promise<void> {
+  const data = await buildHealthData();
   res.status(200).json({
     success: true,
     message: 'deplo.ai API is running',
-    database: dbStatus,
+    database: data.database,
+    data,
   });
+}
+
+/**
+ * GET /api/v1/health
+ *
+ * New canonical health response using the standard success envelope.
+ */
+export async function getV1Health(_req: Request, res: Response): Promise<void> {
+  const data = await buildHealthData();
+  sendSuccess(res, data, 'deplo.ai API is available');
 }

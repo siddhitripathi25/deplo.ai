@@ -1,33 +1,38 @@
 /**
  * src/middleware/error.middleware.ts
  *
- * Centralized error-handling middleware.
- *
- * Express identifies error-handling middleware by its four-argument signature
- * (err, req, res, next). It must be registered AFTER all routes.
- *
- * In production we hide the raw error message to avoid leaking internal
- * implementation details. In development we include it for easier debugging.
+ * Centralized error handler. Operational ApiError instances expose their
+ * intentional message/code; unexpected errors return a generic message in
+ * production. Stack traces and database details are never returned.
  */
 
-import { NextFunction, Request, Response } from 'express';
+import { ErrorRequestHandler } from 'express';
 import { env } from '../config/env';
+import { ApiError } from '../utils/ApiError';
+import { sendError } from '../utils/apiResponse';
+import { logError } from '../utils/logger';
 
-export function errorMiddleware(
-  err: Error,
-  req: Request,
-  res: Response,
-  // next is required by Express even when unused — removing it breaks detection
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  next: NextFunction
-): void {
-  // Log the full error server-side so it's available in server logs
-  console.error(`[Error] ${req.method} ${req.path} —`, err.message);
+const BODY_ERROR_TYPES = new Set(['entity.parse.failed', 'entity.too.large']);
 
-  const statusCode = res.statusCode !== 200 ? res.statusCode : 500;
+export const errorMiddleware: ErrorRequestHandler = (err, req, res, _next) => {
+  logError('Error', `${req.method} ${req.originalUrl}`, err);
 
-  res.status(statusCode).json({
-    success: false,
-    message: env.isProduction ? 'An unexpected error occurred.' : err.message,
-  });
-}
+  if (err instanceof ApiError) {
+    sendError(
+      res,
+      err.statusCode,
+      err.message,
+      err.code,
+      env.isProduction ? undefined : err.details
+    );
+    return;
+  }
+
+  const errorType = (err as { type?: unknown }).type;
+  if (typeof errorType === 'string' && BODY_ERROR_TYPES.has(errorType)) {
+    sendError(res, 400, 'Invalid request body', 'INVALID_REQUEST_BODY');
+    return;
+  }
+
+  sendError(res, 500, 'An unexpected error occurred', 'INTERNAL_ERROR');
+};

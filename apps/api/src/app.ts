@@ -9,44 +9,50 @@
  * lifecycle concerns (useful for testing).
  */
 
-import cors from 'cors';
+import cors, { CorsOptions } from 'cors';
 import express, { Application } from 'express';
 
-import { errorMiddleware } from './middleware/error.middleware';
-import { notFoundMiddleware } from './middleware/not-found.middleware';
-import healthRouter from './routes/health.routes';
+import { env } from './config/env';
+import { errorMiddleware, notFoundMiddleware, securityHeadersMiddleware } from './middleware';
+import { healthRouter, v1Router } from './routes';
+
+const BODY_LIMIT = '1mb';
 
 export function createApp(): Application {
   const app = express();
 
+  app.disable('x-powered-by');
+
   // -------------------------------------------------------------------------
   // Core middleware
   // -------------------------------------------------------------------------
+  app.use(securityHeadersMiddleware);
 
-  // Parse incoming JSON request bodies
-  app.use(express.json());
+  app.use(express.json({ limit: BODY_LIMIT }));
+  app.use(express.urlencoded({ extended: true, limit: BODY_LIMIT }));
 
-  // Parse URL-encoded bodies (e.g. HTML form submissions)
-  app.use(express.urlencoded({ extended: true }));
-
-  // Enable CORS for all origins in development.
-  // In production, replace the wildcard with an explicit allow-list of origins.
-  app.use(cors());
+  const corsOptions: CorsOptions = {
+    origin: [...env.corsOrigin],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  };
+  app.use(cors(corsOptions));
 
   // -------------------------------------------------------------------------
-  // Routes — all API routes are mounted under /api
+  // Routes
   // -------------------------------------------------------------------------
 
+  // Canonical versioned API. New resources belong in v1Router.
+  app.use('/api/v1', v1Router);
+
+  // Legacy health endpoint used by the existing mobile application.
   app.use('/api', healthRouter);
 
   // -------------------------------------------------------------------------
   // Error handling — must be registered after all routes
   // -------------------------------------------------------------------------
 
-  // 404 handler: catches any request that did not match a route above
   app.use(notFoundMiddleware);
-
-  // Global error handler: catches errors thrown/passed inside route handlers
   app.use(errorMiddleware);
 
   return app;

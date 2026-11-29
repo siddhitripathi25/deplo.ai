@@ -20,7 +20,8 @@ const globalForPrisma = globalThis as unknown as {
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    log: env.nodeEnv === 'development' ? ['query', 'error', 'warn'] : ['error'],
+    // Avoid verbose query logging: it can expose application data in shared logs.
+    log: env.isDevelopment ? ['warn', 'error'] : ['error'],
   });
 
 if (env.nodeEnv !== 'production') {

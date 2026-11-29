@@ -1,18 +1,12 @@
 /**
  * src/middleware/not-found.middleware.ts
  *
- * Catches any request that did not match a registered route and returns a
- * consistent 404 JSON response.
- *
- * Register this middleware AFTER all route definitions and BEFORE the
- * error-handling middleware so that unmatched routes are handled cleanly.
+ * Consistent 404 JSON response for unmatched API routes.
  */
 
-import { Request, Response } from 'express';
+import { RequestHandler } from 'express';
+import { sendError } from '../utils/apiResponse';
 
-export function notFoundMiddleware(req: Request, res: Response): void {
-  res.status(404).json({
-    success: false,
-    message: `Route not found: ${req.method} ${req.originalUrl}`,
-  });
-}
+export const notFoundMiddleware: RequestHandler = (req, res) => {
+  sendError(res, 404, `Route not found: ${req.method} ${req.originalUrl}`, 'ROUTE_NOT_FOUND');
+};

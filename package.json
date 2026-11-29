@@ -14,7 +14,9 @@
     "format": "npm --prefix apps/api run format && npm --prefix apps/mobile run format",
     "format:check": "npm --prefix apps/api run format:check",
     "prisma:generate": "npm --prefix apps/api run prisma:generate",
+    "prisma:validate": "npm --prefix apps/api run prisma:validate",
     "prisma:migrate": "npm --prefix apps/api run prisma:migrate",
+    "prisma:migrate:status": "npm --prefix apps/api run prisma:migrate:status",
     "prisma:studio": "npm --prefix apps/api run prisma:studio"
   }
 }

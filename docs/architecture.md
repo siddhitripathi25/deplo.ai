@@ -3,6 +3,7 @@
 ## Overview
 
 **deplo.ai** is designed as a modular monorepo containing two decoupled applications:
+
 1. **`apps/mobile`**: React Native mobile control center built with Expo, TypeScript, and Expo Router.
 2. **`apps/api`**: Node.js REST API built with Express, TypeScript, and Prisma ORM backed by PostgreSQL.
 
@@ -66,16 +67,31 @@
 
 ---
 
-## Development Status (Phase 1)
+## Backend Layers (Phase 3)
 
-| Area | Component | Status | Notes |
-|---|---|---|---|
-| **Mobile** | Expo / React Native App | ✅ Complete | Expo SDK 58, Expo Router, TypeScript strict mode |
-| **Mobile** | UI Dashboard | ⏳ Pending | Scheduled for future phase |
-| **Backend** | Express Server | ✅ Complete | Modular architecture, TypeScript, Error handling |
-| **Backend** | Health Check API | ✅ Complete | Returns HTTP 200 and live DB status |
-| **Database**| PostgreSQL & Prisma | ✅ Complete | PostgreSQL configured, `User` model, Initial migration applied |
-| **Config**  | Environment & Scripts | ✅ Complete | Validated env modules, root scripts, gitignore |
-| **Auth**    | Authentication / JWT | ⏳ Not Implemented | Reserved for Phase 2 |
-| **Provider**| GitHub / Vercel OAuth | ⏳ Not Implemented | Reserved for future phases |
-| **Monitor** | Uptime & Log Streaming | ⏳ Not Implemented | Reserved for future phases |
+The API now follows a layered structure inside `apps/api/src`:
+
+- `config/`: validated environment, Prisma singleton, database lifecycle.
+- `routes/`: Express routers mounted at `/api` (legacy) and `/api/v1` (canonical).
+- `controllers/`: thin HTTP handlers; async handlers are wrapped for central error forwarding.
+- `services/`: reusable logic such as the Prisma-backed database health check.
+- `middleware/`: security headers, 404 response, centralized JSON error handling.
+- `validators/`: dependency-free request validation structure.
+- `utils/`, `types/`, `repositories/`: shared helpers, response types, and a reserved data-access layer.
+
+`app.ts` only constructs the Express application. `server.ts` initializes Prisma, starts the listener, and registers graceful shutdown. A temporary database outage is reported by health endpoints and logs without stopping the API process.
+
+## Development Status (Phase 3 — Prompt 1)
+
+| Area         | Component               | Status             | Notes                                                                 |
+| ------------ | ----------------------- | ------------------ | --------------------------------------------------------------------- |
+| **Mobile**   | Expo / React Native App | ✅ Complete        | Expo SDK 58, Expo Router, TypeScript strict mode                      |
+| **Mobile**   | UI Dashboard            | ✅ Complete        | Still backed by local mock data; API replacement is a later phase     |
+| **Backend**  | Express Server          | ✅ Complete        | Layered architecture, body limits, CORS allow-list, security headers  |
+| **Backend**  | Health Check API        | ✅ Complete        | `GET /api/health` and `GET /api/v1/health`; DB outage reported safely |
+| **Database** | PostgreSQL & Prisma     | ✅ Complete        | Full Phase 3 schema, indexes, enums, relationships, migration applied |
+| **Config**   | Environment & Scripts   | ✅ Complete        | Validated env, CORS_ORIGIN, reserved secrets, root scripts            |
+| **Auth**     | Authentication / JWT    | ⏳ Not Implemented | Reserved env vars only; no auth middleware or routes                  |
+| **Provider** | GitHub / Vercel OAuth   | ⏳ Not Implemented | `ConnectedAccount` storage reserved; tokens require encryption later  |
+| **Monitor**  | Uptime & Log Streaming  | ⏳ Not Implemented | Database models exist; no workers or delivery services                |
+| **CRUD**     | Project/Deployment APIs | ⏳ Not Implemented | Only health endpoints are exposed in this phase                       |
