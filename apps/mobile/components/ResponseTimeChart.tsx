@@ -7,14 +7,7 @@
 
 import { Feather } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
 import { ResponseTimePoint } from '../types/monitoring';
 
@@ -24,11 +17,7 @@ interface ResponseTimeChartProps {
   style?: ViewStyle;
 }
 
-export const ResponseTimeChart: React.FC<ResponseTimeChartProps> = ({
-  data,
-  averageMs,
-  style,
-}) => {
+export const ResponseTimeChart: React.FC<ResponseTimeChartProps> = ({ data, averageMs, style }) => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const maxMs = Math.max(...data.map((d) => d.responseTimeMs), 100);
@@ -49,9 +38,7 @@ export const ResponseTimeChart: React.FC<ResponseTimeChartProps> = ({
                   : `${selectedPoint.responseTimeMs}ms`
                 : `${averageMs}ms`}
             </Text>
-            {selectedPoint && (
-              <Text style={styles.timeLabel}>at {selectedPoint.timeLabel}</Text>
-            )}
+            {selectedPoint && <Text style={styles.timeLabel}>at {selectedPoint.timeLabel}</Text>}
           </View>
         </View>
 
@@ -101,10 +88,7 @@ export const ResponseTimeChart: React.FC<ResponseTimeChartProps> = ({
 
                 {/* X-axis label */}
                 <Text
-                  style={[
-                    styles.xLabel,
-                    isSelected && styles.xLabelSelected,
-                  ]}
+                  style={[styles.xLabel, isSelected && styles.xLabelSelected]}
                   numberOfLines={1}
                 >
                   {point.timeLabel}

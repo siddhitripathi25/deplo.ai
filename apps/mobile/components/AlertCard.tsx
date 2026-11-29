@@ -7,14 +7,7 @@
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
-import {
-  Pressable,
-  StyleProp,
-  StyleSheet,
-  Text,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
 import { AlertItem, AlertSeverity } from '../types/alerts';
 import { timeAgo } from '../utils';
@@ -61,23 +54,11 @@ function getSeverityConfig(severity: AlertSeverity) {
   }
 }
 
-export const AlertCard: React.FC<AlertCardProps> = ({
-  alert,
-  onPress,
-  onMarkAsRead,
-  style,
-}) => {
+export const AlertCard: React.FC<AlertCardProps> = ({ alert, onPress, onMarkAsRead, style }) => {
   const sevCfg = getSeverityConfig(alert.severity);
 
   return (
-    <CardContainer
-      onPress={onPress}
-      style={[
-        styles.card,
-        !alert.read && styles.unreadCard,
-        style,
-      ]}
-    >
+    <CardContainer onPress={onPress} style={[styles.card, !alert.read && styles.unreadCard, style]}>
       <View style={styles.topRow}>
         {/* Severity Icon Box */}
         <View
@@ -122,17 +103,11 @@ export const AlertCard: React.FC<AlertCardProps> = ({
             </View>
 
             <View style={styles.categoryPill}>
-              <Text style={styles.categoryText}>
-                {alert.category.toUpperCase()}
-              </Text>
+              <Text style={styles.categoryText}>{alert.category.toUpperCase()}</Text>
             </View>
 
             {!alert.read && onMarkAsRead && (
-              <Pressable
-                onPress={onMarkAsRead}
-                hitSlop={8}
-                style={styles.markReadBtn}
-              >
+              <Pressable onPress={onMarkAsRead} hitSlop={8} style={styles.markReadBtn}>
                 <Text style={styles.markReadText}>Mark read</Text>
               </Pressable>
             )}

@@ -23,6 +23,7 @@ import {
 } from '../../components';
 import { BorderRadius, Palette, Spacing, Typography } from '../../constants/theme';
 import { mockDeployments } from '../../data/mockDeployments';
+import { mockWebsites } from '../../data/mockMonitoring';
 import { mockProjects } from '../../data/mockProjects';
 
 export default function ProjectDetailScreen() {
@@ -63,7 +64,15 @@ export default function ProjectDetailScreen() {
   };
 
   const handleViewMonitoring = () => {
-    router.push('/(tabs)/monitoring');
+    const site = mockWebsites.find((w) => w.projectId === project.id);
+    if (site) {
+      router.push({
+        pathname: '/monitoring/[id]',
+        params: { id: site.id },
+      });
+    } else {
+      router.push('/(tabs)/monitoring');
+    }
   };
 
   return (

@@ -18,9 +18,9 @@ import {
   FilterTabOption,
   ScreenContainer,
 } from '../../components';
-import { BorderRadius, Palette, Spacing, Typography } from '../../constants/theme';
+import { BorderRadius, Palette, Spacing } from '../../constants/theme';
 import { mockAlerts } from '../../data/mockAlerts';
-import { AlertCategory, AlertItem } from '../../types/alerts';
+import { AlertItem } from '../../types/alerts';
 
 type AlertFilter = 'all' | 'unread' | 'deployments' | 'monitoring';
 
@@ -31,10 +31,7 @@ export default function AlertsScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   // Unread count
-  const unreadCount = useMemo(
-    () => alerts.filter((a) => !a.read).length,
-    [alerts]
-  );
+  const unreadCount = useMemo(() => alerts.filter((a) => !a.read).length, [alerts]);
 
   const deploymentAlertsCount = useMemo(
     () => alerts.filter((a) => a.category === 'deployments').length,
@@ -74,9 +71,7 @@ export default function AlertsScreen() {
   }, [alerts, selectedFilter]);
 
   const handleMarkAsRead = (id: string) => {
-    setAlerts((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, read: true } : a))
-    );
+    setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, read: true } : a)));
   };
 
   const handleMarkAllAsRead = () => {
@@ -116,16 +111,17 @@ export default function AlertsScreen() {
   };
 
   // Header Right Action: Mark All as Read
-  const rightHeaderAction = unreadCount > 0 ? (
-    <Pressable
-      onPress={handleMarkAllAsRead}
-      hitSlop={8}
-      style={({ pressed }) => [styles.markAllBtn, pressed && styles.markAllBtnPressed]}
-    >
-      <Feather name="check-check" size={13} color={Palette.blue400} />
-      <Text style={styles.markAllText}>Mark all read</Text>
-    </Pressable>
-  ) : null;
+  const rightHeaderAction =
+    unreadCount > 0 ? (
+      <Pressable
+        onPress={handleMarkAllAsRead}
+        hitSlop={8}
+        style={({ pressed }) => [styles.markAllBtn, pressed && styles.markAllBtnPressed]}
+      >
+        <Feather name="check-square" size={13} color={Palette.blue400} />
+        <Text style={styles.markAllText}>Mark all read</Text>
+      </Pressable>
+    ) : null;
 
   return (
     <ScreenContainer refreshing={refreshing} onRefresh={onRefresh}>

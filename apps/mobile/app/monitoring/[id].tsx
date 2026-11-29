@@ -9,14 +9,7 @@
 import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import {
-  Linking,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   AppHeader,
   Button,
@@ -78,11 +71,7 @@ export default function WebsiteMonitoringDetailScreen() {
 
   return (
     <ScreenContainer refreshing={refreshing} onRefresh={onRefresh}>
-      <AppHeader
-        title={monitor.name}
-        subtitle={monitor.url.replace(/^https?:\/\//, '')}
-        showBack
-      />
+      <AppHeader title={monitor.name} subtitle={monitor.url.replace(/^https?:\/\//, '')} showBack />
 
       {/* Primary Overview Card */}
       <CardContainer variant="accent" style={styles.overviewCard}>
@@ -159,9 +148,7 @@ export default function WebsiteMonitoringDetailScreen() {
             <Text style={styles.metricLabel}>SSL STATUS</Text>
             <View style={styles.sslRow}>
               <Feather name="shield" size={12} color={Palette.emerald400} />
-              <Text style={styles.sslText}>
-                Valid ({monitor.sslExpiresInDays}d)
-              </Text>
+              <Text style={styles.sslText}>Valid ({monitor.sslExpiresInDays}d)</Text>
             </View>
           </View>
         </View>
@@ -227,9 +214,7 @@ export default function WebsiteMonitoringDetailScreen() {
         subtitle={`${monitor.incidents.length} recorded incident${monitor.incidents.length === 1 ? '' : 's'}`}
       />
       {monitor.incidents.length > 0 ? (
-        monitor.incidents.map((incident) => (
-          <IncidentCard key={incident.id} incident={incident} />
-        ))
+        monitor.incidents.map((incident) => <IncidentCard key={incident.id} incident={incident} />)
       ) : (
         <EmptyState
           icon="check-circle"

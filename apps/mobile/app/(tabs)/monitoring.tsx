@@ -22,7 +22,7 @@ import {
 } from '../../components';
 import { BorderRadius, Palette, Spacing, Typography } from '../../constants/theme';
 import { mockMonitoringSummary, mockWebsites } from '../../data/mockMonitoring';
-import { MonitorStatus, WebsiteMonitor } from '../../types/monitoring';
+import { WebsiteMonitor } from '../../types/monitoring';
 
 type MonitorFilter = 'all' | 'operational' | 'degraded' | 'down';
 
@@ -106,10 +106,7 @@ export default function MonitoringScreen() {
 
   return (
     <ScreenContainer refreshing={refreshing} onRefresh={onRefresh}>
-      <AppHeader
-        title="Monitoring"
-        subtitle="Keep an eye on your websites."
-      />
+      <AppHeader title="Monitoring" subtitle="Keep an eye on your websites." />
 
       {/* 1. Overall System Uptime Summary */}
       <CardContainer variant="accent" style={styles.summaryCard}>

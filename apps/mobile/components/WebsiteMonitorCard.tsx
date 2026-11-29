@@ -7,14 +7,7 @@
 
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
-import {
-  Platform,
-  StyleProp,
-  StyleSheet,
-  Text,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { Platform, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
 import { MonitorStatus, WebsiteMonitor } from '../types/monitoring';
 import { CardContainer } from './CardContainer';
@@ -91,9 +84,7 @@ export const WebsiteMonitorCard: React.FC<WebsiteMonitorCardProps> = ({
             },
           ]}
         >
-          <Text style={[styles.statusPillText, { color: statusCfg.color }]}>
-            {statusCfg.label}
-          </Text>
+          <Text style={[styles.statusPillText, { color: statusCfg.color }]}>{statusCfg.label}</Text>
         </View>
       </View>
 

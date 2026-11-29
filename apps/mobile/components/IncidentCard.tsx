@@ -69,9 +69,7 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({ incident }) => {
             },
           ]}
         >
-          <Text style={[styles.badgeText, { color: statusCfg.color }]}>
-            {statusCfg.label}
-          </Text>
+          <Text style={[styles.badgeText, { color: statusCfg.color }]}>{statusCfg.label}</Text>
         </View>
       </View>
 

@@ -7,7 +7,7 @@
 
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { BorderRadius, Palette, Spacing, Typography } from '../constants/theme';
+import { BorderRadius, Palette, Typography } from '../constants/theme';
 import { MonitorStatus, UptimeCheckPoint } from '../types/monitoring';
 
 interface UptimeBarProps {
